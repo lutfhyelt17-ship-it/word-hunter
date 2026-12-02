@@ -1,62 +1,73 @@
-import { GAME_SUBTITLE, GAME_TITLE, GAME_VERSION } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
+import type { ArenaLayout } from '../core/Layout';
+import { AnswerPanel } from './AnswerPanel';
+import { Hud } from './Hud';
+import { PauseOverlay } from './PauseOverlay';
+import { Toast } from './Toast';
 
 /**
- * UIRoot: mengelola lapisan UI berbasis HTML di atas kanvas game.
- *
- * Kenapa HTML untuk UI? Karena:
- * - Kotak input jawaban HTML asli langsung memunculkan keyboard HP.
- * - Teks HTML selalu tajam di semua ukuran layar.
- * - Tombol mudah dibuat besar, responsif, dan mudah diakses.
- *
- * Di Phase 1 UIRoot hanya menampilkan panel status fondasi.
+ * UIRoot: lapisan UI HTML di atas kanvas game.
+ * HTML dipakai untuk UI karena input asli memunculkan keyboard HP, teks
+ * selalu tajam, dan tombol mudah dibuat besar & responsif.
  */
 export class UIRoot {
-  private root: HTMLElement;
+  readonly root: HTMLElement;
+  readonly hud: Hud;
+  readonly answer: AnswerPanel;
+  readonly pause: PauseOverlay;
+  readonly toast: Toast;
 
   constructor(rootId = 'ui-root') {
     const el = document.getElementById(rootId);
     if (!el) throw new Error(`Elemen #${rootId} tidak ditemukan di index.html`);
     this.root = el;
+    this.root.innerHTML = '';
+
+    this.hud = new Hud(() => this.setPaused(true));
+    this.answer = new AnswerPanel();
+    this.toast = new Toast();
+    this.pause = new PauseOverlay(() => this.setPaused(false));
+    this.root.append(this.hud.el, this.toast.el, this.answer.el, this.pause.el);
+
+    bus.on('layout:changed', (L) => this.applyLayout(L));
+    // Sementara (sampai Phase 4–5): beri tahu bahwa jawaban diterima.
+    bus.on('answer:submit', ({ text }) => {
+      this.toast.show(`🎯 Jawaban diterima: <b>${escapeHtml(text.trim())}</b><br><small>Mekanisme tembak dibuat di Phase 4</small>`);
+      this.answer.clear();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.setPaused(!this.pause.visible);
+    });
+    // Pindah aplikasi / kunci layar → otomatis pause.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.setPaused(true);
+    });
   }
 
-  mountFoundationCheck(): void {
-    this.root.innerHTML = `
-      <section class="phase-card" aria-live="polite">
-        <h1 class="logo">${GAME_TITLE}</h1>
-        <p class="subtitle">${GAME_SUBTITLE}</p>
-        <ul class="checks">
-          <li data-check="engine">⏳ Mesin game (Phaser)</li>
-          <li data-check="layout">⏳ Layout responsif</li>
-          <li data-check="bridge">⏳ Koneksi UI ↔ Game</li>
-          <li data-check="storage">⏳ Penyimpanan (LocalStorage)</li>
-        </ul>
-        <button type="button" class="btn btn-shoot" data-action="ping">TES KONEKSI</button>
-        <p class="meta">Phase 1 – Fondasi · v${GAME_VERSION}</p>
-      </section>
-    `;
-
-    this.root.querySelector<HTMLButtonElement>('[data-action="ping"]')!
-      .addEventListener('click', () => bus.emit('debug:ping', { source: 'ui' }));
-
-    bus.on('game:ready', () => this.setCheck('engine', true, 'Mesin game (Phaser) berjalan'));
-    bus.on('layout:changed', ({ orientation, width, height }) =>
-      this.setCheck(
-        'layout',
-        true,
-        `Layout: ${orientation === 'landscape' ? 'Landscape' : 'Portrait'} ${Math.round(width)}×${Math.round(height)}`,
-      ),
-    );
-    bus.on('debug:pong', ({ count }) =>
-      this.setCheck('bridge', true, `Koneksi UI ↔ Game OK (${count}×)`),
-    );
+  setPaused(paused: boolean): void {
+    if (paused === this.pause.visible) return;
+    if (paused) {
+      this.answer.input.blur();
+      this.pause.show();
+      bus.emit('game:pause', undefined);
+    } else {
+      this.pause.hide();
+      bus.emit('game:resume', undefined);
+    }
   }
 
-  setCheck(key: string, ok: boolean, text: string): void {
-    const li = this.root.querySelector<HTMLLIElement>(`[data-check="${key}"]`);
-    if (!li) return;
-    li.textContent = `${ok ? '✅' : '❌'} ${text}`;
-    li.classList.toggle('ok', ok);
-    li.classList.toggle('fail', !ok);
+  applyLayout(L: ArenaLayout): void {
+    const s = this.root.style;
+    s.setProperty('--ground-y', `${L.groundY}px`);
+    s.setProperty('--panel-top', `${L.panelTop}px`);
+    s.setProperty('--hud-h', `${L.hudHeight}px`);
+    this.root.dataset.orientation = L.orientation;
+    this.root.dataset.panel = L.panelMode;
+    this.root.classList.toggle('compact', L.compact);
   }
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }

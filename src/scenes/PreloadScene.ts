@@ -1,34 +1,44 @@
 import Phaser from 'phaser';
+import { ALL_ART } from '../art';
+import { buildTextures } from '../art/TextureFactory';
 import { COLORS, SCENES } from '../config/GameConfig';
+import { getViewport } from '../core/services';
 
 /**
- * PreloadScene: memuat semua aset (gambar, suara) sambil menampilkan
- * progress bar. Di Phase 1 belum ada aset, tetapi alurnya sudah siap.
+ * PreloadScene: membuat semua gambar (SVG → tekstur) sambil menampilkan
+ * progress bar, lalu pindah ke arena.
  */
 export class PreloadScene extends Phaser.Scene {
   constructor() {
     super(SCENES.preload);
   }
 
-  preload(): void {
-    const { width, height } = this.scale;
-    const barW = Math.min(420, width * 0.7);
-    const bg = this.add.rectangle(width / 2, height / 2, barW, 18, COLORS.woodDark).setOrigin(0.5);
-    const bar = this.add
-      .rectangle(bg.x - barW / 2, height / 2, 0, 12, COLORS.gold)
-      .setOrigin(0, 0.5);
-
-    this.load.on('progress', (v: number) => {
-      bar.width = (barW - 6) * v;
-    });
-    this.load.on('loaderror', (file: Phaser.Loader.File) => {
-      console.error('[Preload] gagal memuat aset:', file.key, file.src);
-    });
-
-    // Aset akan didaftarkan di sini mulai Phase 2.
-  }
-
   create(): void {
-    this.scene.start(SCENES.arena);
+    const vp = getViewport();
+    const cam = this.cameras.main;
+    cam.setZoom(vp.dpr).centerOn(vp.cssWidth / 2, vp.cssHeight / 2);
+
+    const cx = vp.cssWidth / 2;
+    const cy = vp.cssHeight / 2;
+    const barW = Math.min(360, vp.cssWidth * 0.7);
+    this.add.rectangle(cx, cy, barW + 8, 22, COLORS.woodDark).setStrokeStyle(3, 0x3a1d0b);
+    const bar = this.add.rectangle(cx - barW / 2, cy, 0, 14, COLORS.gold).setOrigin(0, 0.5);
+    this.add
+      .text(cx, cy - 34, 'Menyiapkan hutan…', {
+        fontFamily: '"Lilita One", sans-serif',
+        fontSize: '22px',
+        color: '#ffd23f',
+      })
+      .setOrigin(0.5)
+      .setResolution(vp.dpr);
+
+    buildTextures(this.textures, ALL_ART, vp.dpr, (done, total) => {
+      bar.width = (barW * done) / total;
+    })
+      .then((failed) => {
+        if (failed.length) console.warn('[Preload] gambar gagal:', failed);
+        this.scene.start(SCENES.arena);
+      })
+      .catch((err) => console.error('[Preload] error:', err));
   }
 }

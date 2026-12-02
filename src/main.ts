@@ -6,13 +6,16 @@ import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/main.css';
+import './styles/hud.css';
 
 import Phaser from 'phaser';
 import { COLORS } from './config/GameConfig';
-import { storage } from './core/Storage';
+import { bus } from './core/EventBus';
+import { setViewport } from './core/services';
+import { Viewport } from './core/Viewport';
+import { ArenaScene } from './scenes/ArenaScene';
 import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
-import { ArenaScene } from './scenes/ArenaScene';
 import { UIRoot } from './ui/UIRoot';
 
 // Tangkap error yang tidak tertangani supaya terlihat jelas di Console.
@@ -22,48 +25,48 @@ window.addEventListener('unhandledrejection', (e) =>
 );
 
 async function start(): Promise<void> {
-  const ui = new UIRoot();
-  ui.mountFoundationCheck();
-
   // Tunggu font kartun siap agar teks di kanvas tidak memakai font cadangan.
   try {
     await Promise.all([
       document.fonts.load('20px "Lilita One"'),
-      document.fonts.load('700 16px "Nunito"'),
+      document.fonts.load('800 16px "Nunito"'),
     ]);
   } catch {
     /* tetap lanjut dengan font cadangan */
   }
 
-  // Cek penyimpanan: tulis lalu baca kembali.
-  const stamp = Date.now();
-  storage.save('lastBoot', stamp);
-  ui.setCheck(
-    'storage',
-    storage.load<number>('lastBoot', 0) === stamp,
-    'Penyimpanan (LocalStorage) siap',
-  );
+  const viewport = new Viewport();
+  setViewport(viewport);
+
+  const ui = new UIRoot();
+  ui.applyLayout(viewport.layout);
 
   const game = new Phaser.Game({
     type: Phaser.AUTO, // WebGL bila tersedia, otomatis fallback ke Canvas
     parent: 'game-container',
     backgroundColor: COLORS.jungleDark,
+    // Kanvas = piksel asli layar; diperkecil lewat zoom agar pas di CSS.
+    width: viewport.deviceWidth,
+    height: viewport.deviceHeight,
     scale: {
-      mode: Phaser.Scale.RESIZE, // kanvas mengikuti ukuran layar
-      width: window.innerWidth,
-      height: window.innerHeight,
+      mode: Phaser.Scale.NONE,
+      zoom: 1 / viewport.dpr,
     },
     render: {
       antialias: true,
-      roundPixels: false,
       powerPreference: 'high-performance',
     },
     fps: { target: 60, smoothStep: true },
     scene: [BootScene, PreloadScene, ArenaScene],
   });
 
-  // Untuk debugging dari Console browser: ketik window.__WH_GAME__
-  (window as unknown as { __WH_GAME__: Phaser.Game }).__WH_GAME__ = game;
+  bus.on('viewport:resized', ({ viewport: vp }) => {
+    game.scale.resize(vp.deviceWidth, vp.deviceHeight);
+    game.scale.setZoom(1 / vp.dpr);
+  });
+
+  // Untuk debugging dari Console browser: ketik window.__WH__
+  (window as unknown as { __WH__: unknown }).__WH__ = { game, ui, viewport };
 }
 
 start().catch((err) => console.error('[WordHunter] Gagal memulai:', err));

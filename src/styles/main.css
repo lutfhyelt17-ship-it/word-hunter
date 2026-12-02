@@ -1,13 +1,14 @@
-/* ============ Token warna & font (sama dengan GameConfig.COLORS) ============ */
+/* ============ Token warna & font (sama dengan palet art) ============ */
 :root {
   --jungle-dark: #1f5130;
   --jungle-mid: #2f7d3c;
   --jungle-light: #7cc242;
   --wood: #8a5a2b;
+  --wood-light: #b07a3c;
   --wood-dark: #5a3517;
-  --wood-ink: #3a1d0b;
+  --ink: #2b1a0e;
   --gold: #ffd23f;
-  --orange: #ff7a1a;
+  --orange: #ff8a1f;
   --red: #e8402a;
   --blue: #2f8cff;
   --cream: #fff4dc;
@@ -15,6 +16,8 @@
   --font-body: 'Nunito', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 *,
@@ -34,13 +37,15 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #app {
   position: fixed;
   inset: 0;
-  /* dvh = tinggi layar yang benar di HP (memperhitungkan bar browser). */
   height: 100dvh;
+  overflow: hidden;
 }
 
 #game-container,
@@ -53,74 +58,38 @@ body {
   display: block;
 }
 
-/* UI tidak menghalangi kanvas, kecuali elemen yang memang bisa diklik. */
 #ui-root {
   pointer-events: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
 }
 #ui-root > * {
   pointer-events: auto;
 }
 
-/* ============ Komponen ============ */
-.phase-card {
-  width: min(460px, 100%);
-  background: linear-gradient(180deg, #a8733d, var(--wood));
-  border: 4px solid var(--wood-ink);
-  border-radius: 18px;
-  box-shadow: 0 6px 0 var(--wood-ink), 0 12px 24px rgba(0, 0, 0, 0.35);
-  padding: 14px 18px;
-  text-align: center;
-}
-
-.logo {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(28px, 7vw, 44px);
-  line-height: 1;
-  color: var(--gold);
-  -webkit-text-stroke: 2px var(--wood-ink);
-  text-shadow: 0 4px 0 var(--wood-ink);
-  letter-spacing: 1px;
-}
-
-.subtitle {
-  margin: 6px 0 10px;
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--cream);
-}
-
-.checks {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  background: var(--cream);
-  color: var(--wood-ink);
-  border-radius: 12px;
-  text-align: left;
-  font-weight: 700;
-  font-size: 14px;
-  display: grid;
-  gap: 4px;
-}
-
+/* ============ Tombol umum ============ */
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-family: var(--font-display);
   font-size: 22px;
   letter-spacing: 1px;
   color: #fff;
-  border: 3px solid var(--wood-ink);
+  border: 3px solid var(--ink);
   border-radius: 14px;
-  padding: 10px 26px;
-  min-height: 48px; /* ukuran sentuh minimal yang nyaman di HP */
+  padding: 8px 22px;
+  min-height: 48px;
   cursor: pointer;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+}
+.btn svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.btn:hover {
+  filter: brightness(1.08);
 }
 .btn:active {
   transform: translateY(3px);
@@ -129,31 +98,57 @@ body {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
-
 .btn-shoot {
-  background: linear-gradient(180deg, #ff9a3c, var(--red));
-  box-shadow: 0 4px 0 #8f1f10;
+  background: linear-gradient(180deg, #ff9a3c 0%, #ff6a1f 45%, var(--red) 100%);
+  box-shadow: 0 4px 0 #8f1f10, inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-shoot:active {
   box-shadow: 0 1px 0 #8f1f10;
 }
-
-.meta {
-  margin: 10px 0 0;
-  font-size: 12px;
-  opacity: 0.8;
+.btn-green {
+  background: linear-gradient(180deg, #8ee04a, #3f9a2a);
+  box-shadow: 0 4px 0 #1f5a14, inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
-@media (orientation: landscape) and (max-height: 500px) {
-  .phase-card {
-    padding: 8px 14px;
-  }
-  .subtitle,
-  .meta {
-    display: none;
-  }
-  .checks {
-    grid-template-columns: 1fr 1fr;
-    font-size: 12px;
+/* ============ Panel kayu ============ */
+.wood-panel {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 38px, rgba(90, 53, 23, 0.25) 38px 41px),
+    linear-gradient(180deg, #c48a4c, var(--wood));
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--ink), 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  padding: 18px 26px 22px;
+  text-align: center;
+}
+.panel-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  color: var(--gold);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--ink);
+  letter-spacing: 1px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 30, 15, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 50;
+  animation: fade-in 0.18s ease;
+}
+.overlay[hidden] {
+  display: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

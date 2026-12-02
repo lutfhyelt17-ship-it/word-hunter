@@ -1,3 +1,6 @@
+import type { ArenaLayout } from './Layout';
+import type { Viewport } from './Viewport';
+
 /**
  * EventBus: "papan pengumuman" kecil agar bagian game (Phaser) dan bagian UI
  * (HTML) bisa saling mengirim pesan tanpa saling bergantung langsung.
@@ -45,10 +48,14 @@ export class EventBus<Events extends Record<string, unknown>> {
 /** Daftar event yang dipakai game. Akan bertambah di fase berikutnya. */
 export interface GameEvents extends Record<string, unknown> {
   'game:ready': { width: number; height: number };
-  'layout:changed': { orientation: 'landscape' | 'portrait'; width: number; height: number };
-  /** Hanya untuk uji fondasi Phase 1: tombol UI → reaksi di arena. */
-  'debug:ping': { source: string };
-  'debug:pong': { count: number };
+  'viewport:resized': { viewport: Viewport };
+  'layout:changed': ArenaLayout;
+  /** Pemain menekan SHOOT / Enter. */
+  'answer:submit': { text: string };
+  'game:pause': void;
+  'game:resume': void;
+  /** Target baru tampil (kata Indonesia ditampilkan juga di UI). */
+  'target:shown': { indonesian: string };
 }
 
 /** Satu EventBus bersama untuk seluruh aplikasi. */

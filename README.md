@@ -39,7 +39,8 @@ word-hunter/
     ├── config/           Pengaturan global (warna, aturan, nama scene)
     ├── core/             Fondasi: EventBus, Storage, Layout responsif
     ├── scenes/           Scene Phaser (Boot, Preload, Arena)
-    ├── entities/         Karakter, senjata, proyektil, target (Phase 2–4)
+    ├── art/              Semua gambar (SVG dalam kode) + pembuat tekstur
+    ├── entities/         Karakter, senjata, target, latar hutan
     ├── systems/          Validasi jawaban, skor, timer, level, suara (Phase 5–8)
     ├── data/             Database kosakata & level (Phase 5)
     ├── ui/               UI HTML: HUD, input, menu
@@ -49,7 +50,7 @@ word-hunter/
 ## Progres
 
 - [x] Phase 1 – Project Setup
-- [ ] Phase 2 – Visual Design
+- [x] Phase 2 – Visual Design
 - [ ] Phase 3 – Character & Weapon Animation
 - [ ] Phase 4 – Shooting Mechanics
 - [ ] Phase 5 – Vocabulary System

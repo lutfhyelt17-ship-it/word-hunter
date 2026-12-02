@@ -5,7 +5,7 @@
  */
 export const GAME_TITLE = 'WORD HUNTER';
 export const GAME_SUBTITLE = 'English Vocabulary Shooting Game';
-export const GAME_VERSION = '0.1.0';
+export const GAME_VERSION = '0.2.0';
 
 /** Aturan permainan (dipakai mulai Phase 6). */
 export const RULES = {
