@@ -1,0 +1,25 @@
+{
+  "name": "word-hunter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && vitest run && vite build"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.2.6",
+    "@fontsource/nunito": "^5.2.6",
+    "phaser": "^3.90.0"
+  },
+  "description": "WORD HUNTER – English Vocabulary Shooting Game"
+}

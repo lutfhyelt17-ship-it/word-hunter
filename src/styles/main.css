@@ -1,0 +1,159 @@
+/* ============ Token warna & font (sama dengan GameConfig.COLORS) ============ */
+:root {
+  --jungle-dark: #1f5130;
+  --jungle-mid: #2f7d3c;
+  --jungle-light: #7cc242;
+  --wood: #8a5a2b;
+  --wood-dark: #5a3517;
+  --wood-ink: #3a1d0b;
+  --gold: #ffd23f;
+  --orange: #ff7a1a;
+  --red: #e8402a;
+  --blue: #2f8cff;
+  --cream: #fff4dc;
+  --font-display: 'Lilita One', 'Arial Black', sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--jungle-dark);
+  color: #fff;
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  /* dvh = tinggi layar yang benar di HP (memperhitungkan bar browser). */
+  height: 100dvh;
+}
+
+#game-container,
+#ui-root {
+  position: absolute;
+  inset: 0;
+}
+
+#game-container canvas {
+  display: block;
+}
+
+/* UI tidak menghalangi kanvas, kecuali elemen yang memang bisa diklik. */
+#ui-root {
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
+}
+#ui-root > * {
+  pointer-events: auto;
+}
+
+/* ============ Komponen ============ */
+.phase-card {
+  width: min(460px, 100%);
+  background: linear-gradient(180deg, #a8733d, var(--wood));
+  border: 4px solid var(--wood-ink);
+  border-radius: 18px;
+  box-shadow: 0 6px 0 var(--wood-ink), 0 12px 24px rgba(0, 0, 0, 0.35);
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.logo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(28px, 7vw, 44px);
+  line-height: 1;
+  color: var(--gold);
+  -webkit-text-stroke: 2px var(--wood-ink);
+  text-shadow: 0 4px 0 var(--wood-ink);
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin: 6px 0 10px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--cream);
+}
+
+.checks {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--cream);
+  color: var(--wood-ink);
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: #fff;
+  border: 3px solid var(--wood-ink);
+  border-radius: 14px;
+  padding: 10px 26px;
+  min-height: 48px; /* ukuran sentuh minimal yang nyaman di HP */
+  cursor: pointer;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn:active {
+  transform: translateY(3px);
+}
+.btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.btn-shoot {
+  background: linear-gradient(180deg, #ff9a3c, var(--red));
+  box-shadow: 0 4px 0 #8f1f10;
+}
+.btn-shoot:active {
+  box-shadow: 0 1px 0 #8f1f10;
+}
+
+.meta {
+  margin: 10px 0 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .phase-card {
+    padding: 8px 14px;
+  }
+  .subtitle,
+  .meta {
+    display: none;
+  }
+  .checks {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+}
