@@ -71,6 +71,38 @@ export class Target extends Phaser.GameObjects.Container {
     if (this.label.width > maxW) this.label.setScale(maxW / this.label.width);
   }
 
+  /** Titik tengah gambar kosakata di koordinat dunia (titik bidik). */
+  getAimPoint(out = new Phaser.Math.Vector2()): Phaser.Math.Vector2 {
+    const base = TARGET_POINTS.base;
+    const c = TARGET_POINTS.itemCenter;
+    const m = this.getWorldTransformMatrix();
+    return m.transformPoint(c.x - base.x, c.y - base.y, out) as Phaser.Math.Vector2;
+  }
+
+  /** Efek "terkunci": bracket bidikan menyempit & menyala saat dibidik. */
+  lockOn(): void {
+    const s = artScale('target-bracket');
+    for (const b of this.brackets) {
+      this.scene.tweens.killTweensOf(b);
+      b.setScale(s * 1.5).setAlpha(0.4);
+      this.scene.tweens.add({ targets: b, scale: s, alpha: 1, duration: 220, ease: 'Back.easeOut' });
+    }
+  }
+
+  /** Bergoyang sebentar (sementara, sampai efek tembakan di Phase 4). */
+  wobble(): void {
+    this.scene.tweens.killTweensOf(this);
+    this.setAngle(0);
+    this.scene.tweens.add({
+      targets: this,
+      angle: { from: -3, to: 3 },
+      duration: 70,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => this.setAngle(0),
+    });
+  }
+
   applyLayout(x: number, y: number, unit: number): void {
     this.setPosition(x, y).setScale(unit);
   }

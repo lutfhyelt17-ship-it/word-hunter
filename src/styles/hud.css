@@ -360,3 +360,48 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============ Alat uji animasi (sementara, Phase 3) ============ */
+.anim-tester {
+  position: absolute;
+  left: calc(10px + var(--safe-left));
+  top: calc(var(--hud-h, 72px) + 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  z-index: 15;
+  max-width: calc(100% - 20px);
+}
+.anim-tester button {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 34px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(43, 26, 14, 0.6);
+}
+.anim-tester button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.anim-tester .anim-toggle {
+  background: rgba(255, 244, 220, 0.85);
+}
+.anim-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 340px;
+}
+.anim-list[hidden] {
+  display: none;
+}
+.anim-list button.active {
+  background: var(--gold);
+}

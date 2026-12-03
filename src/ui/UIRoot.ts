@@ -1,5 +1,6 @@
 import { bus } from '../core/EventBus';
 import type { ArenaLayout } from '../core/Layout';
+import { AnimTester } from './AnimTester';
 import { AnswerPanel } from './AnswerPanel';
 import { Hud } from './Hud';
 import { PauseOverlay } from './PauseOverlay';
@@ -27,14 +28,15 @@ export class UIRoot {
     this.answer = new AnswerPanel();
     this.toast = new Toast();
     this.pause = new PauseOverlay(() => this.setPaused(false));
-    this.root.append(this.hud.el, this.toast.el, this.answer.el, this.pause.el);
+    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.answer.el, this.pause.el);
 
     bus.on('layout:changed', (L) => this.applyLayout(L));
-    // Sementara (sampai Phase 4–5): beri tahu bahwa jawaban diterima.
+    // Sementara (sampai Phase 4–5): jawaban apa pun memicu animasi tembak.
     bus.on('answer:submit', ({ text }) => {
-      this.toast.show(`🎯 Jawaban diterima: <b>${escapeHtml(text.trim())}</b><br><small>Mekanisme tembak dibuat di Phase 4</small>`);
+      this.toast.show(`🎯 <b>${escapeHtml(text.trim())}</b><br><small>Proyektil dibuat di Phase 4 · cek jawaban di Phase 5</small>`);
       this.answer.clear();
     });
+    bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.setPaused(!this.pause.visible);

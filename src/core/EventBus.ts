@@ -54,6 +54,10 @@ export interface GameEvents extends Record<string, unknown> {
   'answer:submit': { text: string };
   'game:pause': void;
   'game:resume': void;
+  /** Karakter sedang beranimasi menembak → panel jawaban dikunci. */
+  'hunter:busy': { busy: boolean };
+  /** Alat uji animasi (Phase 3): jalankan satu animasi karakter. */
+  'debug:anim': { name: string };
   /** Target baru tampil (kata Indonesia ditampilkan juga di UI). */
   'target:shown': { indonesian: string };
 }

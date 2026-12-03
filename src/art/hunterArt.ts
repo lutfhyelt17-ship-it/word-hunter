@@ -18,6 +18,8 @@ export const HUNTER_POINTS = {
   muzzle: { x: 406, y: 295 },
   /** Poros leher: kepala berputar/bergoyang di sekitar titik ini. */
   neck: { x: 176, y: 255 },
+  /** Simpul syal: syal berkibar berputar di sekitar titik ini. */
+  scarfKnot: { x: 148, y: 262 },
 } as const;
 
 const o = OL();
@@ -172,12 +174,21 @@ const eyesSad = art(
   <circle cx="220" cy="181" r="14" fill="${INK}"/>
   <circle cx="150" cy="179" r="4" fill="${P.white}"/>
   <circle cx="224" cy="176" r="4.5" fill="${P.white}"/>
-  <path d="M100 150 L180 170 L180 120 L100 120 Z" fill="${P.frog}" clip-path="url(#le)"/>
-  <path d="M174 166 L254 146 L254 110 L174 110 Z" fill="${P.frog}" clip-path="url(#re)"/>
-  <path d="M112 157 L168 171" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-  <path d="M186 167 L242 151" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 172 L180 152 L180 120 L100 120 Z" fill="${P.frog}" clip-path="url(#le)"/>
+  <path d="M174 148 L254 168 L254 110 L174 110 Z" fill="${P.frog}" clip-path="url(#re)"/>
+  <path d="M112 169 L168 155" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M186 151 L242 165" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
   <circle cx="140" cy="172" r="30" fill="none" ${o}/>
   <circle cx="214" cy="168" r="32" fill="none" ${o}/>
+`,
+);
+
+const eyesBlink = art(
+  'hunter-eyes-blink',
+  [104, 132, 148, 76],
+  `
+  <path d="M112 174 Q 140 186 168 174" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M184 170 Q 214 184 244 170" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
 `,
 );
 
@@ -237,6 +248,7 @@ export const HUNTER_ART: ArtAsset[] = [
   eyesOpen,
   eyesHappy,
   eyesSad,
+  eyesBlink,
   mouthSmile,
   mouthOpen,
   mouthSad,
