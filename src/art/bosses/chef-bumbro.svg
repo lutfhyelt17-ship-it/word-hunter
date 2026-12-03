@@ -1,14 +1,61 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#fff" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M20 20c0-6 6-10 16-10s16 4 16 10c4 0 6 3 6 6s-3 6-7 6H21c-4 0-7-3-7-6s2-6 6-6Z"/>
-    <path fill="#8a5a2b" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M16 34c0-4 4-6 20-6s20 2 20 6c2 8-2 18-20 20C18 52 14 42 16 34Z"/>
-    <circle cx="27" cy="38" r="3.4" fill="#fff"/>
-    <circle cx="45" cy="38" r="3.4" fill="#fff"/>
-    <circle cx="27" cy="39" r="1.7" fill="#2b1a0e"/>
-    <circle cx="45" cy="39" r="1.7" fill="#2b1a0e"/>
-    <ellipse cx="22" cy="44" rx="3" ry="2" fill="#f4a5a5" opacity="0.8"/>
-    <ellipse cx="50" cy="44" rx="3" ry="2" fill="#f4a5a5" opacity="0.8"/>
-    <path fill="#2b1a0e" d="M30 32l-5-3 5-2Z M42 32l5-3-5-2Z"/>
-    <path fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round" d="M30 47q6 3 12 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="cb-fur" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#b98356"/>
+      <stop offset="0.5" stop-color="#8a5a34"/>
+      <stop offset="1" stop-color="#5a3620"/>
+    </linearGradient>
+    <linearGradient id="cb-snout" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb3b0"/>
+      <stop offset="1" stop-color="#e07e7e"/>
+    </linearGradient>
+    <linearGradient id="cb-hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9dde4"/>
+    </linearGradient>
+    <linearGradient id="cb-apron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfdfd"/>
+      <stop offset="1" stop-color="#cdd3da"/>
+    </linearGradient>
+    <linearGradient id="cb-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef2f6"/>
+      <stop offset="1" stop-color="#97a2ad"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 250c0-44 34-72 82-72s82 28 82 72z" fill="url(#cb-fur)"/>
+    <path d="M92 250c-4-34 12-54 36-54s40 20 36 54z" fill="url(#cb-apron)"/>
+    <path d="M78 148c0-34 22-58 50-58s50 24 50 58c0 30-22 48-50 48s-50-18-50-48z" fill="url(#cb-fur)"/>
+    <path d="M74 112 56 78l30 10z" fill="url(#cb-fur)"/>
+    <path d="M182 112 200 78l-30 10z" fill="url(#cb-fur)"/>
+    <path d="M100 162c0-14 12-24 28-24s28 10 28 24-12 22-28 22-28-8-28-22z" fill="url(#cb-snout)"/>
+  </g>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round">
+    <path d="M70 86c-6-22 4-38 22-36-6-16 8-28 22-22 6-12 22-14 30-4 14-6 28 4 26 18 16 0 22 18 12 32 8 8 6 22-6 26z" fill="url(#cb-hat)"/>
+    <path d="M66 86h124v20H66z" fill="url(#cb-hat)"/>
+  </g>
+  <g stroke="#2a1a0e" stroke-width="4">
+    <ellipse cx="106" cy="134" rx="14" ry="12" fill="#fffaf0"/>
+    <ellipse cx="152" cy="134" rx="14" ry="12" fill="#fffaf0"/>
+    <circle cx="110" cy="137" r="6" fill="#241404"/>
+    <circle cx="148" cy="137" r="6" fill="#241404"/>
+    <ellipse cx="117" cy="160" rx="5" ry="7" fill="#8a4a4a"/>
+    <ellipse cx="139" cy="160" rx="5" ry="7" fill="#8a4a4a"/>
+  </g>
+  <g fill="#fffdf4" stroke="#2a1a0e" stroke-width="4" stroke-linejoin="round">
+    <path d="M98 180c-10-4-14-14-10-24 8 4 12 14 10 24z"/>
+    <path d="M158 180c10-4 14-14 10-24-8 4-12 14-10 24z"/>
+  </g>
+  <g fill="none" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round">
+    <path d="M92 116c8-7 18-8 26-3"/>
+    <path d="M164 116c-8-7-18-8-26-3"/>
+  </g>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M196 236 214 150" fill="none" stroke-width="9" stroke="#8a5a2b"/>
+    <ellipse cx="216" cy="138" rx="22" ry="17" fill="url(#cb-steel)"/>
+  </g>
+  <g fill="#ffffff" opacity="0.22">
+    <ellipse cx="104" cy="112" rx="18" ry="9"/>
+    <ellipse cx="90" cy="60" rx="16" ry="12"/>
   </g>
 </svg>

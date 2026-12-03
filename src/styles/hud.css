@@ -419,7 +419,15 @@
     font-size: 14px;
     padding: 4px 10px;
   }
-  #ui-root .panel-chip {
+  /* Di HP sempit chip pengulang suara cukup ikon speaker saja, supaya
+     tidak menabrak tab pertanyaan di tengah. */
+  #ui-root .replay-chip {
+    max-width: none;
+  }
+  #ui-root .replay-chip span {
+    display: none;
+  }
+  #ui-root .answer-skip {
     max-width: 24%;
   }
 }
@@ -858,6 +866,10 @@
 .result-panel {
   width: min(440px, 100%);
   padding: 14px 20px 18px;
+  /* Isi panel bertambah (statistik, lencana, daftar kata), jadi di layar
+     pendek panel harus bisa digulir agar tombol di bawah tetap terjangkau. */
+  max-height: 92vh;
+  overflow-y: auto;
 }
 .result-panel .panel-title {
   margin: 2px 0 4px;
@@ -1175,6 +1187,15 @@
 }
 .boss-intro-panel {
   width: min(380px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.boss-brief {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cream);
+  opacity: 0.85;
 }
 .boss-portrait {
   width: 120px;
@@ -1250,6 +1271,12 @@
 }
 .boss-hud[hidden] {
   display: none;
+}
+/* Layar mendatar: bar Boss dipersempit agar tidak menutupi arena. */
+#ui-root[data-orientation='landscape'] .boss-hud {
+  right: auto;
+  width: min(420px, 52%);
+  padding: 4px 8px;
 }
 .boss-hud-portrait {
   width: 44px;
@@ -1432,8 +1459,8 @@
   border: 2px solid var(--ink);
   color: var(--ink);
 }
-.review-chip.new {
-  background: #d7d7d7;
+.review-chip.struggling {
+  background: #ff9a7a;
 }
 .review-chip.learning {
   background: var(--gold);
@@ -1481,8 +1508,12 @@
   border: 2px solid var(--ink);
   border-radius: 10px;
 }
-.review-card.new {
-  opacity: 0.65;
+.review-card.untouched {
+  opacity: 0.6;
+}
+.review-card.struggling {
+  background: #ffe6de;
+  border-color: #c0402a;
 }
 .review-card.mastered {
   background: #e9ffd2;
@@ -1510,4 +1541,259 @@
   color: var(--ink);
   opacity: 0.7;
   white-space: nowrap;
+}
+
+/* ============ Tahap 8 + revisi Boss: menu, peta level, pengaturan ============ */
+
+/* --- Progres soal di BossHud ("Soal 12/30") --- */
+.boss-hud-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.boss-progress {
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--cream);
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+/* --- Rincian riwayat tiap kata di Vocabulary Review --- */
+.review-card {
+  flex-wrap: wrap;
+}
+.review-detail {
+  flex-basis: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.65;
+}
+.review-hard h3 {
+  color: #ff9a7a;
+}
+
+/* --- Panel hasil: daftar kata yang berhasil (bisa dilipat) --- */
+.res-review.bad h3 {
+  color: #ffb4a0;
+}
+details.res-review > summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+/* --- Layar jeda --- */
+.pause-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* --- Menu Utama --- */
+.menu-panel {
+  width: min(460px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.menu-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(34px, 11vw, 54px);
+  color: var(--gold);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink);
+  letter-spacing: 2px;
+}
+.menu-sub {
+  margin: 2px 0 14px;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--cream);
+  letter-spacing: 1px;
+}
+.menu-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.menu-stats div {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  padding: 6px 4px;
+}
+.menu-stats dt {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--cream);
+  opacity: 0.85;
+}
+.menu-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--gold);
+}
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* --- Peta Level --- */
+.levels-panel {
+  width: min(600px, 94vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 18px;
+}
+.levels-body {
+  overflow-y: auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.level-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: rgba(0, 0, 0, 0.22);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 9px 11px;
+}
+.level-card.locked {
+  opacity: 0.55;
+}
+.level-card-art {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.level-card-art svg {
+  width: 100%;
+  height: 100%;
+}
+.level-lock {
+  font-size: 28px;
+}
+.level-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.level-card-info h3 {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--gold);
+}
+.level-card-info h3 small {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--cream);
+}
+.level-card-meta {
+  margin: 0 0 4px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cream);
+}
+.level-card-meta .done {
+  color: #a7f06a;
+}
+.level-stars {
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.level-card-buttons {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.level-card-buttons .btn {
+  font-size: 14px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-width: 2px;
+  border-radius: 11px;
+}
+.level-hint {
+  margin: 5px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cream);
+  opacity: 0.8;
+}
+
+/* --- Pengaturan --- */
+.settings-panel {
+  width: min(430px, 92vw);
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  text-align: left;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--cream);
+}
+.set-row label {
+  flex: none;
+}
+.set-row input[type='range'] {
+  flex: 1;
+  min-width: 70px;
+  accent-color: var(--gold);
+}
+.set-toggle {
+  cursor: pointer;
+}
+.set-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold);
+}
+.set-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cream);
+  opacity: 0.8;
+}
+
+@media (max-width: 420px) {
+  .menu-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .level-card-art {
+    width: 48px;
+    height: 48px;
+  }
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
 }

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ALL_ART } from '../art';
 import { buildTextures } from '../art/TextureFactory';
 import { COLORS, SCENES } from '../config/GameConfig';
+import { bus } from '../core/EventBus';
 import { getViewport } from '../core/services';
 
 /**
@@ -37,7 +38,9 @@ export class PreloadScene extends Phaser.Scene {
     })
       .then((failed) => {
         if (failed.length) console.warn('[Preload] gambar gagal:', failed);
-        this.scene.start(SCENES.arena);
+        // Arena dijalankan sebagai latar hidup, lalu Menu Utama menimpanya.
+        this.scene.start(SCENES.arena, { mode: 'practice' });
+        bus.emit('menu:open', undefined);
       })
       .catch((err) => console.error('[Preload] error:', err));
   }

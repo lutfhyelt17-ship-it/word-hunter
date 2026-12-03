@@ -6,12 +6,16 @@ import { BossHud } from './BossHud';
 import { BossIntro } from './BossIntro';
 import { ChoicePanel } from './ChoicePanel';
 import { WordReveal } from './WordReveal';
+import { audio } from '../systems/AudioManager';
 import { pronunciation } from '../systems/PronunciationManager';
 import { HitPopup } from './HitPopup';
 import { LearnScreen } from './LearnScreen';
+import { LevelSelectScreen } from './LevelSelectScreen';
 import { Hud } from './Hud';
+import { MainMenu } from './MainMenu';
 import { PauseOverlay } from './PauseOverlay';
 import { ResultPanel } from './ResultPanel';
+import { SettingsScreen } from './SettingsScreen';
 import { Toast } from './Toast';
 import { VocabularyReviewScreen } from './VocabularyReviewScreen';
 
@@ -32,6 +36,9 @@ export class UIRoot {
   readonly bossIntro: BossIntro;
   readonly bossHud: BossHud;
   readonly review: VocabularyReviewScreen;
+  readonly menu: MainMenu;
+  readonly levels: LevelSelectScreen;
+  readonly settingsScreen: SettingsScreen;
 
   constructor(rootId = 'ui-root') {
     const el = document.getElementById(rootId);
@@ -56,11 +63,16 @@ export class UIRoot {
     this.learn = new LearnScreen();
     this.bossIntro = new BossIntro();
     this.review = new VocabularyReviewScreen(() => this.review.hide());
+    this.menu = new MainMenu();
+    this.levels = new LevelSelectScreen(() => this.levels.hide());
+    this.settingsScreen = new SettingsScreen(() => this.settingsScreen.hide());
+    // Panel uji animasi hanya untuk pengembangan: buka dengan ?dev=1.
+    // Menu Utama & Peta Level sudah menggantikannya untuk pemain.
+    if (new URLSearchParams(location.search).has('dev')) this.root.append(new AnimTester().el);
     this.root.append(
       this.hud.el,
       this.bossHud.el,
       this.toast.el,
-      new AnimTester().el,
       this.reveal.el,
       this.answer.el,
       this.pause.el,
@@ -68,6 +80,9 @@ export class UIRoot {
       this.learn.el,
       this.bossIntro.el,
       this.review.el,
+      this.levels.el,
+      this.settingsScreen.el,
+      this.menu.el,
     );
 
     let currentBoss: ReturnType<typeof getBoss> | null = null;
@@ -75,9 +90,14 @@ export class UIRoot {
     bus.on('layout:changed', (L) => this.applyLayout(L));
     const popup = new HitPopup(this.root);
     bus.on('question:shown', ({ choices }) => this.answer.setChoices(choices));
-    bus.on('answer:result', ({ chosenId, correctId, correct, retry }) =>
-      this.answer.showResult(chosenId, correctId, correct, retry),
-    );
+    bus.on('answer:result', ({ chosenId, correctId, correct, retry }) => {
+      if (correct) audio.play('shoot');
+      this.answer.showResult(chosenId, correctId, correct, retry);
+    });
+    // Bunyi klik untuk semua tombol UI.
+    this.root.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) audio.play('click');
+    });
     bus.on('word:reveal', ({ english, indonesian, x, y }) => {
       const say = () => void pronunciation.speak(english);
       this.reveal.show(english, indonesian, x, y, say);
@@ -86,32 +106,55 @@ export class UIRoot {
     bus.on('word:revealEnd', () => this.reveal.hide());
     bus.on('shot:hit', ({ x, boardTop, points, streak, crit }) => {
       popup.show(x + 40, boardTop + 10, points, streak, crit);
+      audio.play(crit ? 'crit' : 'hit');
       if (currentBoss) this.bossHud.flashHit(!!crit);
     });
     bus.on('answer:wrong', ({ x, y, lostLife, correctAnswer }) => {
       popup.showWrong(x, y + 10, lostLife, correctAnswer);
+      audio.play('wrong');
       this.answer.shake();
     });
     bus.on('boss:attack', () => {
       this.bossHud.flashAttack();
+      audio.play('bossAttack');
       if (currentBoss) this.toast.show(`<b>💥 ${currentBoss.name} menyerang balik!</b>`, 1600);
     });
     bus.on('review:open', () => this.review.show());
+    bus.on('menu:open', () => {
+      this.result.hide();
+      this.learn.hide();
+      this.bossIntro.hide();
+      this.levels.hide();
+      this.settingsScreen.hide();
+      this.review.hide();
+      this.menu.show();
+    });
+    bus.on('levels:open', () => {
+      this.menu.hide();
+      this.levels.show();
+    });
+    bus.on('settings:open', () => this.settingsScreen.show());
 
     bus.on('game:start', () => {
       this.result.hide();
       this.pause.hide();
       this.learn.hide();
       this.bossIntro.hide();
+      this.menu.hide();
+      this.levels.hide();
     });
     bus.on('level:preview', ({ levelId }) => {
       this.result.hide();
       this.pause.hide();
+      this.levels.hide();
+      this.menu.hide();
       this.learn.show(levelId, () => bus.emit('game:start', { mode: 'level', levelId }));
     });
     bus.on('boss:preview', ({ levelId }) => {
       this.result.hide();
       this.pause.hide();
+      this.levels.hide();
+      this.menu.hide();
       this.bossIntro.show(levelId, (practice) => bus.emit('game:start', { mode: 'boss', levelId, practice }));
     });
     bus.on('session:start', ({ mode, levelId, goal }) => {
@@ -149,23 +192,39 @@ export class UIRoot {
       });
       if (st.mode === 'boss' && st.bossHp !== null && st.bossMaxHp !== null) {
         this.bossHud.update(st.bossHp, st.bossMaxHp, st.questionTimeLeft, st.questionTimeLimit);
+        this.bossHud.setProgress(st.questionNo, st.questionTotal);
       }
     });
     bus.on('session:end', ({ summary, record }) => {
       this.reveal.hide();
+      audio.play(summary.won || summary.stars >= 2 ? 'win' : 'lose');
+      if (record.newBadges.length || record.unlockedLevel) {
+        window.setTimeout(() => audio.play('reward'), 700);
+      }
       this.result.show(summary, record);
     });
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.result.visible && !this.learn.visible && !this.bossIntro.visible && !this.review.visible) {
-        this.setPaused(!this.pause.visible);
-      }
+      if (e.key === 'Escape' && !this.anyScreenOpen) this.setPaused(!this.pause.visible);
     });
     // Pindah aplikasi / kunci layar → otomatis pause.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !this.result.visible && !this.learn.visible && !this.bossIntro.visible) this.setPaused(true);
+      if (document.hidden && !this.anyScreenOpen) this.setPaused(true);
     });
+  }
+
+  /** Ada layar penuh (menu / hasil / belajar) yang sedang terbuka? */
+  private get anyScreenOpen(): boolean {
+    return (
+      this.result.visible ||
+      this.learn.visible ||
+      this.bossIntro.visible ||
+      this.review.visible ||
+      this.menu.visible ||
+      this.levels.visible ||
+      this.settingsScreen.visible
+    );
   }
 
   setPaused(paused: boolean): void {

@@ -82,8 +82,14 @@ export interface GameEvents extends Record<string, unknown> {
   'boss:preview': { levelId: number };
   /** Boss Battle: pemain salah/telat menjawab → Boss menyerang balik. */
   'boss:attack': void;
-  /** UI (panel dev sementara) meminta layar Vocabulary Review dibuka. */
+  /** Buka layar Vocabulary Review. */
   'review:open': void;
+  /** Buka Menu Utama (Tahap 8). */
+  'menu:open': void;
+  /** Buka Peta Level (Tahap 8). */
+  'levels:open': void;
+  /** Buka Pengaturan suara (Tahap 8). */
+  'settings:open': void;
   /** Permainan baru sudah dimulai di arena. */
   'session:start': { mode: GameMode; levelId: number | null; levelName: string | null; goal: number | null };
   /** Nilai HUD berubah (skor, nyawa, waktu, dll.). */

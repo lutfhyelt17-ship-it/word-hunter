@@ -1,23 +1,56 @@
-import { RULES } from '../config/GameConfig';
+import { MASTERY, RULES } from '../config/GameConfig';
 import { SaveStorage, storage as defaultStorage } from '../core/Storage';
 import { BADGES } from '../data/badges';
 import { VOCABULARY } from '../data/vocabulary';
 import type { GameMode, SessionSummary } from './GameSession';
 
+/** Riwayat belajar satu kosakata. */
 export interface WordStat {
+  /** Jumlah percobaan (berapa kali kata ini ditanyakan & dijawab). */
   seen: number;
   correct: number;
   wrong: number;
   /** Waktu terakhir muncul (ms sejak 1970). */
   last: number;
+  /** Total waktu menjawab (ms) — rata-rata = totalMs / seen. */
+  totalMs: number;
 }
 
-/** Status belajar satu kata — dipakai layar Vocabulary Review (Tahap 7). */
-export type WordStatus = 'new' | 'learning' | 'mastered';
+export function emptyWordStat(): WordStat {
+  return { seen: 0, correct: 0, wrong: 0, last: 0, totalMs: 0 };
+}
+
+/**
+ * Status penguasaan satu kata (3 kategori, ambangnya di MASTERY):
+ * - 'struggling' = belum dikuasai (sering salah / belum pernah dijawab),
+ * - 'learning'   = sedang dipelajari (mulai bisa, belum konsisten),
+ * - 'mastered'   = sudah dikuasai (akurasi tinggi & cukup sering benar).
+ */
+export type WordStatus = 'struggling' | 'learning' | 'mastered';
+
+/** Akurasi 0–1. Kata yang belum pernah dijawab bernilai 0. */
+export function wordAccuracy(stat: WordStat | undefined): number {
+  if (!stat || stat.seen === 0) return 0;
+  return stat.correct / stat.seen;
+}
+
+/** Rata-rata waktu menjawab dalam milidetik (0 bila belum pernah dijawab). */
+export function wordAvgMs(stat: WordStat | undefined): number {
+  if (!stat || stat.seen === 0) return 0;
+  return stat.totalMs / stat.seen;
+}
+
+/** Kata ini belum pernah ditanyakan sama sekali? */
+export function isNewWord(stat: WordStat | undefined): boolean {
+  return !stat || stat.seen === 0;
+}
 
 export function wordStatus(stat: WordStat | undefined): WordStatus {
-  if (!stat || stat.correct === 0) return 'new';
-  return stat.correct >= 3 ? 'mastered' : 'learning';
+  if (isNewWord(stat)) return 'struggling';
+  const acc = wordAccuracy(stat);
+  if (stat!.correct >= MASTERY.masteredCorrect && acc >= MASTERY.masteredAccuracy) return 'mastered';
+  if (acc >= MASTERY.learningAccuracy) return 'learning';
+  return 'struggling';
 }
 
 export interface LevelProgress {
@@ -104,7 +137,7 @@ export class ProgressStore {
       },
       unlocked: Math.min(RULES.levelCount, Math.max(1, Math.floor(num(raw.unlocked, 1)))),
       levels,
-      words: raw.words && typeof raw.words === 'object' ? raw.words : {},
+      words: ProgressStore.sanitizeWords(raw.words),
       totals: {
         games: num(raw.totals?.games, 0),
         correct: num(raw.totals?.correct, 0),
@@ -115,8 +148,38 @@ export class ProgressStore {
     };
   }
 
+  /**
+   * Riwayat kata dari penyimpanan bisa saja rusak / berasal dari versi lama
+   * (belum punya totalMs). Setiap angka diperiksa agar tidak pernah NaN,
+   * negatif, atau tidak masuk akal (mis. correct > seen).
+   */
+  private static sanitizeWords(raw: unknown): Record<string, WordStat> {
+    const out: Record<string, WordStat> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+    for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (!v || typeof v !== 'object') continue;
+      const s = v as Partial<WordStat>;
+      const correct = n(s.correct);
+      const wrong = n(s.wrong);
+      const seen = Math.max(n(s.seen), correct + wrong);
+      out[id] = {
+        seen,
+        correct: Math.min(correct, seen),
+        wrong: Math.min(wrong, seen),
+        last: n(s.last),
+        totalMs: n(s.totalMs),
+      };
+    }
+    return out;
+  }
+
   get(): Readonly<ProgressData> {
     return this.data;
+  }
+
+  stat(wordId: string): WordStat | undefined {
+    return this.data.words[wordId];
   }
 
   highScore(mode: GameMode): number {
@@ -127,12 +190,16 @@ export class ProgressStore {
     return levelId <= this.data.unlocked;
   }
 
-  /** Catat satu kata yang dijawab (benar/salah). */
-  recordAnswer(wordId: string, correct: boolean, now = Date.now()): void {
-    const w = (this.data.words[wordId] ??= { seen: 0, correct: 0, wrong: 0, last: 0 });
+  /**
+   * Catat satu kata yang dijawab. `elapsedMs` = lama pemain berpikir
+   * (dipakai untuk rata-rata waktu & bobot soal Boss berikutnya).
+   */
+  recordAnswer(wordId: string, correct: boolean, elapsedMs = 0, now = Date.now()): void {
+    const w = (this.data.words[wordId] ??= emptyWordStat());
     w.seen += 1;
     if (correct) w.correct += 1;
     else w.wrong += 1;
+    if (Number.isFinite(elapsedMs) && elapsedMs > 0) w.totalMs += Math.round(elapsedMs);
     w.last = now;
     this.save();
   }

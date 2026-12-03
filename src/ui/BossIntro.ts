@@ -1,4 +1,4 @@
-import { bossCategoryLabel, getBoss } from '../data/bosses';
+import { bossCategoryLabel, bossQuestionCount, getBoss } from '../data/bosses';
 import { getBossSvgMarkup } from '../art/bossArt';
 import { wordsUpTo } from '../data/vocabulary';
 import { ICON } from './icons';
@@ -27,6 +27,7 @@ export class BossIntro {
         <p class="boss-category"></p>
         <p class="boss-quote"></p>
         <div class="boss-hp-preview">❤️ <span class="boss-hp-count"></span> HP</div>
+        <p class="boss-brief"></p>
         <label class="boss-practice">
           <input type="checkbox" class="boss-practice-check" />
           <span>Practice Boss (latihan, tanpa batas waktu per soal)</span>
@@ -47,7 +48,12 @@ export class BossIntro {
     this.el.querySelector('.boss-name')!.textContent = `${boss.name} — Level ${levelId}`;
     this.el.querySelector('.boss-category')!.textContent = bossCategoryLabel(boss);
     this.el.querySelector('.boss-quote')!.textContent = `"${boss.quote}"`;
-    this.el.querySelector('.boss-hp-count')!.textContent = String(wordsUpTo(levelId).length);
+    // HP Boss = jumlah soal pertandingan ini (bukan seluruh bank kosakata).
+    const questions = Math.min(bossQuestionCount(levelId), wordsUpTo(levelId).length);
+    this.el.querySelector('.boss-hp-count')!.textContent = String(questions);
+    this.el.querySelector('.boss-brief')!.textContent =
+      `${questions} soal diambil dari ${wordsUpTo(levelId).length} kata Level 1–${levelId}. ` +
+      'Kata yang masih sering salah lebih sering muncul.';
     this.el.querySelector<HTMLInputElement>('.boss-practice-check')!.checked = false;
     this.el.hidden = false;
   }

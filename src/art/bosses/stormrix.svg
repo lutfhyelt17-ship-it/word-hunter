@@ -1,12 +1,70 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#2f8cff" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M14 38c0-14 10-24 22-24s22 10 22 24c0 4-2 8-6 10l4 8-10-4c-3 2-7 3-10 3s-7-1-10-3l-10 4 4-8c-4-2-6-6-6-10Z"/>
-    <path fill="#ffd23f" d="M36 10l3 10-3 4-3-4Z"/>
-    <path fill="#7fe7ff" opacity="0.7" d="M14 30l10 4-4 8Z M58 30l-10 4 4 8Z"/>
-    <circle cx="28" cy="34" r="3.6" fill="#fff"/>
-    <circle cx="44" cy="34" r="3.6" fill="#fff"/>
-    <circle cx="28" cy="35" r="1.8" fill="#ffd23f"/>
-    <circle cx="44" cy="35" r="1.8" fill="#ffd23f"/>
-    <path fill="#2b1a0e" d="M30 44l6 4 6-4-6 8Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sx-scale" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#9ee0ff"/>
+      <stop offset="0.45" stop-color="#2f8ad8"/>
+      <stop offset="1" stop-color="#10336a"/>
+    </linearGradient>
+    <linearGradient id="sx-neck" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#6fc6f5"/>
+      <stop offset="1" stop-color="#17457f"/>
+    </linearGradient>
+    <linearGradient id="sx-belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0bd"/>
+      <stop offset="1" stop-color="#dba233"/>
+    </linearGradient>
+    <linearGradient id="sx-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset="1" stop-color="#cf900c"/>
+    </linearGradient>
+    <radialGradient id="sx-eye" cx="0.5" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset="0.5" stop-color="#ffc62e"/>
+      <stop offset="1" stop-color="#d94f12"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#0d2039" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 250c30-6 44-24 40-46-6-30-40-28-48-56 24 20 52 10 72 26 24 20 22 54 6 76z" fill="url(#sx-neck)"/>
+    <path d="M232 250c-30-6-44-24-40-46 6-30 40-28 48-56-24 20-52 10-72 26-24 20-22 54-6 76z" fill="url(#sx-neck)"/>
+    <path d="M84 250c-10-44 6-76 44-76s54 32 44 76z" fill="url(#sx-scale)"/>
+    <path d="M106 250c-6-30 2-50 22-50s28 20 22 50z" fill="url(#sx-belly)"/>
+  </g>
+  <g stroke="#0d2039" stroke-width="5" stroke-linejoin="round">
+    <path d="M72 116c0-32 25-54 56-54s56 22 56 54c0 20-10 34-26 42H98c-16-8-26-22-26-42z" fill="url(#sx-scale)"/>
+    <path d="M94 142c0-18 15-28 34-28s34 10 34 28c0 16-15 26-34 26s-34-10-34-26z" fill="url(#sx-scale)"/>
+    <path d="M110 152h36c6 0 10 5 10 11 0 8-12 15-28 15s-28-7-28-15c0-6 4-11 10-11z" fill="url(#sx-belly)"/>
+  </g>
+  <g stroke="#0d2039" stroke-width="5" stroke-linejoin="round">
+    <path d="M84 66 48 24l20 4-6-20 30 32z" fill="url(#sx-gold)"/>
+    <path d="M172 66 208 24l-20 4 6-20-30 32z" fill="url(#sx-gold)"/>
+    <path d="M118 52c-4-14 2-24 10-28 8 4 14 14 10 28z" fill="url(#sx-gold)"/>
+  </g>
+  <g stroke="#0d2039" stroke-width="4">
+    <ellipse cx="102" cy="108" rx="17" ry="15" fill="url(#sx-eye)"/>
+    <ellipse cx="154" cy="108" rx="17" ry="15" fill="url(#sx-eye)"/>
+    <ellipse cx="104" cy="110" rx="5" ry="12" fill="#12202f"/>
+    <ellipse cx="152" cy="110" rx="5" ry="12" fill="#12202f"/>
+    <ellipse cx="117" cy="146" rx="4" ry="7" fill="#102338"/>
+    <ellipse cx="139" cy="146" rx="4" ry="7" fill="#102338"/>
+  </g>
+  <g fill="#fffdf4" stroke="#0d2039" stroke-width="3" stroke-linejoin="round">
+    <path d="m104 168 7 16 6-16z"/>
+    <path d="m139 168 7 16 6-16z"/>
+  </g>
+  <g fill="none" stroke="#0d2039" stroke-width="5" stroke-linecap="round">
+    <path d="M86 88c8-9 18-10 26-4"/>
+    <path d="M170 88c-8-9-18-10-26-4"/>
+  </g>
+  <g fill="none" stroke="#0d2039" stroke-width="4" stroke-linecap="round" opacity="0.85">
+    <path d="M90 158c-18 6-30 20-34 38"/>
+    <path d="M166 158c18 6 30 20 34 38"/>
+  </g>
+  <g fill="url(#sx-gold)" stroke="#0d2039" stroke-width="4" stroke-linejoin="round">
+    <path d="m214 86 18-34-6 26 20-8-28 40 6-26z"/>
+    <path d="m38 102 16-30-6 24 18-8-26 36 6-24z"/>
+  </g>
+  <g fill="#ffffff" opacity="0.22">
+    <ellipse cx="100" cy="86" rx="18" ry="9"/>
+    <ellipse cx="116" cy="216" rx="12" ry="18"/>
   </g>
 </svg>

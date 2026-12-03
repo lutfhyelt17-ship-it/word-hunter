@@ -6,7 +6,9 @@ import { getViewport } from '../core/services';
 import { artScale } from '../art/TextureFactory';
 import { ensureItemTexture, itemTextureKey } from '../art/itemArt';
 import { VOCABULARY, type VocabEntry } from '../data/vocabulary';
+import { getBoss } from '../data/bosses';
 import { ArenaBackground } from '../entities/ArenaBackground';
+import { BossActor } from '../entities/BossActor';
 import { Hunter } from '../entities/Hunter';
 import { HunterAnimator } from '../entities/HunterAnimator';
 import { Projectile, type ProjectileResult } from '../entities/Projectile';
@@ -38,6 +40,8 @@ export class ArenaScene extends Phaser.Scene {
   anim!: HunterAnimator;
   target!: Target;
   session!: GameSession;
+  /** Hanya ada saat Boss Battle. */
+  boss: BossActor | null = null;
   private busy = false;
   /** >0 = timer dihentikan sementara (animasi tembakan / target muncul). */
   private frozen = 0;
@@ -57,10 +61,18 @@ export class ArenaScene extends Phaser.Scene {
     this.lastShownSecond = -1;
     const mode = data.mode ?? 'time';
     const levelId = data.levelId ?? 1;
-    this.session = new GameSession(configFor(mode, levelId, { practice: data.practice }), VOCABULARY);
+    // Riwayat belajar dipakai Boss Battle untuk memilih soal secara adaptif.
+    this.session = new GameSession(configFor(mode, levelId, { practice: data.practice }), VOCABULARY, Math.random, {
+      stats: progress.get().words,
+    });
 
     this.background = new ArenaBackground(this);
     this.hunter = new Hunter(this, 0, 0).setDepth(10);
+    // Boss berdiri di belakang papan kata (depth lebih kecil dari target).
+    if (mode === 'boss') {
+      this.boss = new BossActor(this).setDepth(8);
+      void this.boss.load(getBoss(levelId).icon, vp.dpr);
+    }
     this.target = new Target(this, 0, 0, vp.dpr * 1.5).setDepth(9);
     this.target.setWord('', 'item-apple');
     this.target.setVisible(false);
@@ -81,6 +93,8 @@ export class ArenaScene extends Phaser.Scene {
       pronunciation.stop();
       this.anim.destroy();
       this.background.destroy();
+      this.boss?.destroy();
+      this.boss = null;
     });
 
     const level = mode === 'level' ? getLevel(levelId) : null;
@@ -126,6 +140,19 @@ export class ArenaScene extends Phaser.Scene {
     this.background.applyLayout(L);
     this.hunter.applyLayout(L.hunter.x, L.hunter.y, L.unit);
     this.target.applyLayout(L.target.x, L.target.y, L.unit);
+    if (this.boss) {
+      // HP tegak: Boss menjulang DI ATAS papan kata (kalau berdiri di tanah
+      // ia tertutup papan). Layar mendatar tidak punya ruang di atas papan,
+      // jadi Boss berdiri di tanah tepat di samping kiri papan.
+      const boardTop = L.target.y - 400 * L.unit;
+      const roomAbove = boardTop - L.hudHeight - 6;
+      if (roomAbove >= 150) {
+        const baseY = L.target.y - 360 * L.unit;
+        this.boss.applyLayout(L.target.x, baseY, L.unit, roomAbove);
+      } else {
+        this.boss.applyLayout(L.target.x - 170 * L.unit, L.target.y, L.unit, Math.max(80, L.groundY - L.hudHeight - 6));
+      }
+    }
   }
 
   private setBusy(busy: boolean): void {
@@ -162,7 +189,7 @@ export class ArenaScene extends Phaser.Scene {
     if (!outcome.accepted) return;
     const practice = this.session.config.mode === 'practice';
     const retry = !outcome.correct && practice && !outcome.ended;
-    progress.recordAnswer(outcome.entry.id, outcome.correct);
+    progress.recordAnswer(outcome.entry.id, outcome.correct, outcome.elapsedMs);
     this.emitState();
     bus.emit('answer:result', { chosenId: id, correctId: outcome.entry.id, correct: outcome.correct, retry });
 
@@ -196,6 +223,8 @@ export class ArenaScene extends Phaser.Scene {
   /** Boss Battle: waktu soal habis sebelum pemain menjawab → dihitung SALAH. */
   private async afterWrong(outcome: AnswerOutcome): Promise<void> {
     if (this.finished || this.busy) return;
+    progress.recordAnswer(outcome.entry.id, false, outcome.elapsedMs);
+    this.emitState();
     this.setBusy(true);
     this.frozen++;
     try {
@@ -217,7 +246,10 @@ export class ArenaScene extends Phaser.Scene {
     const top = this.target.getWorldTransformMatrix().transformPoint(0, -425);
     const aim = this.target.getAimPoint();
     bus.emit('answer:wrong', { x: aim.x, y: top.y, lostLife, correctAnswer: entry.english });
-    if (this.session.config.mode === 'boss') bus.emit('boss:attack', undefined);
+    if (this.session.config.mode === 'boss') {
+      bus.emit('boss:attack', undefined);
+      this.boss?.attack();
+    }
     this.target.wobble();
     if (lostLife) this.cameras.main.shake(140, 0.005);
     await this.anim.sad(260);
@@ -249,6 +281,10 @@ export class ArenaScene extends Phaser.Scene {
     const good = summary.won || (summary.mode !== 'level' && summary.stars >= 2);
     if (good) void this.anim.victory();
     else void this.anim.defeat();
+    if (this.boss) {
+      if (summary.won) await this.boss.defeat();
+      else this.boss.celebrate();
+    }
     await this.wait(900);
     bus.emit('session:end', { summary, record });
   }
@@ -289,6 +325,8 @@ export class ArenaScene extends Phaser.Scene {
     }
 
     this.impact(result.point);
+    // Boss benar-benar terkena: terpental & berkedip bersamaan dengan papan.
+    this.boss?.hit(crit);
     await this.target.hit(result.point, result.angle);
     const top = this.target.getWorldTransformMatrix().transformPoint(0, -425);
     // Kartu kata muncul di posisi papan nama (di bawah tulisan PERFECT HIT).

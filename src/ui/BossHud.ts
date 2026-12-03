@@ -14,6 +14,7 @@ export class BossHud {
   private readonly timeRow: HTMLElement;
   private readonly portrait: HTMLElement;
   private readonly name: HTMLElement;
+  private readonly progress: HTMLElement;
 
   constructor() {
     this.el = document.createElement('div');
@@ -22,13 +23,14 @@ export class BossHud {
     this.el.innerHTML = `
       <div class="boss-hud-portrait"></div>
       <div class="boss-hud-info">
-        <div class="boss-hud-name"></div>
+        <div class="boss-hud-top"><span class="boss-hud-name"></span><span class="boss-progress"></span></div>
         <div class="boss-hp-bar"><div class="boss-hp-fill"></div><span class="boss-hp-label"></span></div>
         <div class="boss-time-row"><div class="boss-time-bar"><div class="boss-time-fill"></div></div></div>
       </div>
     `;
     this.portrait = this.el.querySelector('.boss-hud-portrait')!;
     this.name = this.el.querySelector('.boss-hud-name')!;
+    this.progress = this.el.querySelector('.boss-progress')!;
     this.hpFill = this.el.querySelector('.boss-hp-fill')!;
     this.hpLabel = this.el.querySelector('.boss-hp-label')!;
     this.timeRow = this.el.querySelector('.boss-time-row')!;
@@ -44,6 +46,11 @@ export class BossHud {
 
   hide(): void {
     this.el.hidden = true;
+  }
+
+  /** Progres soal, mis. "12/30". */
+  setProgress(no: number, total: number | null): void {
+    this.progress.textContent = total ? `Soal ${Math.min(no, total)}/${total}` : '';
   }
 
   update(hp: number, maxHp: number, timeLeft: number | null, timeLimit: number | null): void {

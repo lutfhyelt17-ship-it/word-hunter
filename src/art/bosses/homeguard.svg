@@ -1,11 +1,58 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#8a8a94" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M36 10l22 16v28c0 2-2 4-4 4H18c-2 0-4-2-4-4V26Z"/>
-    <path fill="#b03a2a" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round" d="M14 26L36 10l22 16-4 4-18-13-18 13Z"/>
-    <rect x="22" y="32" width="10" height="10" rx="2" fill="#ffd23f" stroke="#2b1a0e" stroke-width="1.6"/>
-    <rect x="40" y="32" width="10" height="10" rx="2" fill="#ffd23f" stroke="#2b1a0e" stroke-width="1.6"/>
-    <circle cx="27" cy="37" r="2" fill="#2b1a0e"/>
-    <circle cx="45" cy="37" r="2" fill="#2b1a0e"/>
-    <rect x="30" y="46" width="12" height="12" fill="#5a3517" stroke="#2b1a0e" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="hg-wall" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#d9c6a6"/>
+      <stop offset="0.5" stop-color="#b09873"/>
+      <stop offset="1" stop-color="#7d6748"/>
+    </linearGradient>
+    <linearGradient id="hg-roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2704f"/>
+      <stop offset="0.5" stop-color="#bc4526"/>
+      <stop offset="1" stop-color="#7e2a13"/>
+    </linearGradient>
+    <linearGradient id="hg-stone" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#b7bcc2"/>
+      <stop offset="1" stop-color="#6e757c"/>
+    </linearGradient>
+    <radialGradient id="hg-glow" cx="0.5" cy="0.4" r="0.8">
+      <stop offset="0" stop-color="#fff6c0"/>
+      <stop offset="0.55" stop-color="#ffc62e"/>
+      <stop offset="1" stop-color="#e07a0c"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#2a2018" stroke-width="5" stroke-linejoin="round">
+    <path d="M20 250c-6-32 6-54 28-60l14 60z" fill="url(#hg-stone)"/>
+    <path d="M236 250c6-32-6-54-28-60l-14 60z" fill="url(#hg-stone)"/>
+    <path d="M58 250V116h140v134z" fill="url(#hg-wall)"/>
+    <path d="M128 28 36 116h184z" fill="url(#hg-roof)"/>
+    <path d="M168 54h26v34h-26z" fill="url(#hg-stone)"/>
+  </g>
+  <g fill="none" stroke="#2a2018" stroke-width="4" opacity="0.6">
+    <path d="M58 150h140M58 186h140"/>
+    <path d="M92 116v34M150 150v36M112 186v64M186 186v64"/>
+  </g>
+  <g stroke="#2a2018" stroke-width="5" stroke-linejoin="round">
+    <rect x="76" y="132" width="44" height="38" rx="5" fill="url(#hg-glow)"/>
+    <rect x="136" y="132" width="44" height="38" rx="5" fill="url(#hg-glow)"/>
+    <path d="M98 132v38M76 151h44" fill="none" stroke-width="4"/>
+    <path d="M158 132v38M136 151h44" fill="none" stroke-width="4"/>
+  </g>
+  <g stroke="#2a2018" stroke-width="5" stroke-linejoin="round">
+    <path d="M96 250v-38c0-18 14-30 32-30s32 12 32 30v38z" fill="#4a3420"/>
+    <path d="m104 212 12 14 12-14 12 14 12-14v10l-12 14-12-14-12 14-12-14z" fill="#fff3d0"/>
+  </g>
+  <g fill="none" stroke="#2a2018" stroke-width="5" stroke-linecap="round">
+    <path d="M70 124c8-8 20-9 28-4"/>
+    <path d="M186 124c-8-8-20-9-28-4"/>
+  </g>
+  <g stroke="#2a2018" stroke-width="5" stroke-linejoin="round">
+    <circle cx="34" cy="182" r="26" fill="url(#hg-stone)"/>
+    <circle cx="222" cy="182" r="26" fill="url(#hg-stone)"/>
+    <path d="M22 176h24M22 190h24" fill="none" stroke-width="4" opacity="0.6"/>
+    <path d="M210 176h24M210 190h24" fill="none" stroke-width="4" opacity="0.6"/>
+  </g>
+  <g fill="#ffffff" opacity="0.2">
+    <path d="M128 36 70 92h22l36-36z"/>
+    <rect x="64" y="124" width="14" height="118" rx="6"/>
   </g>
 </svg>

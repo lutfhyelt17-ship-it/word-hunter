@@ -13,10 +13,68 @@ export const RULES = {
   pointsPerCorrect: 10,
   timeChallengeSeconds: 60,
   levelCount: 10,
-  /** Boss Battle (Tahap 6). */
-  bossLives: 3,
+} as const;
+
+/**
+ * BOSS BATTLE — semua angka yang boleh disetel ada di sini.
+ *
+ * `questions[i]` = jumlah soal Boss di Level (i+1). Soal diambil dari
+ * SELURUH kosakata Level 1..N (bank kosakata pemain), bukan hanya level itu,
+ * sehingga kata lama ikut diulang. Jumlahnya sengaja LEBIH SEDIKIT dari
+ * bank kosakata mulai Level 2 agar pertarungan tidak terlalu panjang —
+ * pemilihan kata mana yang keluar diatur AdaptiveSelector.
+ */
+export const BOSS = {
+  /** Nyawa pemain saat melawan Boss. */
+  lives: 3,
   /** Jawaban benar berturut-turut sebelum pukulan jadi Critical Hit (-2 HP). */
-  bossCriticalStreak: 3,
+  criticalStreak: 3,
+  /** Jumlah soal per level (indeks 0 = Level 1). */
+  questions: [10, 15, 20, 25, 30, 35, 40, 45, 50, 50],
+  /** Batas waktu menjawab per soal, dalam detik (indeks 0 = Level 1). */
+  timeLimits: [5, 5, 5, 4, 4, 4, 4, 3, 3, 3],
+} as const;
+
+/**
+ * Ambang penguasaan kosakata (adaptive review).
+ * Satu jawaban benar TIDAK langsung berarti kata dikuasai — perlu minimal
+ * `masteredCorrect` jawaban benar DAN akurasi minimal `masteredAccuracy`.
+ */
+export const MASTERY = {
+  /** Akurasi minimum (0–1) untuk status "Sudah dikuasai". */
+  masteredAccuracy: 0.85,
+  /** Jumlah jawaban benar minimum untuk status "Sudah dikuasai". */
+  masteredCorrect: 3,
+  /** Akurasi minimum (0–1) untuk status "Sedang dipelajari". */
+  learningAccuracy: 0.6,
+} as const;
+
+/**
+ * Pembobotan pemilihan soal Boss. Semakin besar bobot sebuah kata,
+ * semakin besar peluangnya terpilih. Kata yang sudah dikuasai tetap
+ * mendapat bobot minimum agar tidak pernah benar-benar hilang.
+ */
+export const SELECTION_WEIGHTS = {
+  /** Bobot dasar setiap kata. */
+  base: 1,
+  /** Tambahan untuk kata yang belum pernah muncul sama sekali. */
+  unseen: 2.5,
+  /** Pengali tingkat kesalahan: bobot += (salah/percobaan) × ini. */
+  wrongRate: 4,
+  /** Pengali kelambatan menjawab (0–1 dari fastMs..slowMs). */
+  slow: 2,
+  /** Jawaban secepat ini (ms) dianggap sudah lancar. */
+  fastMs: 3500,
+  /** Jawaban selambat ini (ms) dianggap paling sulit. */
+  slowMs: 9000,
+  /** Tambahan maksimum karena sudah lama tidak diulang. */
+  stale: 1.5,
+  /** Berapa hari sampai bobot "lama tidak diulang" mencapai maksimum. */
+  staleDays: 7,
+  /** Pengali bobot untuk kata yang sudah dikuasai (tetap bisa muncul). */
+  masteredFactor: 0.5,
+  /** Bobot minimum — menjamin semua kata punya peluang. */
+  min: 0.35,
 } as const;
 
 /** Palet warna resmi, diambil dari gambar referensi. */

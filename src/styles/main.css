@@ -109,6 +109,29 @@ body {
   background: linear-gradient(180deg, #8ee04a, #3f9a2a);
   box-shadow: 0 4px 0 #1f5a14, inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
+.btn-wood {
+  background: linear-gradient(180deg, #c89158, #8a5a2b);
+  box-shadow: 0 4px 0 #4a2c11, inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  font-size: 17px;
+}
+.btn-wood:active {
+  box-shadow: 0 1px 0 #4a2c11;
+}
+.btn-big {
+  font-size: 28px;
+  min-height: 58px;
+}
+.btn-mini {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-width: 2px;
+}
+.btn[disabled] {
+  filter: grayscale(0.8) brightness(0.8);
+  cursor: not-allowed;
+  pointer-events: none;
+}
 
 /* ============ Panel kayu ============ */
 .wood-panel {

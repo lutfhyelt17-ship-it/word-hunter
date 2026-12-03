@@ -1,8 +1,9 @@
 import { RULES } from '../config/GameConfig';
+import { bus } from '../core/EventBus';
 import { getBoss } from '../data/bosses';
 import { getBadge } from '../data/badges';
 import type { GameMode, SessionSummary } from '../systems/GameSession';
-import type { RecordResult } from '../systems/ProgressStore';
+import { progress, wordStatus, type RecordResult } from '../systems/ProgressStore';
 import { ICON } from './icons';
 
 /**
@@ -64,6 +65,13 @@ export class ResultPanel {
       .slice(0, 12)
       .map((w) => `<li><span>${esc(w.indonesian)}</span> → <b>${esc(w.english)}</b></li>`)
       .join('');
+    const solved = s.solved
+      .slice(0, 12)
+      .map((w) => `<li><span>${esc(w.indonesian)}</span> → <b>${esc(w.english)}</b></li>`)
+      .join('');
+    // Kata yang statusnya naik jadi "Dikuasai" setelah permainan ini.
+    const mastered = s.seen.filter((w) => wordStatus(progress.stat(w.id)) === 'mastered');
+    const avgSec = s.avgAnswerMs > 0 ? (s.avgAnswerMs / 1000).toFixed(1) : null;
     const badges = r.newBadges
       .map(getBadge)
       .filter((b): b is NonNullable<typeof b> => !!b)
@@ -85,15 +93,21 @@ export class ResultPanel {
           <div><dt>Salah</dt><dd>${s.wrong}</dd></div>
           <div><dt>Akurasi</dt><dd>${s.accuracy}%</dd></div>
           <div><dt>Streak Terbaik</dt><dd>${s.bestStreak}</dd></div>
+          ${avgSec ? `<div><dt>Rata-rata Jawab</dt><dd>${avgSec} dtk</dd></div>` : ''}
+          ${s.questionTotal ? `<div><dt>Soal Dikerjakan</dt><dd>${s.correct + s.wrong}/${s.questionTotal}</dd></div>` : ''}
+          <div><dt>Kata Dikuasai</dt><dd>${mastered.length}/${s.seen.length}</dd></div>
         </dl>
         ${r.coinsEarned > 0 ? `<p class="res-coins">🪙 +${r.coinsEarned} koin</p>` : ''}
         ${badges ? `<ul class="res-badges">${badges}</ul>` : ''}
         ${r.unlockedLevel ? `<p class="res-unlock">🔓 Level ${r.unlockedLevel} terbuka!</p>` : ''}
-        ${missed ? `<div class="res-review"><h3>Kata yang perlu diulang</h3><ul>${missed}</ul></div>` : ''}
+        ${missed ? `<div class="res-review bad"><h3>Kata yang masih sulit</h3><ul>${missed}</ul></div>` : ''}
+        ${solved ? `<details class="res-review"><summary>Kata yang berhasil dijawab (${s.solved.length})</summary><ul>${solved}</ul></details>` : ''}
         <div class="res-buttons">
-          <button type="button" class="btn btn-green" data-act="again">${ICON.play}<span>MAIN LAGI</span></button>
+          <button type="button" class="btn btn-green" data-act="again">${ICON.play}<span>${s.mode === 'boss' ? 'ULANGI BOSS' : 'MAIN LAGI'}</span></button>
           ${toBoss ? `<button type="button" class="btn btn-shoot" data-act="boss"><span>LAWAN BOSS 👹</span></button>` : ''}
           ${toNextLevel ? `<button type="button" class="btn btn-shoot" data-act="next"><span>LEVEL ${(s.levelId ?? 0) + 1}</span></button>` : ''}
+          <button type="button" class="btn btn-wood" data-act="review"><span>📖 REVIEW</span></button>
+          <button type="button" class="btn btn-wood" data-act="menu"><span>🏠 MENU</span></button>
         </div>
       </div>
     `;
@@ -106,6 +120,8 @@ export class ResultPanel {
     this.el.querySelector('[data-act="next"]')?.addEventListener('click', () =>
       this.onStart('level', (s.levelId ?? 0) + 1),
     );
+    this.el.querySelector('[data-act="review"]')!.addEventListener('click', () => bus.emit('review:open', undefined));
+    this.el.querySelector('[data-act="menu"]')!.addEventListener('click', () => bus.emit('menu:open', undefined));
     this.el.hidden = false;
     this.el.querySelector<HTMLButtonElement>('[data-act]')?.focus();
   }

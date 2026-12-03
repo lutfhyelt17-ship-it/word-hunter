@@ -1,3 +1,4 @@
+import { BOSS } from '../config/GameConfig';
 import { CATEGORY_LABELS, type Category } from './vocabulary';
 
 /**
@@ -36,10 +37,19 @@ export function bossCategoryLabel(b: BossDef): string {
   return CATEGORY_LABELS[b.category].id;
 }
 
+const clampLevel = (levelId: number): number =>
+  Math.min(BOSS.questions.length, Math.max(1, Math.floor(levelId)));
+
 /** Batas waktu per soal (detik) berdasarkan tingkat level. null = tanpa batas (Practice Boss). */
 export function bossTimeLimit(levelId: number, practice: boolean): number | null {
   if (practice) return null;
-  if (levelId <= 3) return 5;
-  if (levelId <= 7) return 4;
-  return 3;
+  return BOSS.timeLimits[clampLevel(levelId) - 1];
+}
+
+/**
+ * Jumlah soal Boss di level ini (lihat tabel BOSS.questions).
+ * Soalnya diambil dari gabungan kosakata Level 1..levelId.
+ */
+export function bossQuestionCount(levelId: number): number {
+  return BOSS.questions[clampLevel(levelId) - 1];
 }

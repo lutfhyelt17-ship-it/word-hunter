@@ -1,15 +1,59 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#4a3528" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M18 24c0-8 8-14 18-14s18 6 18 14c4 2 6 6 4 10-2 3-5 4-8 3 0 8-6 14-14 14s-14-6-14-14c-3 1-6 0-8-3-2-4 0-8 4-10Z"/>
-    <ellipse cx="36" cy="38" rx="11" ry="9" fill="#8a6a52"/>
-    <circle cx="29" cy="36" r="3.2" fill="#fff"/>
-    <circle cx="43" cy="36" r="3.2" fill="#fff"/>
-    <circle cx="29" cy="37" r="1.6" fill="#2b1a0e"/>
-    <circle cx="43" cy="37" r="1.6" fill="#2b1a0e"/>
-    <path fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round" d="M31 45q5 3 10 0"/>
-    <path fill="#ffd23f" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round" d="M22 14l4 8 6-6 4 6 4-6 6 6 4-8-2 12H24Z"/>
-    <circle cx="26" cy="16" r="1.6" fill="#e8402a"/>
-    <circle cx="36" cy="14" r="1.6" fill="#7fe7ff"/>
-    <circle cx="46" cy="16" r="1.6" fill="#e8402a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="fm-fur" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#7a7f8c"/>
+      <stop offset="0.5" stop-color="#4c505c"/>
+      <stop offset="1" stop-color="#2b2e38"/>
+    </linearGradient>
+    <linearGradient id="fm-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a5248"/>
+      <stop offset="1" stop-color="#3f2f28"/>
+    </linearGradient>
+    <linearGradient id="fm-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset="0.5" stop-color="#f5bb28"/>
+      <stop offset="1" stop-color="#b57d0c"/>
+    </linearGradient>
+    <linearGradient id="fm-cape" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#e2412f"/>
+      <stop offset="1" stop-color="#8e1a12"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#1d1a20" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 250c-4-46 18-78 44-88l14 88z" fill="url(#fm-cape)"/>
+    <path d="M226 250c4-46-18-78-44-88l-14 88z" fill="url(#fm-cape)"/>
+    <path d="M48 250c0-48 34-78 80-78s80 30 80 78z" fill="url(#fm-fur)"/>
+    <path d="M62 196c18-14 40-20 66-20s48 6 66 20" fill="none"/>
+    <path d="M76 124c0-34 23-58 52-58s52 24 52 58c0 32-23 52-52 52s-52-20-52-52z" fill="url(#fm-fur)"/>
+    <path d="M96 136c0-24 14-40 32-40s32 16 32 40-14 38-32 38-32-14-32-38z" fill="url(#fm-face)"/>
+    <ellipse cx="72" cy="126" rx="14" ry="19" fill="url(#fm-face)"/>
+    <ellipse cx="184" cy="126" rx="14" ry="19" fill="url(#fm-face)"/>
+  </g>
+  <g stroke="#1d1a20" stroke-width="5" stroke-linejoin="round">
+    <path d="M78 66 70 24l26 18 14-28 14 28 14-28 14 28 26-18-8 42z" fill="url(#fm-gold)"/>
+    <path d="M74 66h108v16H74z" fill="url(#fm-gold)"/>
+    <circle cx="128" cy="40" r="9" fill="#4fd4ef"/>
+  </g>
+  <g stroke="#1d1a20" stroke-width="4">
+    <ellipse cx="110" cy="124" rx="12" ry="11" fill="#fff6e4"/>
+    <ellipse cx="146" cy="124" rx="12" ry="11" fill="#fff6e4"/>
+    <circle cx="112" cy="126" r="6" fill="#1d1208"/>
+    <circle cx="144" cy="126" r="6" fill="#1d1208"/>
+    <ellipse cx="128" cy="148" rx="13" ry="8" fill="#53403a"/>
+    <path d="M106 158c8 14 36 14 44 0 4 12-8 22-22 22s-26-10-22-22z" fill="#2a1c18"/>
+  </g>
+  <g fill="#fffdf4" stroke="#1d1a20" stroke-width="3" stroke-linejoin="round">
+    <path d="m112 166 6 12 5-12z"/>
+    <path d="m134 166 6 12 5-12z"/>
+  </g>
+  <g fill="none" stroke="#1d1a20" stroke-width="5" stroke-linecap="round">
+    <path d="M98 106c6-7 16-8 22-3"/>
+    <path d="M158 106c-6-7-16-8-22-3"/>
+  </g>
+  <path d="M94 200h68l-8 22H102z" fill="url(#fm-gold)" stroke="#1d1a20" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="128" cy="210" r="9" fill="#4fd4ef" stroke="#1d1a20" stroke-width="4"/>
+  <g fill="#ffffff" opacity="0.18">
+    <ellipse cx="100" cy="100" rx="16" ry="9"/>
+    <ellipse cx="70" cy="222" rx="14" ry="20"/>
   </g>
 </svg>

@@ -1,12 +1,55 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#8a8a94" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M20 14l10-4 6 6 6-6 10 4 4 10-4 8 4 10-8 8-8-4-8 4-8-8 4-10-4-8Z"/>
-    <path fill="#aeb4d0" d="M22 20l6-2-2 7Z M50 20l-6-2 2 7Z"/>
-    <polygon points="36,26 40,34 36,42 32,34" fill="#7fe7ff" stroke="#2b1a0e" stroke-width="1.6"/>
-    <circle cx="27" cy="38" r="3.2" fill="#fff"/>
-    <circle cx="45" cy="38" r="3.2" fill="#fff"/>
-    <circle cx="27" cy="39" r="1.6" fill="#2f8cff"/>
-    <circle cx="45" cy="39" r="1.6" fill="#2f8cff"/>
-    <path fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round" d="M28 50h16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="br-rock" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#c6ccd3"/>
+      <stop offset="0.45" stop-color="#8e979f"/>
+      <stop offset="1" stop-color="#525a63"/>
+    </linearGradient>
+    <linearGradient id="br-rock2" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#aeb6be"/>
+      <stop offset="1" stop-color="#626a73"/>
+    </linearGradient>
+    <linearGradient id="br-crystal" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#ccfaff"/>
+      <stop offset="0.5" stop-color="#4fd4ef"/>
+      <stop offset="1" stop-color="#1476ad"/>
+    </linearGradient>
+    <radialGradient id="br-eye" cx="0.5" cy="0.4" r="0.8">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#9df4ff"/>
+      <stop offset="1" stop-color="#17a8dd"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#232b32" stroke-width="5" stroke-linejoin="round">
+    <path d="M14 250c-8-34 2-58 26-70l26 70z" fill="url(#br-rock2)"/>
+    <path d="M242 250c8-34-2-58-26-70l-26 70z" fill="url(#br-rock2)"/>
+    <path d="M46 250c-4-32 8-54 26-66l-6-18 28 10 10-16 20 12 20-12 10 16 28-10-6 18c18 12 30 34 26 66z" fill="url(#br-rock)"/>
+    <path d="M78 122 70 86l26 8 8-22 24 14 24-14 8 22 26-8-8 36 10 26-28 16h-64l-28-16z" fill="url(#br-rock)"/>
+    <path d="M96 196h64l10 22H86z" fill="url(#br-rock2)"/>
+  </g>
+  <g stroke="#101922" stroke-width="5" stroke-linejoin="round">
+    <path d="M84 118h88l-10 26H94z" fill="#2c343c"/>
+  </g>
+  <g stroke="#0d1c26" stroke-width="3" stroke-linejoin="round">
+    <path d="m96 122 34 6-6 16H102z" fill="url(#br-eye)"/>
+    <path d="m160 122-30 6 6 16h22z" fill="url(#br-eye)"/>
+  </g>
+  <g fill="none" stroke="#232b32" stroke-width="4" stroke-linecap="round" opacity="0.65">
+    <path d="M92 164h24l6 10"/>
+    <path d="M164 164h-24l-6 10"/>
+    <path d="M70 212h22M164 212h22"/>
+    <path d="M118 236h20"/>
+  </g>
+  <g stroke="#232b32" stroke-width="4" stroke-linejoin="round">
+    <path d="m104 72 14-30 14 30-14 14z" fill="url(#br-crystal)"/>
+    <path d="m146 80 14-22 6 24-12 10z" fill="url(#br-crystal)"/>
+    <path d="m82 80-14-22-6 24 12 10z" fill="url(#br-crystal)"/>
+    <path d="m32 192 18-28 12 28-14 14z" fill="url(#br-crystal)"/>
+    <path d="m196 186 16-26 14 28-14 14z" fill="url(#br-crystal)"/>
+    <path d="m112 224 12-18 12 18-12 12z" fill="url(#br-crystal)"/>
+  </g>
+  <g fill="#ffffff" opacity="0.25">
+    <path d="M88 92h26l-8 20H80z"/>
+    <ellipse cx="74" cy="208" rx="12" ry="20"/>
   </g>
 </svg>

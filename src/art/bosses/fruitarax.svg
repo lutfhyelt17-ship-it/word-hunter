@@ -1,11 +1,57 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#ff7a1a" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M36 10c6 4 8 10 6 16 8-2 14 2 16 8-6 2-10 0-13-2 2 6 0 12-4 16-2-6-5-9-9-9s-7 3-9 9c-4-4-6-10-4-16-3 2-7 4-13 2 2-6 8-10 16-8-2-6 0-12 6-16Z"/>
-    <path fill="#ffd23f" d="M36 18c3 2 4 6 3 9-2-3-5-4-3-9Z"/>
-    <circle cx="30" cy="38" r="3.6" fill="#fff"/>
-    <circle cx="42" cy="38" r="3.6" fill="#fff"/>
-    <circle cx="30" cy="39" r="1.8" fill="#2b1a0e"/>
-    <circle cx="42" cy="39" r="1.8" fill="#2b1a0e"/>
-    <path fill="none" stroke="#2b1a0e" stroke-width="2" stroke-linecap="round" d="M31 47q5 4 10 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="fx-body" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffd84a"/>
+      <stop offset="0.45" stop-color="#ff8a1f"/>
+      <stop offset="1" stop-color="#d4291a"/>
+    </linearGradient>
+    <linearGradient id="fx-wing" x1="0.1" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset="0.35" stop-color="#ff7a24"/>
+      <stop offset="0.75" stop-color="#e0301a"/>
+      <stop offset="1" stop-color="#951409"/>
+    </linearGradient>
+    <linearGradient id="fx-crest" x1="0" y1="1" x2="0.2" y2="0">
+      <stop offset="0" stop-color="#ff5a14"/>
+      <stop offset="0.5" stop-color="#ffb13c"/>
+      <stop offset="1" stop-color="#fff6a8"/>
+    </linearGradient>
+    <linearGradient id="fx-beak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe17a"/>
+      <stop offset="1" stop-color="#dd8b0c"/>
+    </linearGradient>
+    <linearGradient id="fx-chest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4cd"/>
+      <stop offset="1" stop-color="#f3b45f"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#3a1608" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 150 18 104l30 2L8 60l36 10L30 28l40 34 4-30 26 44z" fill="url(#fx-wing)"/>
+    <path d="M156 150 238 104l-30 2 40-46-36 10 14-42-40 34-4-30-26 44z" fill="url(#fx-wing)"/>
+    <path d="M86 250c-10-46 8-80 42-80s52 34 42 80z" fill="url(#fx-body)"/>
+    <path d="M108 250c-6-32 2-54 20-54s26 22 20 54z" fill="url(#fx-chest)"/>
+  </g>
+  <g stroke="#3a1608" stroke-width="5" stroke-linejoin="round">
+    <path d="M90 126c0-32 22-56 48-56s44 22 44 52c0 28-20 46-46 46s-46-16-46-42z" fill="url(#fx-body)"/>
+    <path d="M100 74c-16-18-18-38-8-54 2 18 12 24 20 20-2 18 2 28 10 34z" fill="url(#fx-crest)"/>
+    <path d="M128 60c-12-16-10-34 0-46 6 14 16 16 20 8 4 18-2 30-10 38z" fill="url(#fx-crest)"/>
+    <path d="M156 70c12-16 14-32 8-44-2 14-10 18-16 14 2 14 0 24-4 30z" fill="url(#fx-crest)"/>
+  </g>
+  <g stroke="#3a1608" stroke-width="5" stroke-linejoin="round">
+    <path d="M108 118h78l-56 26z" fill="url(#fx-beak)"/>
+    <path d="M110 142h58l-48 20z" fill="#dd7f0c"/>
+  </g>
+  <g stroke="#3a1608" stroke-width="4">
+    <ellipse cx="112" cy="106" rx="18" ry="16" fill="#fffaf0"/>
+    <circle cx="116" cy="108" r="8" fill="#2b1508"/>
+  </g>
+  <path d="M92 86c10-10 22-11 30-5" fill="none" stroke="#3a1608" stroke-width="6" stroke-linecap="round"/>
+  <g fill="none" stroke="#3a1608" stroke-width="4" stroke-linecap="round" opacity="0.6">
+    <path d="M96 208c8 10 8 26 4 40"/>
+    <path d="M160 208c-8 10-8 26-4 40"/>
+  </g>
+  <g fill="#ffffff" opacity="0.25">
+    <ellipse cx="106" cy="86" rx="16" ry="8"/>
+    <ellipse cx="128" cy="212" rx="12" ry="20"/>
   </g>
 </svg>

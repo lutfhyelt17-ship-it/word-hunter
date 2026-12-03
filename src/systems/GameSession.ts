@@ -1,8 +1,9 @@
-import { RULES } from '../config/GameConfig';
-import { type Rng, shuffle } from '../core/random';
-import { bossTimeLimit } from '../data/bosses';
+import { BOSS, RULES } from '../config/GameConfig';
+import { type Rng } from '../core/random';
+import { bossQuestionCount, bossTimeLimit } from '../data/bosses';
 import type { Category, VocabEntry } from '../data/vocabulary';
 import { wordsUpTo } from '../data/vocabulary';
+import { selectQuestions, type WordStats } from './AdaptiveSelector';
 import { ChoiceDealer } from './ChoiceGenerator';
 import { getLevel } from './Levels';
 import { ScoreSystem } from './ScoreSystem';
@@ -31,12 +32,14 @@ export function configFor(mode: GameMode, levelId = 1, opts: { practice?: boolea
   if (mode === 'time')
     return { mode, lives: RULES.startingLives, timeLimit: RULES.timeChallengeSeconds, goal: null, levelId: null };
   if (mode === 'boss') {
-    const pool = wordsUpTo(levelId);
+    // Jumlah soal dari tabel BOSS.questions, diambil dari gabungan
+    // kosakata Level 1..levelId (bank kosakata pemain).
+    const questions = Math.min(bossQuestionCount(levelId), wordsUpTo(levelId).length);
     return {
       mode,
-      lives: RULES.bossLives,
+      lives: BOSS.lives,
       timeLimit: null,
-      goal: pool.length,
+      goal: questions,
       levelId,
       questionTimeLimit: bossTimeLimit(levelId, opts.practice ?? false),
     };
@@ -71,6 +74,12 @@ export interface SessionState {
   bossMaxHp: number | null;
   questionTimeLeft: number | null;
   questionTimeLimit: number | null;
+  /** Soal ke berapa yang sedang tampil (1-based) — untuk tampilan "12/30". */
+  questionNo: number;
+  /** Total soal dalam pertandingan ini (Boss Battle); null = tanpa batas. */
+  questionTotal: number | null;
+  /** Rata-rata waktu menjawab sejauh ini (ms). */
+  avgAnswerMs: number;
 }
 
 export interface AnswerOutcome {
@@ -88,6 +97,8 @@ export interface AnswerOutcome {
   ended: EndReason | null;
   /** Boss Battle: pukulan ini Critical Hit (-2 HP)? */
   crit?: boolean;
+  /** Lama pemain berpikir untuk soal ini (ms). */
+  elapsedMs: number;
 }
 
 export interface SessionSummary extends SessionState {
@@ -100,6 +111,8 @@ export interface SessionSummary extends SessionState {
   missed: VocabEntry[];
   /** Semua kata yang muncul di permainan ini. */
   seen: VocabEntry[];
+  /** Kata yang dijawab BENAR di permainan ini. */
+  solved: VocabEntry[];
 }
 
 /**
@@ -123,6 +136,7 @@ export class GameSession {
   private currentWord: VocabEntry;
   private missed = new Map<string, VocabEntry>();
   private seen = new Map<string, VocabEntry>();
+  private solved = new Map<string, VocabEntry>();
   /** Kata saat ini sudah dijawab benar & menunggu next(). */
   private awaitingNext = false;
   /** Boss Battle: sisa kata yang BELUM ditanyakan (tiap kata tepat sekali). */
@@ -132,8 +146,23 @@ export class GameSession {
   /** Jawaban benar berturut-turut (Boss Battle) → dipakai untuk Critical Hit. */
   private critStreak = 0;
   private questionTimeLeft: number | null = null;
+  /** Jumlah soal yang sudah ditampilkan (termasuk yang sedang tampil). */
+  private asked = 1;
+  private readonly questionTotal: number | null;
+  /** Waktu berpikir untuk soal yang sedang tampil (detik). */
+  private qElapsed = 0;
+  private answeredMs: number[] = [];
 
-  constructor(config: SessionConfig, vocabulary: readonly VocabEntry[], rng: Rng = Math.random) {
+  /**
+   * @param stats Riwayat belajar pemain — dipakai Boss Battle untuk memilih
+   *   soal secara adaptif (kata yang masih sulit lebih sering muncul).
+   */
+  constructor(
+    config: SessionConfig,
+    vocabulary: readonly VocabEntry[],
+    rng: Rng = Math.random,
+    opts: { stats?: WordStats; now?: number } = {},
+  ) {
     this.config = config;
     this.lives = config.lives;
     this.timeLeft = config.timeLimit;
@@ -142,12 +171,15 @@ export class GameSession {
     if (config.mode === 'boss') {
       const cumPool = wordsUpTo(config.levelId ?? 1);
       this.pool = cumPool.length ? cumPool : [...vocabulary];
-      this.bossQueue = shuffle(this.pool, rng);
-      this.bossMaxHp = this.pool.length;
+      const want = Math.min(config.goal ?? this.pool.length, this.pool.length);
+      this.bossQueue = selectQuestions(this.pool, want, opts.stats ?? {}, rng, opts.now);
+      this.bossMaxHp = this.bossQueue.length;
       this.bossHp = this.bossMaxHp;
+      this.questionTotal = this.bossQueue.length;
       this.picker = null;
       this.currentWord = this.bossQueue.shift()!;
     } else {
+      this.questionTotal = null;
       let pool = filterWords(vocabulary, config);
       if (pool.length === 0) pool = [...vocabulary];
       this.pool = pool;
@@ -162,6 +194,14 @@ export class GameSession {
     this.currentChoices = this.dealer.deal(this.currentWord, this.pool, this.allWords);
     this.usedWrong.clear();
     this.questionTimeLeft = this.config.questionTimeLimit ?? null;
+    this.qElapsed = 0;
+  }
+
+  /** Lama berpikir untuk soal yang sedang tampil, dalam milidetik. */
+  private takeElapsedMs(): number {
+    const ms = Math.round(this.qElapsed * 1000);
+    this.answeredMs.push(ms);
+    return ms;
   }
 
   /** 4 pilihan jawaban untuk soal saat ini (urutan sudah diacak). */
@@ -191,25 +231,27 @@ export class GameSession {
     const entry = this.currentWord;
     const ignored: AnswerOutcome = {
       correct: false, entry, chosenId: choiceId, accepted: false, points: 0, bonus: 0,
-      streak: this.score.streak, lostLife: false, ended: this.ended,
+      streak: this.score.streak, lostLife: false, ended: this.ended, elapsedMs: 0,
     };
     if (this.ended || this.awaitingNext || this.usedWrong.has(choiceId)) return ignored;
     if (!this.currentChoices.some((c) => c.id === choiceId)) return ignored;
 
     if (choiceId === entry.id) {
       const gain = this.score.addCorrect();
+      const elapsedMs = this.takeElapsedMs();
       this.awaitingNext = true;
+      this.solved.set(entry.id, entry);
       let crit = false;
       if (this.config.mode === 'boss') {
         this.critStreak++;
-        crit = this.critStreak >= RULES.bossCriticalStreak;
+        crit = this.critStreak >= BOSS.criticalStreak;
         this.bossHp = Math.max(0, this.bossHp - (crit ? 2 : 1));
         if (this.bossHp === 0) this.ended = 'cleared';
         else if (this.bossQueue.length === 0) this.ended = 'escaped';
       } else if (this.config.goal !== null && this.score.correct >= this.config.goal) {
         this.ended = 'cleared';
       }
-      return { correct: true, entry, chosenId: choiceId, accepted: true, points: gain.points, bonus: gain.bonus, streak: gain.streak, lostLife: false, ended: this.ended, crit };
+      return { correct: true, entry, chosenId: choiceId, accepted: true, points: gain.points, bonus: gain.bonus, streak: gain.streak, lostLife: false, ended: this.ended, crit, elapsedMs };
     }
 
     return this.applyWrong(entry, choiceId);
@@ -228,6 +270,7 @@ export class GameSession {
   /** Jawaban SALAH (atau waktu soal habis saat Boss Battle, chosenId=''). */
   private applyWrong(entry: VocabEntry, chosenId: string): AnswerOutcome {
     this.score.addWrong();
+    const elapsedMs = this.takeElapsedMs();
     this.missed.set(entry.id, entry);
     if (this.config.mode === 'boss') {
       this.critStreak = 0;
@@ -245,13 +288,14 @@ export class GameSession {
     // Practice: boleh mencoba lagi pada soal yang sama.
     // Mode lain: soal ditutup, lanjut ke kata berikutnya.
     if (this.config.mode !== 'practice') this.awaitingNext = true;
-    return { correct: false, entry, chosenId, accepted: true, points: 0, bonus: 0, streak: 0, lostLife, ended: this.ended };
+    return { correct: false, entry, chosenId, accepted: true, points: 0, bonus: 0, streak: 0, lostLife, ended: this.ended, elapsedMs };
   }
 
   /** Ambil kata berikutnya (setelah animasi tembakan selesai). */
   next(): VocabEntry {
     this.awaitingNext = false;
     this.currentWord = this.config.mode === 'boss' ? this.bossQueue.shift()! : this.picker!.next();
+    this.asked++;
     this.prepare();
     return this.currentWord;
   }
@@ -270,8 +314,11 @@ export class GameSession {
       this.timeLeft = Math.max(0, this.timeLeft - dt);
       if (this.timeLeft === 0) this.ended = 'time';
     }
-    if (this.config.mode === 'boss' && this.questionTimeLeft !== null && !this.awaitingNext) {
-      this.questionTimeLeft = Math.max(0, this.questionTimeLeft - dt);
+    if (!this.awaitingNext) {
+      this.qElapsed += dt;
+      if (this.config.mode === 'boss' && this.questionTimeLeft !== null) {
+        this.questionTimeLeft = Math.max(0, this.questionTimeLeft - dt);
+      }
     }
     return this.ended;
   }
@@ -301,6 +348,11 @@ export class GameSession {
       bossMaxHp: isBoss ? this.bossMaxHp : null,
       questionTimeLeft: isBoss ? this.questionTimeLeft : null,
       questionTimeLimit: isBoss ? (this.config.questionTimeLimit ?? null) : null,
+      questionNo: this.asked,
+      questionTotal: this.questionTotal,
+      avgAnswerMs: this.answeredMs.length
+        ? Math.round(this.answeredMs.reduce((a, b) => a + b, 0) / this.answeredMs.length)
+        : 0,
     };
   }
 
@@ -308,7 +360,15 @@ export class GameSession {
     const st = this.state();
     const reason = this.ended ?? 'quit';
     const won = (this.config.mode === 'level' || this.config.mode === 'boss') && reason === 'cleared';
-    return { ...st, reason, stars: rateStars(st, won), won, missed: [...this.missed.values()], seen: [...this.seen.values()] };
+    return {
+      ...st,
+      reason,
+      stars: rateStars(st, won),
+      won,
+      missed: [...this.missed.values()],
+      seen: [...this.seen.values()],
+      solved: [...this.solved.values()],
+    };
   }
 }
 

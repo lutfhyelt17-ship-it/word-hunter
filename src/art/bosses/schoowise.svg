@@ -1,13 +1,62 @@
-<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-  <g id="color">
-    <path fill="#8a5a2b" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M36 12c12 0 20 8 20 20 0 10-8 18-20 18S16 42 16 32c0-12 8-20 20-20Z"/>
-    <path fill="#c99a6b" d="M18 20l8 2-4 8Z M54 20l-8 2 4 8Z"/>
-    <circle cx="27" cy="34" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="1.6"/>
-    <circle cx="45" cy="34" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="1.6"/>
-    <circle cx="27" cy="34" r="2.6" fill="#2b1a0e"/>
-    <circle cx="45" cy="34" r="2.6" fill="#2b1a0e"/>
-    <path fill="none" stroke="#2b1a0e" stroke-width="2" d="M33 34h6"/>
-    <path fill="#ffd23f" d="M28 44l8-3 8 3-8 3Z"/>
-    <path fill="#5a3517" stroke="#2b1a0e" stroke-width="2" stroke-linejoin="round" d="M16 10l20 6 20-6-4 6-16 5-16-5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sw-feather" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#f3dcb4"/>
+      <stop offset="0.5" stop-color="#c9a06a"/>
+      <stop offset="1" stop-color="#8d6338"/>
+    </linearGradient>
+    <linearGradient id="sw-chest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6e2"/>
+      <stop offset="1" stop-color="#e3c391"/>
+    </linearGradient>
+    <linearGradient id="sw-cape" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9a6ad6"/>
+      <stop offset="1" stop-color="#5b2f96"/>
+    </linearGradient>
+    <linearGradient id="sw-book" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c0562f"/>
+      <stop offset="1" stop-color="#7d2f14"/>
+    </linearGradient>
+    <linearGradient id="sw-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset="1" stop-color="#d79a10"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2a1c0e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 250c-6-44 14-76 42-86l12 86z" fill="url(#sw-cape)"/>
+    <path d="M222 250c6-44-14-76-42-86l-12 86z" fill="url(#sw-cape)"/>
+    <path d="M60 250c-6-52 28-86 68-86s74 34 68 86z" fill="url(#sw-feather)"/>
+    <path d="M98 250c-4-36 10-58 30-58s34 22 30 58z" fill="url(#sw-chest)"/>
+    <path d="M70 128c0-36 26-62 58-62s58 26 58 62c0 32-26 52-58 52s-58-20-58-52z" fill="url(#sw-feather)"/>
+  </g>
+  <g stroke="#2a1c0e" stroke-width="5" stroke-linejoin="round">
+    <path d="M44 72h168l-84-34z" fill="#2c2b33"/>
+    <path d="M104 72h48v16a24 10 0 0 1-48 0z" fill="#2c2b33"/>
+    <path d="M196 72v44" fill="none" stroke-width="4"/>
+    <circle cx="196" cy="122" r="9" fill="url(#sw-gold)"/>
+  </g>
+  <g stroke="#2a1c0e" stroke-width="5">
+    <circle cx="102" cy="130" r="28" fill="#fffdf6" opacity="0.95"/>
+    <circle cx="156" cy="130" r="28" fill="#fffdf6" opacity="0.95"/>
+    <path d="M130 130h-2" fill="none"/>
+  </g>
+  <g stroke="#2a1c0e" stroke-width="4">
+    <circle cx="104" cy="132" r="11" fill="#2a1c0e"/>
+    <circle cx="154" cy="132" r="11" fill="#2a1c0e"/>
+  </g>
+  <g fill="none" stroke="url(#sw-gold)" stroke-width="5">
+    <circle cx="102" cy="130" r="28"/>
+    <circle cx="156" cy="130" r="28"/>
+    <path d="M130 128h-2"/>
+  </g>
+  <path d="M128 148l-13 18h26z" fill="url(#sw-gold)" stroke="#2a1c0e" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#2a1c0e" stroke-width="5" stroke-linejoin="round">
+    <path d="M86 206h84v38H86z" fill="url(#sw-book)"/>
+    <path d="M128 206v38" fill="none"/>
+    <path d="M90 202h36c2 0 2 2 2 4H90zM166 202h-36c-2 0-2 2-2 4h38z" fill="#fff8e8"/>
+  </g>
+  <g fill="#ffffff" opacity="0.2">
+    <ellipse cx="94" cy="104" rx="18" ry="9"/>
+    <ellipse cx="74" cy="220" rx="12" ry="18"/>
   </g>
 </svg>
