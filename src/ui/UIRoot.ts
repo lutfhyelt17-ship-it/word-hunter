@@ -87,7 +87,8 @@ export class UIRoot {
     this.bossIntro = new BossIntro();
     this.review = new VocabularyReviewScreen(() => this.review.hide());
     this.menu = new MainMenu();
-    this.levels = new LevelSelectScreen(() => this.levels.hide());
+    // Peta Level menggantikan Menu Utama → tombol ✕ kembali ke Menu Utama.
+    this.levels = new LevelSelectScreen(() => bus.emit('menu:open', undefined));
     this.settingsScreen = new SettingsScreen(() => this.settingsScreen.hide());
     // Panel uji animasi hanya untuk pengembangan: buka dengan ?dev=1.
     // Menu Utama & Peta Level sudah menggantikannya untuk pemain.

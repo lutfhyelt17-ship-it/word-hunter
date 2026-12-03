@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && vitest run && vite build"
+    "check": "tsc --noEmit && vitest run && vite build",
+    "test:e2e": "node scripts/e2e.cjs"
   },
   "devDependencies": {
     "typescript": "~5.8.3",

@@ -35,6 +35,7 @@ export class MainMenu {
 
     this.el.innerHTML = `
       <div class="wood-panel menu-panel">
+        <div class="menu-head">
         <h1 class="menu-title">${GAME_TITLE}</h1>
         <p class="menu-sub">${GAME_SUBTITLE}</p>
         <dl class="menu-stats">
@@ -43,6 +44,7 @@ export class MainMenu {
           <div><dt>Kata Dikuasai</dt><dd>${mastered}/${VOCABULARY.length}</dd></div>
           <div><dt>Koin</dt><dd>🪙 ${d.coins}</dd></div>
         </dl>
+        </div>
         <div class="menu-buttons">
           <button type="button" class="btn btn-green btn-big" data-act="play"><span>▶ MAIN</span></button>
           <button type="button" class="btn btn-wood" data-act="review"><span>📖 Vocabulary Review</span></button>

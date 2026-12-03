@@ -2310,3 +2310,82 @@ details.res-review > summary {
 #ui-root[data-orientation='portrait'] .toast {
   top: calc(var(--hud-h, 56px) + 70px);
 }
+/* HP tegak: HUD lebih rapat agar 6 elemen muat di layar 360–420px. */
+#ui-root[data-orientation='portrait'] .hud {
+  gap: 4px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-pill {
+  padding: 0 7px 0 4px;
+  gap: 3px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-pill b {
+  font-size: 15px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-icon svg {
+  width: 18px;
+  height: 18px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-hearts {
+  gap: 0;
+  padding-left: 2px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-hearts svg {
+  width: 15px;
+  height: 14px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-level {
+  font-size: 13px;
+  padding: 0 6px;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-pause {
+  flex: none;
+}
+/* HP tegak sempit: nama level sudah ada di bar Boss / layar sebelumnya. */
+@media (max-width: 400px) {
+  #ui-root[data-orientation='portrait'] .hud .hud-goal:not([hidden]) ~ .hud-time .hud-icon {
+    display: none;
+  }
+  #ui-root[data-orientation='portrait'] .hud .hud-level {
+    display: none;
+  }
+}
+
+/* ---------- Layar menu: lapisan & versi HP miring ---------- */
+.menu-overlay {
+  z-index: 62;
+}
+.levels-overlay {
+  z-index: 63;
+}
+.settings-overlay {
+  z-index: 66;
+}
+/* Layar pendek mendatar (HP miring): Menu Utama 2 kolom agar tanpa gulir. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .menu-panel {
+    width: min(780px, 94vw);
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 18px;
+  }
+  .menu-sub {
+    margin-bottom: 8px;
+  }
+  .menu-stats {
+    margin: 0;
+  }
+  .menu-buttons {
+    gap: 7px;
+  }
+  .menu-buttons .btn {
+    min-height: 40px;
+    font-size: 16px;
+    padding: 4px 14px;
+  }
+  .menu-buttons .btn-big {
+    min-height: 52px;
+    font-size: 24px;
+  }
+}
