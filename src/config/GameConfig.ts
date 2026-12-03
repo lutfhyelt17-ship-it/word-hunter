@@ -13,6 +13,10 @@ export const RULES = {
   pointsPerCorrect: 10,
   timeChallengeSeconds: 60,
   levelCount: 10,
+  /** Boss Battle (Tahap 6). */
+  bossLives: 3,
+  /** Jawaban benar berturut-turut sebelum pukulan jadi Critical Hit (-2 HP). */
+  bossCriticalStreak: 3,
 } as const;
 
 /** Palet warna resmi, diambil dari gambar referensi. */

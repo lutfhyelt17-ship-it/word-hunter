@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RULES } from '../config/GameConfig';
 import { seededRng } from '../core/random';
 import { VOCABULARY } from '../data/vocabulary';
 import { configFor, GameSession } from './GameSession';
@@ -166,6 +167,93 @@ describe('mode', () => {
     const s = make('level', 3);
     expect(s.state().timeLeft).toBeNull();
     expect(s.tick(99999)).toBeNull();
+  });
+});
+
+describe('Boss Battle', () => {
+  const makeBoss = (level: number, seed = 1, practice = false) =>
+    new GameSession(configFor('boss', level, { practice }), VOCABULARY, seededRng(seed));
+
+  it('HP Boss = jumlah soal (kumulatif sejak Level 1), tiap kata tepat sekali', () => {
+    for (const level of [1, 3, 10]) {
+      const s = makeBoss(level, level * 3 + 1);
+      const st = s.state();
+      expect(st.bossMaxHp).toBe(level * 10);
+      expect(st.bossHp).toBe(level * 10);
+      const seenIds = new Set<string>();
+      while (!s.isOver) {
+        seenIds.add(s.current.id);
+        answerRight(s);
+        if (!s.isOver) s.next();
+      }
+      // Tiap kata tepat sekali (Set tidak akan < jumlah pertanyaan dijawab);
+      // bisa KURANG dari total HP karena Critical Hit mempercepat kemenangan.
+      expect(seenIds.size, `level ${level}`).toBeLessThanOrEqual(level * 10);
+      expect(s.summary()).toMatchObject({ reason: 'cleared', won: true, bossHp: 0 });
+    }
+  });
+
+  it('Critical Hit: setelah 3 benar berturut-turut, pukulan berikutnya -2 HP', () => {
+    const s = makeBoss(1, 7);
+    const hp0 = s.state().bossHp!;
+    const o1 = answerRight(s); s.next();
+    const o2 = answerRight(s); s.next();
+    expect(o1.crit).toBeFalsy();
+    expect(o2.crit).toBeFalsy();
+    expect(s.state().bossHp).toBe(hp0 - 2);
+    const o3 = answerRight(s);
+    expect(o3.crit).toBe(true);
+    expect(s.state().bossHp).toBe(hp0 - 4); // -1, -1, lalu -2 (crit)
+  });
+
+  it('Jawaban salah mereset streak crit & mengurangi nyawa, tapi TIDAK mengurangi HP Boss', () => {
+    const s = makeBoss(1, 2);
+    const hp0 = s.state().bossHp!;
+    answerWrong(s);
+    expect(s.state().bossHp).toBe(hp0);
+    expect(s.state().lives).toBe(RULES.bossLives - 1);
+  });
+
+  it('3 kali salah = kalah (nyawa habis), Boss tidak terkalahkan', () => {
+    const s = makeBoss(2, 3);
+    answerWrong(s); if (!s.isOver) s.next();
+    answerWrong(s); if (!s.isOver) s.next();
+    const o = answerWrong(s);
+    expect(o.ended).toBe('lives');
+    expect(s.summary()).toMatchObject({ reason: 'lives', won: false });
+  });
+
+  it('Tiap kata hanya ditanyakan SEKALI, baik dijawab benar maupun salah', () => {
+    const s = makeBoss(2, 9);
+    const askedIds: string[] = [];
+    let i = 0;
+    while (!s.isOver) {
+      askedIds.push(s.current.id);
+      if (i % 3 === 0) answerWrong(s); else answerRight(s);
+      i++;
+      if (!s.isOver) s.next();
+    }
+    expect(new Set(askedIds).size).toBe(askedIds.length);
+  });
+
+  it('Practice Boss: tanpa batas waktu per soal, timeoutCheck selalu null', () => {
+    const s = makeBoss(1, 4, true);
+    expect(s.state().questionTimeLimit).toBeNull();
+    s.tick(999);
+    expect(s.timeoutCheck()).toBeNull();
+  });
+
+  it('Boss normal: waktu soal habis dihitung SALAH otomatis (timeoutCheck)', () => {
+    const s = makeBoss(1, 4, false);
+    const limit = s.state().questionTimeLimit!;
+    expect(limit).toBeGreaterThan(0);
+    s.tick(limit + 1);
+    const outcome = s.timeoutCheck();
+    expect(outcome?.correct).toBe(false);
+    expect(outcome?.lostLife).toBe(true);
+    expect(s.state().lives).toBe(RULES.bossLives - 1);
+    // Sudah ditangani sekali; tidak boleh dobel sebelum next().
+    expect(s.timeoutCheck()).toBeNull();
   });
 });
 

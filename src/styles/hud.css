@@ -1166,3 +1166,348 @@
     font-size: 13px;
   }
 }
+
+/* ============ Tahap 6: Boss Battle ============ */
+.boss-intro-overlay {
+  z-index: 70;
+  overflow-y: auto;
+  padding: 16px;
+}
+.boss-intro-panel {
+  width: min(380px, 100%);
+}
+.boss-portrait {
+  width: 120px;
+  height: 120px;
+  margin: 4px auto 6px;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+.boss-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+.boss-name {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--cream);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.boss-category {
+  margin: 0 0 8px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.boss-quote {
+  margin: 0 0 10px;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--cream);
+  opacity: 0.9;
+}
+.boss-hp-preview {
+  margin: 0 0 12px;
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+}
+.boss-practice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--cream);
+  cursor: pointer;
+}
+.boss-practice input {
+  width: 18px;
+  height: 18px;
+}
+.boss-start {
+  width: 100%;
+}
+
+/* BossHud: tampil SELAMA Boss Battle, di bawah HUD utama. */
+.boss-hud {
+  position: absolute;
+  top: calc(var(--hud-h, 56px) + var(--safe-top) + 6px);
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(43, 26, 14, 0.55);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  z-index: 15;
+}
+.boss-hud[hidden] {
+  display: none;
+}
+.boss-hud-portrait {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  transition: filter 0.15s;
+}
+.boss-hud-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+.boss-hud-portrait.hit {
+  animation: boss-hit 0.3s ease;
+}
+.boss-hud-portrait.crit {
+  animation: boss-crit 0.4s ease;
+}
+@keyframes boss-hit {
+  50% {
+    filter: brightness(2) saturate(0);
+  }
+}
+@keyframes boss-crit {
+  30%,
+  70% {
+    filter: brightness(2.4) saturate(0) hue-rotate(0deg);
+    transform: scale(1.15);
+  }
+}
+.boss-hud-info {
+  flex: 1;
+  min-width: 0;
+}
+.boss-hud-name {
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--cream);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.boss-hp-bar {
+  position: relative;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #ff6a5a, var(--red));
+  transition: width 0.25s ease;
+}
+.boss-hud.low .boss-hp-fill {
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+.boss-hp-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 10px;
+  color: #fff;
+  text-shadow: 0 1px 0 var(--ink);
+}
+.boss-time-row {
+  margin-top: 3px;
+}
+.boss-time-row[hidden] {
+  display: none;
+}
+.boss-time-bar {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.boss-time-fill {
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.1s linear;
+}
+.boss-time-fill.danger {
+  background: var(--red);
+}
+.boss-hud.attack {
+  animation: shake 0.35s ease;
+}
+#ui-root.compact .boss-hud {
+  top: calc(var(--hud-h, 56px) + var(--safe-top) + 2px);
+  padding: 4px 8px;
+}
+#ui-root.compact .boss-hud-portrait {
+  width: 34px;
+  height: 34px;
+}
+
+/* Hasil & tombol dev tambahan */
+.res-coins {
+  margin: 2px 0 6px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.res-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.res-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  animation: star-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.res-champion {
+  margin: 0 0 8px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.crit-popup .hit-title {
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--ink), 0 0 16px rgba(255, 90, 40, 0.9);
+}
+.dev-boss-btn {
+  background: rgba(176, 58, 42, 0.5);
+}
+
+/* ============ Tahap 7: Vocabulary Review ============ */
+.review-overlay {
+  z-index: 65;
+  padding: 16px;
+}
+.review-panel {
+  width: min(680px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.review-head {
+  position: relative;
+}
+.btn-close {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+.review-legend {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.review-chip {
+  padding: 3px 10px;
+  font-weight: 800;
+  font-size: 11px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+.review-chip.new {
+  background: #d7d7d7;
+}
+.review-chip.learning {
+  background: var(--gold);
+}
+.review-chip.mastered {
+  background: #8ee04a;
+}
+.review-body {
+  overflow-y: auto;
+  text-align: left;
+}
+.review-summary {
+  text-align: center;
+  font-weight: 800;
+  color: var(--cream);
+  margin: 0 0 10px;
+}
+.review-level {
+  margin-bottom: 14px;
+}
+.review-level h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--gold);
+}
+.review-level h3 small {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--cream);
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+.review-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.review-card.new {
+  opacity: 0.65;
+}
+.review-card.mastered {
+  background: #e9ffd2;
+  border-color: #3f9a2a;
+}
+.review-img {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.review-img svg {
+  width: 100%;
+  height: 100%;
+}
+.review-word {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.review-status {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ink);
+  opacity: 0.7;
+  white-space: nowrap;
+}

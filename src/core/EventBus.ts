@@ -65,8 +65,8 @@ export interface GameEvents extends Record<string, unknown> {
   'game:resume': void;
   /** Karakter sedang beranimasi menembak → panel jawaban dikunci. */
   'hunter:busy': { busy: boolean };
-  /** Proyektil mengenai target (x,y = titik tabrakan, piksel CSS). */
-  'shot:hit': { x: number; y: number; points: number; bonus: number; streak: number; boardTop: number };
+  /** Proyektil mengenai target (x,y = titik tabrakan, piksel CSS). crit = Critical Hit Boss (-2 HP). */
+  'shot:hit': { x: number; y: number; points: number; bonus: number; streak: number; boardTop: number; crit?: boolean };
   /** Proyektil tidak mengenai apa pun (seharusnya tidak terjadi). */
   'shot:miss': void;
   /** Alat uji animasi (Phase 3): jalankan satu animasi karakter. */
@@ -74,10 +74,16 @@ export interface GameEvents extends Record<string, unknown> {
   /** Target baru tampil (kata Indonesia ditampilkan juga di UI). */
   'target:shown': { indonesian: string };
 
-  /** UI meminta permainan baru dimulai (langsung, tanpa LearnScreen). */
-  'game:start': { mode: GameMode; levelId?: number };
+  /** UI meminta permainan baru dimulai (langsung, tanpa LearnScreen/BossIntro). */
+  'game:start': { mode: GameMode; levelId?: number; practice?: boolean };
   /** Mode Level dipilih → tampilkan LearnScreen (10 kata) dulu sebelum Hunt. */
   'level:preview': { levelId: number };
+  /** Vocabulary Hunt level ini selesai → tampilkan BossIntro sebelum Boss Battle. */
+  'boss:preview': { levelId: number };
+  /** Boss Battle: pemain salah/telat menjawab → Boss menyerang balik. */
+  'boss:attack': void;
+  /** UI (panel dev sementara) meminta layar Vocabulary Review dibuka. */
+  'review:open': void;
   /** Permainan baru sudah dimulai di arena. */
   'session:start': { mode: GameMode; levelId: number | null; levelName: string | null; goal: number | null };
   /** Nilai HUD berubah (skor, nyawa, waktu, dll.). */

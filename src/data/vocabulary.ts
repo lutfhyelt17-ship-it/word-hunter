@@ -233,6 +233,11 @@ export function wordsForLevel(lv: number): VocabEntry[] {
   return VOCABULARY.filter((e) => e.level === lv);
 }
 
+/** Semua kosakata dari Level 1 s.d. `lv` — dipakai Boss Battle (soal kumulatif). */
+export function wordsUpTo(lv: number): VocabEntry[] {
+  return VOCABULARY.filter((e) => e.level <= lv);
+}
+
 /**
  * Kelompok kata yang artinya terlalu mirip / mudah tertukar.
  * Kata dalam satu kelompok TIDAK akan dijadikan pengecoh satu sama lain.

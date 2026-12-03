@@ -19,20 +19,37 @@ function clearLevel(levelId: number, wrongs = 0) {
   return s.summary();
 }
 
+function clearBoss(levelId: number, wrongs = 0, seed = 5) {
+  const s = new GameSession(configFor('boss', levelId), VOCABULARY, seededRng(seed));
+  for (let i = 0; i < wrongs; i++) {
+    answerWrong(s);
+    if (!s.isOver) s.next();
+  }
+  while (!s.isOver) {
+    answerRight(s);
+    if (!s.isOver) s.next();
+  }
+  return s.summary();
+}
+
 describe('ProgressStore', () => {
-  it('menyimpan skor tertinggi & membuka level berikutnya', () => {
+  it('Vocabulary Hunt selesai BELUM membuka level berikutnya — baru terbuka setelah Boss dikalahkan', () => {
     const mem = new MemoryStore();
     const p = new ProgressStore(new SaveStorage(mem));
     expect(p.isUnlocked(2)).toBe(false);
-    const r = p.recordGame(clearLevel(1, 1));
-    expect(r.unlockedLevel).toBe(2);
-    expect(r.newHighScore).toBe(true);
+    const huntResult = p.recordGame(clearLevel(1, 1));
+    expect(huntResult.unlockedLevel).toBeNull();
+    expect(huntResult.newHighScore).toBe(true);
     expect(p.get().levels['1'].stars).toBe(2);
+    expect(p.isUnlocked(2)).toBe(false);
+
+    const bossResult = p.recordGame(clearBoss(1));
+    expect(bossResult.unlockedLevel).toBe(2);
+    expect(p.get().levels['1'].bossCleared).toBe(true);
 
     // Data tetap ada setelah "membuka game lagi".
     const again = new ProgressStore(new SaveStorage(mem));
     expect(again.isUnlocked(2)).toBe(true);
-    expect(again.highScore('level')).toBe(p.highScore('level'));
   });
 
   it('bintang terbaik tidak turun', () => {

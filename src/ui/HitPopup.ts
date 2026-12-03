@@ -17,12 +17,13 @@ export class HitPopup {
     this.root = root;
   }
 
-  show(x: number, y: number, points: number, streak = 0): void {
+  show(x: number, y: number, points: number, streak = 0, crit = false): void {
     const el = document.createElement('div');
-    el.className = 'hit-popup';
+    el.className = crit ? 'hit-popup crit-popup' : 'hit-popup';
     el.setAttribute('role', 'status');
     const combo = streak >= 3 ? `<span class="hit-streak">🔥 ${streak}x STREAK!</span>` : '';
-    el.innerHTML = `${BURST}<span class="hit-title">PERFECT<br>HIT!</span><span class="hit-points">+${points} POINTS</span>${combo}`;
+    const title = crit ? 'CRITICAL<br>HIT!' : 'PERFECT<br>HIT!';
+    el.innerHTML = `${BURST}<span class="hit-title">${title}</span><span class="hit-points">+${points} POINTS</span>${combo}`;
     this.place(el, x, y);
   }
 

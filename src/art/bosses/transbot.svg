@@ -1,0 +1,17 @@
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <rect x="14" y="18" width="44" height="32" rx="8" fill="#2f8cff" stroke="#2b1a0e" stroke-width="2.6"/>
+    <rect x="20" y="24" width="32" height="14" rx="4" fill="#7fe7ff" stroke="#2b1a0e" stroke-width="1.6"/>
+    <circle cx="29" cy="31" r="3.6" fill="#fff"/>
+    <circle cx="43" cy="31" r="3.6" fill="#fff"/>
+    <circle cx="29" cy="31" r="1.8" fill="#2b1a0e"/>
+    <circle cx="43" cy="31" r="1.8" fill="#2b1a0e"/>
+    <rect x="28" y="42" width="16" height="4" rx="2" fill="#ffd23f"/>
+    <circle cx="24" cy="54" r="6" fill="#2b1a0e"/>
+    <circle cx="48" cy="54" r="6" fill="#2b1a0e"/>
+    <circle cx="24" cy="54" r="2.4" fill="#8a8a94"/>
+    <circle cx="48" cy="54" r="2.4" fill="#8a8a94"/>
+    <rect x="30" y="10" width="4" height="8" fill="#8a8a94"/>
+    <circle cx="32" cy="9" r="3" fill="#e8402a"/>
+  </g>
+</svg>

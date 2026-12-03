@@ -1,0 +1,12 @@
+<svg id="emoji" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <g id="color">
+    <path fill="#2f8cff" stroke="#2b1a0e" stroke-width="2.6" stroke-linejoin="round" d="M14 38c0-14 10-24 22-24s22 10 22 24c0 4-2 8-6 10l4 8-10-4c-3 2-7 3-10 3s-7-1-10-3l-10 4 4-8c-4-2-6-6-6-10Z"/>
+    <path fill="#ffd23f" d="M36 10l3 10-3 4-3-4Z"/>
+    <path fill="#7fe7ff" opacity="0.7" d="M14 30l10 4-4 8Z M58 30l-10 4 4 8Z"/>
+    <circle cx="28" cy="34" r="3.6" fill="#fff"/>
+    <circle cx="44" cy="34" r="3.6" fill="#fff"/>
+    <circle cx="28" cy="35" r="1.8" fill="#ffd23f"/>
+    <circle cx="44" cy="35" r="1.8" fill="#ffd23f"/>
+    <path fill="#2b1a0e" d="M30 44l6 4 6-4-6 8Z"/>
+  </g>
+</svg>

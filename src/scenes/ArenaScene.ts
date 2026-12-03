@@ -11,7 +11,7 @@ import { Hunter } from '../entities/Hunter';
 import { HunterAnimator } from '../entities/HunterAnimator';
 import { Projectile, type ProjectileResult } from '../entities/Projectile';
 import { Target } from '../entities/Target';
-import { configFor, GameSession, type GameMode } from '../systems/GameSession';
+import { configFor, GameSession, type AnswerOutcome, type GameMode } from '../systems/GameSession';
 import { getLevel } from '../systems/Levels';
 import { progress } from '../systems/ProgressStore';
 import { pronunciation } from '../systems/PronunciationManager';
@@ -19,6 +19,8 @@ import { pronunciation } from '../systems/PronunciationManager';
 export interface ArenaStartData {
   mode?: GameMode;
   levelId?: number;
+  /** Boss Battle: Practice Boss (tanpa batas waktu per soal). */
+  practice?: boolean;
 }
 
 /**
@@ -55,7 +57,7 @@ export class ArenaScene extends Phaser.Scene {
     this.lastShownSecond = -1;
     const mode = data.mode ?? 'time';
     const levelId = data.levelId ?? 1;
-    this.session = new GameSession(configFor(mode, levelId), VOCABULARY);
+    this.session = new GameSession(configFor(mode, levelId, { practice: data.practice }), VOCABULARY);
 
     this.background = new ArenaBackground(this);
     this.hunter = new Hunter(this, 0, 0).setDepth(10);
@@ -82,7 +84,12 @@ export class ArenaScene extends Phaser.Scene {
     });
 
     const level = mode === 'level' ? getLevel(levelId) : null;
-    bus.emit('session:start', { mode, levelId: level?.id ?? null, levelName: level?.name ?? null, goal: level?.goal ?? null });
+    bus.emit('session:start', {
+      mode,
+      levelId: mode === 'boss' ? levelId : (level?.id ?? null),
+      levelName: level?.name ?? null,
+      goal: level?.goal ?? null,
+    });
     this.emitState();
     bus.emit('game:ready', { width: vp.cssWidth, height: vp.cssHeight });
 
@@ -98,6 +105,12 @@ export class ArenaScene extends Phaser.Scene {
     if (left !== null && Math.ceil(left) !== this.lastShownSecond) {
       this.lastShownSecond = Math.ceil(left);
       this.emitState();
+    }
+    // Boss Battle: bar waktu per soal perlu update tiap frame (bukan per detik).
+    if (this.session.config.mode === 'boss' && this.session.config.questionTimeLimit) this.emitState();
+    if (!ended) {
+      const timeout = this.session.timeoutCheck();
+      if (timeout) void this.afterWrong(timeout);
     }
     if (ended) void this.finish();
   }
@@ -160,7 +173,7 @@ export class ArenaScene extends Phaser.Scene {
         // Siapkan kata berikutnya sambil animasi tembakan berjalan.
         const nextWord = outcome.ended ? null : this.session.next();
         const nextKey = nextWord ? this.loadItem(nextWord) : undefined;
-        await this.shoot(outcome.entry, outcome.points, outcome.streak);
+        await this.shoot(outcome.entry, outcome.points, outcome.streak, outcome.crit ?? false);
         if (nextWord) await this.showWord(nextWord, nextKey);
       } else {
         await this.wrongAnswer(outcome.lostLife, outcome.entry);
@@ -180,10 +193,31 @@ export class ArenaScene extends Phaser.Scene {
     if (outcome.ended) await this.finish();
   }
 
+  /** Boss Battle: waktu soal habis sebelum pemain menjawab → dihitung SALAH. */
+  private async afterWrong(outcome: AnswerOutcome): Promise<void> {
+    if (this.finished || this.busy) return;
+    this.setBusy(true);
+    this.frozen++;
+    try {
+      await this.wrongAnswer(outcome.lostLife, outcome.entry);
+      if (!outcome.ended) {
+        await this.wait(900);
+        await this.target.retreat();
+        const nextWord = this.session.next();
+        await this.showWord(nextWord);
+      }
+    } finally {
+      this.frozen--;
+      this.setBusy(false);
+    }
+    if (outcome.ended) await this.finish();
+  }
+
   private async wrongAnswer(lostLife: boolean, entry: VocabEntry): Promise<void> {
     const top = this.target.getWorldTransformMatrix().transformPoint(0, -425);
     const aim = this.target.getAimPoint();
     bus.emit('answer:wrong', { x: aim.x, y: top.y, lostLife, correctAnswer: entry.english });
+    if (this.session.config.mode === 'boss') bus.emit('boss:attack', undefined);
     this.target.wobble();
     if (lostLife) this.cameras.main.shake(140, 0.005);
     await this.anim.sad(260);
@@ -235,7 +269,7 @@ export class ArenaScene extends Phaser.Scene {
    * Urutan tembakan lengkap: bidik → tembak → proyektil → tabrakan →
    * target hancur → kata diucapkan.
    */
-  private async shoot(word: VocabEntry, points: number, streak: number): Promise<boolean> {
+  private async shoot(word: VocabEntry, points: number, streak: number, crit = false): Promise<boolean> {
     this.target.lockOn();
     await this.anim.aimAt(this.target.getAimPoint());
 
@@ -259,7 +293,7 @@ export class ArenaScene extends Phaser.Scene {
     const top = this.target.getWorldTransformMatrix().transformPoint(0, -425);
     // Kartu kata muncul di posisi papan nama (di bawah tulisan PERFECT HIT).
     const center = this.target.getWorldTransformMatrix().transformPoint(0, -129);
-    bus.emit('shot:hit', { x: result.point.x, y: result.point.y, points, bonus: 0, streak, boardTop: top.y });
+    bus.emit('shot:hit', { x: result.point.x, y: result.point.y, points, bonus: 0, streak, boardTop: top.y, crit });
     void this.anim.happy(300);
     await this.target.explode();
     await this.reveal(word, { x: center.x, y: center.y });

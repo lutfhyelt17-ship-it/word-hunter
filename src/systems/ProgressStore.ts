@@ -1,5 +1,7 @@
 import { RULES } from '../config/GameConfig';
 import { SaveStorage, storage as defaultStorage } from '../core/Storage';
+import { BADGES } from '../data/badges';
+import { VOCABULARY } from '../data/vocabulary';
 import type { GameMode, SessionSummary } from './GameSession';
 
 export interface WordStat {
@@ -10,24 +12,48 @@ export interface WordStat {
   last: number;
 }
 
+/** Status belajar satu kata — dipakai layar Vocabulary Review (Tahap 7). */
+export type WordStatus = 'new' | 'learning' | 'mastered';
+
+export function wordStatus(stat: WordStat | undefined): WordStatus {
+  if (!stat || stat.correct === 0) return 'new';
+  return stat.correct >= 3 ? 'mastered' : 'learning';
+}
+
+export interface LevelProgress {
+  /** Bintang Vocabulary Hunt. */
+  stars: number;
+  best: number;
+  huntCleared: boolean;
+  bossCleared: boolean;
+  bossStars: number;
+}
+
 export interface ProgressData {
   highScores: Record<GameMode, number>;
-  /** Level tertinggi yang sudah terbuka (1–10). */
+  /** Level tertinggi yang sudah terbuka (1–10) — maju setelah Boss-nya dikalahkan. */
   unlocked: number;
-  /** Bintang & skor terbaik per level. */
-  levels: Record<string, { stars: number; best: number }>;
+  levels: Record<string, LevelProgress>;
   /** Data belajar per kata. */
   words: Record<string, WordStat>;
   totals: { games: number; correct: number; wrong: number };
+  coins: number;
+  badges: string[];
+}
+
+function emptyLevel(): LevelProgress {
+  return { stars: 0, best: 0, huntCleared: false, bossCleared: false, bossStars: 0 };
 }
 
 export function emptyProgress(): ProgressData {
   return {
-    highScores: { practice: 0, time: 0, level: 0 },
+    highScores: { practice: 0, time: 0, level: 0, boss: 0 },
     unlocked: 1,
     levels: {},
     words: {},
     totals: { games: 0, correct: 0, wrong: 0 },
+    coins: 0,
+    badges: [],
   };
 }
 
@@ -35,6 +61,8 @@ export interface RecordResult {
   newHighScore: boolean;
   previousHigh: number;
   unlockedLevel: number | null;
+  coinsEarned: number;
+  newBadges: string[];
 }
 
 /**
@@ -56,20 +84,34 @@ export class ProgressStore {
     const base = emptyProgress();
     if (!raw || typeof raw !== 'object') return base;
     const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    const rawLevels = (raw.levels && typeof raw.levels === 'object' ? raw.levels : {}) as Record<string, Partial<LevelProgress>>;
+    const levels: Record<string, LevelProgress> = {};
+    for (const [key, v] of Object.entries(rawLevels)) {
+      levels[key] = {
+        stars: num(v?.stars, 0),
+        best: num(v?.best, 0),
+        huntCleared: typeof v?.huntCleared === 'boolean' ? v.huntCleared : num(v?.stars, 0) > 0,
+        bossCleared: typeof v?.bossCleared === 'boolean' ? v.bossCleared : false,
+        bossStars: num(v?.bossStars, 0),
+      };
+    }
     return {
       highScores: {
         practice: num(raw.highScores?.practice, 0),
         time: num(raw.highScores?.time, 0),
         level: num(raw.highScores?.level, 0),
+        boss: num(raw.highScores?.boss, 0),
       },
       unlocked: Math.min(RULES.levelCount, Math.max(1, Math.floor(num(raw.unlocked, 1)))),
-      levels: raw.levels && typeof raw.levels === 'object' ? raw.levels : {},
+      levels,
       words: raw.words && typeof raw.words === 'object' ? raw.words : {},
       totals: {
         games: num(raw.totals?.games, 0),
         correct: num(raw.totals?.correct, 0),
         wrong: num(raw.totals?.wrong, 0),
       },
+      coins: Math.max(0, Math.floor(num(raw.coins, 0))),
+      badges: Array.isArray(raw.badges) ? raw.badges.filter((b): b is string => typeof b === 'string') : [],
     };
   }
 
@@ -95,7 +137,7 @@ export class ProgressStore {
     this.save();
   }
 
-  /** Catat hasil akhir permainan. */
+  /** Catat hasil akhir permainan. Mengembalikan koin & lencana baru (Tahap 7). */
   recordGame(s: SessionSummary): RecordResult {
     const d = this.data;
     const previousHigh = d.highScores[s.mode];
@@ -106,17 +148,60 @@ export class ProgressStore {
     d.totals.wrong += s.wrong;
 
     let unlockedLevel: number | null = null;
+    let coinsEarned = s.correct; // 1 koin per kata benar, mode apapun
+
     if (s.mode === 'level' && s.levelId !== null) {
       const key = String(s.levelId);
-      const prev = d.levels[key] ?? { stars: 0, best: 0 };
-      d.levels[key] = { stars: Math.max(prev.stars, s.stars), best: Math.max(prev.best, s.score) };
-      if (s.won && s.levelId < RULES.levelCount && d.unlocked === s.levelId) {
-        d.unlocked = s.levelId + 1;
-        unlockedLevel = d.unlocked;
+      const prev = d.levels[key] ?? emptyLevel();
+      const huntCleared = prev.huntCleared || s.won;
+      d.levels[key] = { ...prev, stars: Math.max(prev.stars, s.stars), best: Math.max(prev.best, s.score), huntCleared };
+      // Level BARU selesai (Vocabulary Hunt) belum membuka level berikutnya —
+      // itu baru terjadi setelah Boss-nya dikalahkan (lihat di bawah).
+      if (s.won && !prev.huntCleared) coinsEarned += 20;
+    }
+
+    if (s.mode === 'boss' && s.levelId !== null) {
+      const key = String(s.levelId);
+      const prev = d.levels[key] ?? emptyLevel();
+      const bossCleared = prev.bossCleared || s.won;
+      d.levels[key] = { ...prev, bossCleared, bossStars: Math.max(prev.bossStars, s.stars) };
+      if (s.won) {
+        coinsEarned += 50 + (s.lives ?? 0) * 10;
+        if (!prev.bossCleared && s.levelId < RULES.levelCount && d.unlocked === s.levelId) {
+          d.unlocked = s.levelId + 1;
+          unlockedLevel = d.unlocked;
+        }
       }
     }
+
+    d.coins += coinsEarned;
+    const newBadges = this.checkBadges(s);
     this.save();
-    return { newHighScore, previousHigh, unlockedLevel };
+    return { newHighScore, previousHigh, unlockedLevel, coinsEarned, newBadges };
+  }
+
+  /** Cek pencapaian baru setelah satu permainan selesai. */
+  private checkBadges(s: SessionSummary): string[] {
+    const d = this.data;
+    const earned: string[] = [];
+    const award = (id: string) => {
+      if (!d.badges.includes(id)) {
+        d.badges.push(id);
+        earned.push(id);
+      }
+    };
+    if (s.mode === 'level' && s.won) {
+      award('first-hunt');
+      if (Object.values(d.levels).filter((l) => l.huntCleared).length >= RULES.levelCount) award('all-hunts');
+    }
+    if (s.mode === 'boss' && s.won) {
+      award('first-boss');
+      if ((s.lives ?? 0) >= (s.maxLives ?? 0)) award('perfect-boss');
+      if (Object.values(d.levels).filter((l) => l.bossCleared).length >= RULES.levelCount) award('all-bosses');
+    }
+    const mastered = VOCABULARY.filter((w) => wordStatus(d.words[w.id]) === 'mastered').length;
+    if (mastered >= VOCABULARY.length) award('master-100');
+    return earned.filter((id) => BADGES.some((b) => b.id === id));
   }
 
   reset(): void {

@@ -72,9 +72,9 @@ async function start(): Promise<void> {
   });
 
   // Mulai / ulangi permainan dengan mode tertentu.
-  bus.on('game:start', ({ mode, levelId }) => {
+  bus.on('game:start', ({ mode, levelId, practice }) => {
     const sm = game.scene;
-    const data = { mode, levelId };
+    const data = { mode, levelId, practice };
     if (sm.isActive(SCENES.arena) || sm.isPaused(SCENES.arena)) sm.getScene(SCENES.arena).scene.restart(data);
     else if (sm.isActive(SCENES.preload)) return; // arena dimulai otomatis setelah loading
     else sm.start(SCENES.arena, data);
