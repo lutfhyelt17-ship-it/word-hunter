@@ -2,6 +2,7 @@ import { bus } from '../core/EventBus';
 import type { ArenaLayout } from '../core/Layout';
 import { AnimTester } from './AnimTester';
 import { AnswerPanel } from './AnswerPanel';
+import { HitPopup } from './HitPopup';
 import { Hud } from './Hud';
 import { PauseOverlay } from './PauseOverlay';
 import { Toast } from './Toast';
@@ -31,10 +32,13 @@ export class UIRoot {
     this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.answer.el, this.pause.el);
 
     bus.on('layout:changed', (L) => this.applyLayout(L));
-    // Sementara (sampai Phase 4–5): jawaban apa pun memicu animasi tembak.
-    bus.on('answer:submit', ({ text }) => {
-      this.toast.show(`🎯 <b>${escapeHtml(text.trim())}</b><br><small>Proyektil dibuat di Phase 4 · cek jawaban di Phase 5</small>`);
-      this.answer.clear();
+    const popup = new HitPopup(this.root);
+    bus.on('answer:submit', () => this.answer.clear());
+    bus.on('shot:hit', ({ x, boardTop, points }) => {
+      popup.show(x + 40, boardTop + 10, points);
+      // Sementara: skor sederhana. Sistem skor lengkap (streak, akurasi,
+      // skor tertinggi) dibuat di Phase 6.
+      this.hud.set({ score: this.hud.get().score + points });
     });
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
@@ -68,8 +72,4 @@ export class UIRoot {
     this.root.dataset.panel = L.panelMode;
     this.root.classList.toggle('compact', L.compact);
   }
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }

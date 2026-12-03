@@ -52,7 +52,7 @@ word-hunter/
 - [x] Phase 1 – Project Setup
 - [x] Phase 2 – Visual Design
 - [x] Phase 3 – Character & Weapon Animation
-- [ ] Phase 4 – Shooting Mechanics
+- [x] Phase 4 – Shooting Mechanics
 - [ ] Phase 5 – Vocabulary System
 - [ ] Phase 6 – Gameplay System
 - [ ] Phase 7 – Game Modes

@@ -12,6 +12,10 @@ export const TARGET_POINTS = {
   /** Tengah papan nama (kata bahasa Indonesia). */
   labelCenter: { x: 180, y: 296 },
   labelMaxWidth: 230,
+  /** Radius area kena (lingkaran di sekitar gambar kosakata). */
+  hitRadius: 72,
+  /** Titik pusat retakan pada art 'target-cracks'. */
+  crackOrigin: { x: 100, y: 141 },
   /** Area bingkai dalam — sudut-sudut bracket bidikan. */
   frame: { x: 48, y: 38, w: 264, h: 206 },
 } as const;
@@ -68,4 +72,22 @@ const apple = art(
 `,
 );
 
-export const TARGET_ART: ArtAsset[] = [board, bracket, apple];
+/** Retakan di papan saat terkena tembakan (koordinat sama dengan papan). */
+const cracks = art(
+  'target-cracks',
+  [8, 8, 344, 330],
+  `
+  <g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 141 L70 110 L52 116 M70 110 L60 70 L36 56"/>
+    <path d="M100 141 L66 168 L40 160 M66 168 L58 214 L30 236"/>
+    <path d="M100 141 L130 92 L120 40"/>
+    <path d="M100 141 L140 200 L132 250 M140 200 L176 222"/>
+    <path d="M100 141 L180 134 L232 150 L270 118 M232 150 L300 190 L332 182"/>
+  </g>
+  <g fill="none" stroke="#fff4dc" stroke-width="2" stroke-linecap="round" opacity="0.8">
+    <path d="M102 137 L74 108"/><path d="M104 139 L134 92"/><path d="M104 143 L180 137"/>
+  </g>
+`,
+);
+
+export const TARGET_ART: ArtAsset[] = [board, bracket, apple, cracks];
