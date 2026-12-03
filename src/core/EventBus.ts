@@ -1,5 +1,7 @@
 import type { ArenaLayout } from './Layout';
 import type { Viewport } from './Viewport';
+import type { GameMode, SessionState, SessionSummary } from '../systems/GameSession';
+import type { RecordResult } from '../systems/ProgressStore';
 
 /**
  * EventBus: "papan pengumuman" kecil agar bagian game (Phaser) dan bagian UI
@@ -57,13 +59,26 @@ export interface GameEvents extends Record<string, unknown> {
   /** Karakter sedang beranimasi menembak → panel jawaban dikunci. */
   'hunter:busy': { busy: boolean };
   /** Proyektil mengenai target (x,y = titik tabrakan, piksel CSS). */
-  'shot:hit': { x: number; y: number; points: number; boardTop: number };
+  'shot:hit': { x: number; y: number; points: number; bonus: number; streak: number; boardTop: number };
   /** Proyektil tidak mengenai apa pun (seharusnya tidak terjadi). */
   'shot:miss': void;
   /** Alat uji animasi (Phase 3): jalankan satu animasi karakter. */
   'debug:anim': { name: string };
   /** Target baru tampil (kata Indonesia ditampilkan juga di UI). */
   'target:shown': { indonesian: string };
+
+  /** UI meminta permainan baru dimulai. */
+  'game:start': { mode: GameMode; levelId?: number };
+  /** Permainan baru sudah dimulai di arena. */
+  'session:start': { mode: GameMode; levelId: number | null; levelName: string | null; goal: number | null };
+  /** Nilai HUD berubah (skor, nyawa, waktu, dll.). */
+  'session:state': SessionState;
+  /** Jawaban SALAH (benar → 'shot:hit'). correctAnswer hanya diisi di Practice. */
+  'answer:wrong': { x: number; y: number; lostLife: boolean; correctAnswer: string | null };
+  /** Practice: lewati kata. */
+  'practice:skip': void;
+  /** Permainan selesai. */
+  'session:end': { summary: SessionSummary; record: RecordResult };
 }
 
 /** Satu EventBus bersama untuk seluruh aplikasi. */

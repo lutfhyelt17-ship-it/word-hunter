@@ -9,7 +9,7 @@ import './styles/main.css';
 import './styles/hud.css';
 
 import Phaser from 'phaser';
-import { COLORS } from './config/GameConfig';
+import { COLORS, SCENES } from './config/GameConfig';
 import { bus } from './core/EventBus';
 import { setViewport } from './core/services';
 import { Viewport } from './core/Viewport';
@@ -63,6 +63,15 @@ async function start(): Promise<void> {
   bus.on('viewport:resized', ({ viewport: vp }) => {
     game.scale.resize(vp.deviceWidth, vp.deviceHeight);
     game.scale.setZoom(1 / vp.dpr);
+  });
+
+  // Mulai / ulangi permainan dengan mode tertentu.
+  bus.on('game:start', ({ mode, levelId }) => {
+    const sm = game.scene;
+    const data = { mode, levelId };
+    if (sm.isActive(SCENES.arena) || sm.isPaused(SCENES.arena)) sm.getScene(SCENES.arena).scene.restart(data);
+    else if (sm.isActive(SCENES.preload)) return; // arena dimulai otomatis setelah loading
+    else sm.start(SCENES.arena, data);
   });
 
   // Untuk debugging dari Console browser: ketik window.__WH__

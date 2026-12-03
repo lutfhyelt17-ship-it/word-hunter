@@ -12,6 +12,7 @@ export class AnswerPanel {
   readonly input: HTMLInputElement;
   private question: HTMLElement;
   private enabled = true;
+  private skipBtn: HTMLButtonElement;
 
   constructor() {
     this.el = document.createElement('form');
@@ -28,6 +29,7 @@ export class AnswerPanel {
           <span class="shoot-icon">${ICON.crosshair}</span><span>SHOOT!</span>
         </button>
       </div>
+      <button type="button" class="answer-skip" hidden>Lewati ⏭</button>
     `;
     this.input = this.el.querySelector('input')!;
     this.question = this.el.querySelector('.answer-tab')!;
@@ -36,6 +38,16 @@ export class AnswerPanel {
     // Mencegah tombol "mencuri" fokus → keyboard HP tidak menutup.
     shoot.addEventListener('pointerdown', (e) => {
       if (document.activeElement === this.input) e.preventDefault();
+    });
+
+    this.skipBtn = this.el.querySelector<HTMLButtonElement>('.answer-skip')!;
+    this.skipBtn.addEventListener('pointerdown', (e) => {
+      if (document.activeElement === this.input) e.preventDefault();
+    });
+    this.skipBtn.addEventListener('click', () => {
+      if (!this.enabled) return;
+      this.clear();
+      bus.emit('practice:skip', undefined);
     });
 
     this.el.addEventListener('submit', (e) => {
@@ -53,6 +65,11 @@ export class AnswerPanel {
       return;
     }
     bus.emit('answer:submit', { text });
+  }
+
+  /** Tombol Lewati hanya ada di Practice Mode. */
+  setSkipVisible(on: boolean): void {
+    this.skipBtn.hidden = !on;
   }
 
   setQuestion(text: string): void {

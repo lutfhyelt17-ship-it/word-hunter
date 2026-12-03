@@ -17,11 +17,31 @@ export class HitPopup {
     this.root = root;
   }
 
-  show(x: number, y: number, points: number): void {
+  show(x: number, y: number, points: number, streak = 0): void {
     const el = document.createElement('div');
     el.className = 'hit-popup';
     el.setAttribute('role', 'status');
-    el.innerHTML = `${BURST}<span class="hit-title">PERFECT<br>HIT!</span><span class="hit-points">+${points} POINTS</span>`;
+    const combo = streak >= 3 ? `<span class="hit-streak">🔥 ${streak}x STREAK!</span>` : '';
+    el.innerHTML = `${BURST}<span class="hit-title">PERFECT<br>HIT!</span><span class="hit-points">+${points} POINTS</span>${combo}`;
+    this.place(el, x, y);
+  }
+
+  /** "WRONG ANSWER" merah. Di Practice ditambah jawaban yang benar. */
+  showWrong(x: number, y: number, lostLife: boolean, correctAnswer: string | null): void {
+    const el = document.createElement('div');
+    el.className = 'hit-popup wrong-popup';
+    el.setAttribute('role', 'alert');
+    const extra = correctAnswer
+      ? `<span class="wrong-answer">Jawaban: <b></b></span>`
+      : lostLife
+        ? `<span class="wrong-answer">−1 ❤</span>`
+        : '';
+    el.innerHTML = `<span class="wrong-title">WRONG<br>ANSWER!</span>${extra}`;
+    if (correctAnswer) el.querySelector('.wrong-answer b')!.textContent = correctAnswer;
+    this.place(el, x, y, correctAnswer ? 3200 : 2000);
+  }
+
+  private place(el: HTMLElement, x: number, y: number, life = 2000): void {
     // Jaga agar tetap di dalam layar (terutama HP tegak, target di kanan).
     const w = this.root.clientWidth;
     const half = Math.min(120, w * 0.3);
@@ -34,6 +54,6 @@ export class HitPopup {
       if (e.animationName === 'hit-out') el.remove();
     });
     // Cadangan bila animasi dimatikan (prefers-reduced-motion).
-    window.setTimeout(() => el.remove(), 2000);
+    window.setTimeout(() => el.remove(), life);
   }
 }

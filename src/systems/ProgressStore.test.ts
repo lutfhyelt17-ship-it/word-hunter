@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { MemoryStore, SaveStorage } from '../core/Storage';
+import { seededRng } from '../core/random';
+import { VOCABULARY } from '../data/vocabulary';
+import { configFor, GameSession } from './GameSession';
+import { ProgressStore } from './ProgressStore';
+
+function clearLevel(levelId: number, wrongs = 0) {
+  const s = new GameSession(configFor('level', levelId), VOCABULARY, seededRng(5));
+  for (let i = 0; i < wrongs; i++) s.submit('nope');
+  while (!s.isOver) {
+    s.submit(s.current.english);
+    if (!s.isOver) s.next();
+  }
+  return s.summary();
+}
+
+describe('ProgressStore', () => {
+  it('menyimpan skor tertinggi & membuka level berikutnya', () => {
+    const mem = new MemoryStore();
+    const p = new ProgressStore(new SaveStorage(mem));
+    expect(p.isUnlocked(2)).toBe(false);
+    const r = p.recordGame(clearLevel(1, 1));
+    expect(r.unlockedLevel).toBe(2);
+    expect(r.newHighScore).toBe(true);
+    expect(p.get().levels['1'].stars).toBe(2);
+
+    // Data tetap ada setelah "membuka game lagi".
+    const again = new ProgressStore(new SaveStorage(mem));
+    expect(again.isUnlocked(2)).toBe(true);
+    expect(again.highScore('level')).toBe(p.highScore('level'));
+  });
+
+  it('bintang terbaik tidak turun', () => {
+    const p = new ProgressStore(new SaveStorage(new MemoryStore()));
+    p.recordGame(clearLevel(1, 0));
+    p.recordGame(clearLevel(1, 2));
+    expect(p.get().levels['1'].stars).toBe(3);
+  });
+
+  it('kalah tidak membuka level', () => {
+    const p = new ProgressStore(new SaveStorage(new MemoryStore()));
+    const s = new GameSession(configFor('level', 1), VOCABULARY, seededRng(1));
+    s.submit('a');
+    s.submit('b');
+    s.submit('c');
+    expect(p.recordGame(s.summary()).unlockedLevel).toBeNull();
+    expect(p.isUnlocked(2)).toBe(false);
+  });
+
+  it('statistik per kata', () => {
+    const p = new ProgressStore(new SaveStorage(new MemoryStore()));
+    p.recordAnswer('cat', true);
+    p.recordAnswer('cat', false);
+    expect(p.get().words.cat).toMatchObject({ seen: 2, correct: 1, wrong: 1 });
+  });
+
+  it('data rusak tidak membuat error', () => {
+    const mem = new MemoryStore();
+    mem.setItem('wordhunter:progress', '{"v":1,"data":{"unlocked":"abc","highScores":null}}');
+    const p = new ProgressStore(new SaveStorage(mem));
+    expect(p.get().unlocked).toBe(1);
+    expect(p.highScore('time')).toBe(0);
+  });
+});

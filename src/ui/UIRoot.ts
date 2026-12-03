@@ -5,6 +5,7 @@ import { AnswerPanel } from './AnswerPanel';
 import { HitPopup } from './HitPopup';
 import { Hud } from './Hud';
 import { PauseOverlay } from './PauseOverlay';
+import { ResultPanel } from './ResultPanel';
 import { Toast } from './Toast';
 
 /**
@@ -18,6 +19,7 @@ export class UIRoot {
   readonly answer: AnswerPanel;
   readonly pause: PauseOverlay;
   readonly toast: Toast;
+  readonly result: ResultPanel;
 
   constructor(rootId = 'ui-root') {
     const el = document.getElementById(rootId);
@@ -29,30 +31,67 @@ export class UIRoot {
     this.answer = new AnswerPanel();
     this.toast = new Toast();
     this.pause = new PauseOverlay(() => this.setPaused(false));
-    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.answer.el, this.pause.el);
+    this.result = new ResultPanel((mode, levelId) => bus.emit('game:start', { mode, levelId }));
+    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.answer.el, this.pause.el, this.result.el);
 
     bus.on('layout:changed', (L) => this.applyLayout(L));
     const popup = new HitPopup(this.root);
     bus.on('answer:submit', () => this.answer.clear());
-    bus.on('shot:hit', ({ x, boardTop, points }) => {
-      popup.show(x + 40, boardTop + 10, points);
-      // Sementara: skor sederhana. Sistem skor lengkap (streak, akurasi,
-      // skor tertinggi) dibuat di Phase 6.
-      this.hud.set({ score: this.hud.get().score + points });
+    bus.on('shot:hit', ({ x, boardTop, points, streak }) => popup.show(x + 40, boardTop + 10, points, streak));
+    bus.on('answer:wrong', ({ x, y, lostLife, correctAnswer }) => {
+      popup.showWrong(x, y + 10, lostLife, correctAnswer);
+      this.answer.shake();
+    });
+
+    bus.on('game:start', () => {
+      this.result.hide();
+      this.pause.hide();
+    });
+    bus.on('session:start', ({ mode, levelId, goal }) => {
+      this.result.hide();
+      this.answer.clear();
+      this.answer.setSkipVisible(mode === 'practice');
+      this.hud.set({
+        levelLabel: mode === 'level' ? 'LEVEL' : 'MODE',
+        levelValue: mode === 'level' ? String(levelId) : mode === 'time' ? 'TIME' : 'PRACTICE',
+        goal: goal === null ? null : `0/${goal}`,
+      });
+      const msg =
+        mode === 'practice'
+          ? '<b>Practice</b><br><small>Tanpa waktu & tanpa kehilangan nyawa. Boleh lewati kata.</small>'
+          : mode === 'time'
+            ? '<b>Time Challenge</b><br><small>Jawab sebanyak mungkin dalam 60 detik!</small>'
+            : `<b>Level ${levelId}</b><br><small>Tembak ${goal} kata dengan benar untuk menang.</small>`;
+      this.toast.show(msg, 2600);
+    });
+    bus.on('session:state', (st) => {
+      this.hud.set({
+        lives: st.lives,
+        maxLives: st.maxLives,
+        timeLeft: st.timeLeft,
+        score: st.score,
+        streak: st.streak,
+        goal: st.goal === null ? null : `${Math.min(st.correct, st.goal)}/${st.goal}`,
+      });
+    });
+    bus.on('session:end', ({ summary, record }) => {
+      this.answer.input.blur();
+      this.result.show(summary, record);
     });
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.setPaused(!this.pause.visible);
+      if (e.key === 'Escape' && !this.result.visible) this.setPaused(!this.pause.visible);
     });
     // Pindah aplikasi / kunci layar → otomatis pause.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.setPaused(true);
+      if (document.hidden && !this.result.visible) this.setPaused(true);
     });
   }
 
   setPaused(paused: boolean): void {
     if (paused === this.pause.visible) return;
+    if (paused && this.result.visible) return;
     if (paused) {
       this.answer.input.blur();
       this.pause.show();

@@ -27,6 +27,11 @@ function svgMarkup(asset: ArtAsset, res: number): { markup: string; w: number; h
 
 async function rasterize(asset: ArtAsset, res: number): Promise<HTMLCanvasElement> {
   const { markup, w, h } = svgMarkup(asset, res);
+  return rasterizeMarkup(markup, w, h);
+}
+
+/** Ubah teks SVG lengkap menjadi kanvas berukuran w×h piksel. */
+export async function rasterizeMarkup(markup: string, w: number, h: number): Promise<HTMLCanvasElement> {
   const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
   try {
     const img = new Image();

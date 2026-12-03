@@ -1,14 +1,15 @@
+import { RULES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
+import { progress } from '../systems/ProgressStore';
 
 /**
- * Alat uji animasi (sementara, Phase 3).
- * Tombol kecil 🎬 membuka deretan tombol untuk memutar setiap animasi.
- * Akan dihapus saat menu & mode permainan selesai (Phase 9).
+ * Panel uji SEMENTARA (akan diganti Main Menu & Mode Selection di Phase 9):
+ * - 🎮 Mode: pilih Practice / Time Challenge / Level 1–10.
+ * - 🎬 Animasi: memutar setiap animasi karakter.
  */
 const ANIMS: Array<[string, string]> = [
   ['idle', 'Idle'],
   ['aim', 'Aim'],
-  ['shoot', 'Shoot'],
   ['happy', 'Happy'],
   ['sad', 'Sad'],
   ['victory', 'Victory'],
@@ -17,28 +18,63 @@ const ANIMS: Array<[string, string]> = [
 
 export class AnimTester {
   readonly el: HTMLElement;
+  private modeList: HTMLElement;
 
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'anim-tester';
     this.el.innerHTML = `
-      <button type="button" class="anim-toggle" aria-expanded="false" aria-controls="anim-list">🎬 Tes Animasi</button>
+      <div class="dev-toggles">
+        <button type="button" class="anim-toggle" data-open="mode-list" aria-expanded="false">🎮 Mode</button>
+        <button type="button" class="anim-toggle" data-open="anim-list" aria-expanded="false">🎬 Animasi</button>
+      </div>
+      <div class="anim-list" id="mode-list" hidden></div>
       <div class="anim-list" id="anim-list" hidden>
         ${ANIMS.map(([k, label]) => `<button type="button" data-anim="${k}">${label}</button>`).join('')}
       </div>
     `;
-    const toggle = this.el.querySelector<HTMLButtonElement>('.anim-toggle')!;
-    const list = this.el.querySelector<HTMLElement>('.anim-list')!;
-    toggle.addEventListener('click', () => {
-      list.hidden = !list.hidden;
-      toggle.setAttribute('aria-expanded', String(!list.hidden));
+    this.modeList = this.el.querySelector<HTMLElement>('#mode-list')!;
+    this.el.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const list = this.el.querySelector<HTMLElement>(`#${toggle.dataset.open}`)!;
+        const open = list.hidden;
+        this.el.querySelectorAll<HTMLElement>('.anim-list').forEach((l) => (l.hidden = true));
+        this.el.querySelectorAll('[data-open]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
+        if (open) {
+          if (list === this.modeList) this.renderModes();
+          list.hidden = false;
+          toggle.setAttribute('aria-expanded', 'true');
+        }
+      });
     });
-    list.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-anim]');
-      if (!btn) return;
-      list.querySelectorAll('.active').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      bus.emit('debug:anim', { name: btn.dataset.anim! });
+    this.el.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-anim],[data-mode]');
+      if (!btn || btn.disabled) return;
+      if (btn.dataset.anim) {
+        this.el.querySelectorAll('.active').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        bus.emit('debug:anim', { name: btn.dataset.anim });
+        return;
+      }
+      const mode = btn.dataset.mode as 'practice' | 'time' | 'level';
+      const levelId = btn.dataset.level ? Number(btn.dataset.level) : undefined;
+      this.modeList.hidden = true;
+      bus.emit('game:start', { mode, levelId });
     });
+  }
+
+  private renderModes(): void {
+    const levels = Array.from({ length: RULES.levelCount }, (_, i) => i + 1)
+      .map((id) => {
+        const open = progress.isUnlocked(id);
+        const stars = progress.get().levels[String(id)]?.stars ?? 0;
+        return `<button type="button" data-mode="level" data-level="${id}" ${open ? '' : 'disabled'}>
+          ${open ? '' : '🔒 '}Lv ${id}${stars ? ` ${'★'.repeat(stars)}` : ''}</button>`;
+      })
+      .join('');
+    this.modeList.innerHTML = `
+      <button type="button" data-mode="practice">Practice</button>
+      <button type="button" data-mode="time">Time 60s</button>
+      ${levels}`;
   }
 }

@@ -53,10 +53,22 @@ word-hunter/
 - [x] Phase 2 – Visual Design
 - [x] Phase 3 – Character & Weapon Animation
 - [x] Phase 4 – Shooting Mechanics
-- [ ] Phase 5 – Vocabulary System
-- [ ] Phase 6 – Gameplay System
+- [x] Phase 5 – Vocabulary System (90 kata, 10 kategori)
+- [x] Phase 6 – Gameplay System (skor, streak, nyawa, timer, 10 level, simpan progres)
 - [ ] Phase 7 – Game Modes
 - [ ] Phase 8 – Audio & Effects
 - [ ] Phase 9 – Menus & Results
 - [ ] Phase 10 – Testing & Optimization
 - [ ] Phase 11 – Deployment
+
+## Menambah / mengubah kosakata
+
+1. Buka `src/data/vocabulary.ts` dan tambahkan satu baris di kategori yang sesuai:
+   `w('id', 'Kata Indonesia', 'english', 'KODE_GAMBAR', ['variasi lain'], kesulitan)`.
+2. Cari kode gambar di https://openmoji.org (contoh: apel = `1F34E`).
+3. Salin gambarnya: `node scripts/import-illustrations.mjs <folder-openmoji>/color/svg`.
+4. Jalankan `npm test` — tes akan memberi tahu jika ada yang salah.
+
+## Kredit
+
+Ilustrasi kosakata: [OpenMoji](https://openmoji.org) (CC BY-SA 4.0). Lihat `CREDITS.md`.
