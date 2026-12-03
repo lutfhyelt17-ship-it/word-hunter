@@ -14,7 +14,9 @@ describe('Layout', () => {
     [844, 390], // HP miring
     [390, 844], // HP tegak
     [360, 640], // HP Android kecil
-    [412, 480], // HP tegak dengan keyboard terbuka
+    [390, 844], // iPhone 12-an
+    [360, 800], // HP 720×1600 (dpr 2)
+    [412, 915], // Pixel 7
   ])('pemburu & target muat di layar dan tidak bertumpuk (%i×%i)', (w, h) => {
     const L = computeLayout(w, h);
     const hunterLeft = L.hunter.x - ART.hunterLeft * L.unit;
@@ -29,9 +31,15 @@ describe('Layout', () => {
     expect(L.unit).toBeGreaterThan(0.2);
   });
 
-  it('portrait menaruh panel di bawah arena', () => {
-    const L = computeLayout(390, 844);
+  it.each([
+    [360, 640],
+    [390, 844],
+    [360, 800],
+  ])('portrait: panel 4 pilihan muat di bawah arena (%i×%i)', (w, h) => {
+    const L = computeLayout(w, h);
     expect(L.panelMode).toBe('below');
     expect(L.panelTop).toBeGreaterThan(L.groundY);
+    // Ruang untuk 2 baris tombol (≥ 44px) + judul + jarak.
+    expect(h - L.panelTop).toBeGreaterThanOrEqual(170);
   });
 });

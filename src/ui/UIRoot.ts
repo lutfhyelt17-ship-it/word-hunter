@@ -1,7 +1,9 @@
 import { bus } from '../core/EventBus';
 import type { ArenaLayout } from '../core/Layout';
 import { AnimTester } from './AnimTester';
-import { AnswerPanel } from './AnswerPanel';
+import { ChoicePanel } from './ChoicePanel';
+import { WordReveal } from './WordReveal';
+import { pronunciation } from '../systems/PronunciationManager';
 import { HitPopup } from './HitPopup';
 import { Hud } from './Hud';
 import { PauseOverlay } from './PauseOverlay';
@@ -16,7 +18,8 @@ import { Toast } from './Toast';
 export class UIRoot {
   readonly root: HTMLElement;
   readonly hud: Hud;
-  readonly answer: AnswerPanel;
+  readonly answer: ChoicePanel;
+  readonly reveal: WordReveal;
   readonly pause: PauseOverlay;
   readonly toast: Toast;
   readonly result: ResultPanel;
@@ -28,15 +31,25 @@ export class UIRoot {
     this.root.innerHTML = '';
 
     this.hud = new Hud(() => this.setPaused(true));
-    this.answer = new AnswerPanel();
+    this.answer = new ChoicePanel();
+    this.reveal = new WordReveal();
     this.toast = new Toast();
     this.pause = new PauseOverlay(() => this.setPaused(false));
     this.result = new ResultPanel((mode, levelId) => bus.emit('game:start', { mode, levelId }));
-    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.answer.el, this.pause.el, this.result.el);
+    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.reveal.el, this.answer.el, this.pause.el, this.result.el);
 
     bus.on('layout:changed', (L) => this.applyLayout(L));
     const popup = new HitPopup(this.root);
-    bus.on('answer:submit', () => this.answer.clear());
+    bus.on('question:shown', ({ choices }) => this.answer.setChoices(choices));
+    bus.on('answer:result', ({ chosenId, correctId, correct, retry }) =>
+      this.answer.showResult(chosenId, correctId, correct, retry),
+    );
+    bus.on('word:reveal', ({ english, indonesian, x, y }) => {
+      const say = () => void pronunciation.speak(english);
+      this.reveal.show(english, indonesian, x, y, say);
+      this.answer.setReplay(english, say);
+    });
+    bus.on('word:revealEnd', () => this.reveal.hide());
     bus.on('shot:hit', ({ x, boardTop, points, streak }) => popup.show(x + 40, boardTop + 10, points, streak));
     bus.on('answer:wrong', ({ x, y, lostLife, correctAnswer }) => {
       popup.showWrong(x, y + 10, lostLife, correctAnswer);
@@ -49,7 +62,9 @@ export class UIRoot {
     });
     bus.on('session:start', ({ mode, levelId, goal }) => {
       this.result.hide();
-      this.answer.clear();
+      this.reveal.hide();
+      this.answer.setChoices([]);
+      this.answer.setReplay(null, null);
       this.answer.setSkipVisible(mode === 'practice');
       this.hud.set({
         levelLabel: mode === 'level' ? 'LEVEL' : 'MODE',
@@ -75,7 +90,7 @@ export class UIRoot {
       });
     });
     bus.on('session:end', ({ summary, record }) => {
-      this.answer.input.blur();
+      this.reveal.hide();
       this.result.show(summary, record);
     });
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
@@ -93,7 +108,7 @@ export class UIRoot {
     if (paused === this.pause.visible) return;
     if (paused && this.result.visible) return;
     if (paused) {
-      this.answer.input.blur();
+      pronunciation.stop();
       this.pause.show();
       bus.emit('game:pause', undefined);
     } else {

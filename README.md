@@ -49,17 +49,20 @@ word-hunter/
 
 ## Progres
 
-- [x] Phase 1 – Project Setup
-- [x] Phase 2 – Visual Design
-- [x] Phase 3 – Character & Weapon Animation
-- [x] Phase 4 – Shooting Mechanics
-- [x] Phase 5 – Vocabulary System (90 kata, 10 kategori)
-- [x] Phase 6 – Gameplay System (skor, streak, nyawa, timer, 10 level, simpan progres)
-- [ ] Phase 7 – Game Modes
-- [ ] Phase 8 – Audio & Effects
-- [ ] Phase 9 – Menus & Results
-- [ ] Phase 10 – Testing & Optimization
-- [ ] Phase 11 – Deployment
+Fase awal (selesai): setup, visual, animasi, menembak, sistem kosakata & gameplay dasar.
+
+Rencana revisi (Master Prompt Final):
+
+- [x] Tahap 1 – Audit proyek
+- [x] Tahap 2 – Gameplay HP: 4 pilihan jawaban, tanpa keyboard
+- [x] Tahap 3 – Menembak + pengucapan otomatis setelah target hancur
+- [ ] Tahap 4 – Database 100 kosakata (10 tema)
+- [ ] Tahap 5 – 10 level (belajar → Vocabulary Hunt) + kunci level
+- [ ] Tahap 6 – Boss Battle kumulatif (10 Boss)
+- [ ] Tahap 7 – Reward, badge, koin, Vocabulary Review
+- [ ] Tahap 8 – Suara, animasi, menu lengkap
+- [ ] Tahap 9 – Pengujian menyeluruh
+- [ ] Tahap 10 – Penyempurnaan akhir
 
 ## Menambah / mengubah kosakata
 

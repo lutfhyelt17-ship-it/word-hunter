@@ -1,7 +1,7 @@
 import { RULES } from '../config/GameConfig';
 import { type Rng } from '../core/random';
 import type { Category, Difficulty, VocabEntry } from '../data/vocabulary';
-import { isCorrectAnswer } from './AnswerValidator';
+import { ChoiceDealer } from './ChoiceGenerator';
 import { getLevel } from './Levels';
 import { ScoreSystem } from './ScoreSystem';
 import { filterWords, WordPicker } from './WordPicker';
@@ -59,7 +59,12 @@ export interface SessionState {
 
 export interface AnswerOutcome {
   correct: boolean;
+  /** Kata yang ditanyakan (jawaban benar). */
   entry: VocabEntry;
+  /** Pilihan yang disentuh pemain. */
+  chosenId: string;
+  /** false = jawaban diabaikan (sudah dijawab / permainan selesai). */
+  accepted: boolean;
   points: number;
   bonus: number;
   streak: number;
@@ -88,6 +93,12 @@ export class GameSession {
   readonly config: SessionConfig;
   readonly score = new ScoreSystem();
   private readonly picker: WordPicker;
+  private readonly dealer: ChoiceDealer;
+  private readonly pool: VocabEntry[];
+  private readonly allWords: readonly VocabEntry[];
+  private currentChoices: VocabEntry[] = [];
+  /** Pilihan salah yang sudah disentuh untuk soal ini (Practice). */
+  private usedWrong = new Set<string>();
   private lives: number | null;
   private timeLeft: number | null;
   private ended: EndReason | null = null;
@@ -103,9 +114,23 @@ export class GameSession {
     this.timeLeft = config.timeLimit;
     let pool = filterWords(vocabulary, config);
     if (pool.length === 0) pool = [...vocabulary];
+    this.pool = pool;
+    this.allWords = vocabulary;
     this.picker = new WordPicker(pool, rng);
+    this.dealer = new ChoiceDealer(rng);
     this.currentWord = this.picker.next();
+    this.prepare();
+  }
+
+  private prepare(): void {
     this.seen.set(this.currentWord.id, this.currentWord);
+    this.currentChoices = this.dealer.deal(this.currentWord, this.pool, this.allWords);
+    this.usedWrong.clear();
+  }
+
+  /** 4 pilihan jawaban untuk soal saat ini (urutan sudah diacak). */
+  get choices(): readonly VocabEntry[] {
+    return this.currentChoices;
   }
 
   get current(): VocabEntry {
@@ -116,35 +141,53 @@ export class GameSession {
     return this.ended !== null;
   }
 
-  /** Periksa jawaban pemain. */
-  submit(text: string): AnswerOutcome {
+  /** Apakah soal sedang menunggu next() (sudah dijawab benar / salah di mode bernyawa). */
+  get waitingForNext(): boolean {
+    return this.awaitingNext;
+  }
+
+  /**
+   * Pemain menyentuh salah satu pilihan (berdasarkan ID kata).
+   * Pengaman: soal yang sudah dijawab tidak bisa dijawab lagi, sehingga
+   * sentuhan ganda tidak dihitung dua kali.
+   */
+  choose(choiceId: string): AnswerOutcome {
     const entry = this.currentWord;
-    if (this.ended || this.awaitingNext) {
-      return { correct: false, entry, points: 0, bonus: 0, streak: this.score.streak, lostLife: false, ended: this.ended };
-    }
-    if (isCorrectAnswer(entry, text)) {
+    const ignored: AnswerOutcome = {
+      correct: false, entry, chosenId: choiceId, accepted: false, points: 0, bonus: 0,
+      streak: this.score.streak, lostLife: false, ended: this.ended,
+    };
+    if (this.ended || this.awaitingNext || this.usedWrong.has(choiceId)) return ignored;
+    if (!this.currentChoices.some((c) => c.id === choiceId)) return ignored;
+
+    if (choiceId === entry.id) {
       const gain = this.score.addCorrect();
       this.awaitingNext = true;
       if (this.config.goal !== null && this.score.correct >= this.config.goal) this.ended = 'cleared';
-      return { correct: true, entry, points: gain.points, bonus: gain.bonus, streak: gain.streak, lostLife: false, ended: this.ended };
+      return { correct: true, entry, chosenId: choiceId, accepted: true, points: gain.points, bonus: gain.bonus, streak: gain.streak, lostLife: false, ended: this.ended };
     }
+
     this.score.addWrong();
     this.missed.set(entry.id, entry);
     this.picker.markMissed(entry);
+    this.usedWrong.add(choiceId);
     let lostLife = false;
     if (this.lives !== null) {
       this.lives = Math.max(0, this.lives - 1);
       lostLife = true;
       if (this.lives === 0) this.ended = 'lives';
     }
-    return { correct: false, entry, points: 0, bonus: 0, streak: 0, lostLife, ended: this.ended };
+    // Practice: boleh mencoba lagi pada soal yang sama.
+    // Mode lain: soal ditutup, lanjut ke kata berikutnya.
+    if (this.config.mode !== 'practice') this.awaitingNext = true;
+    return { correct: false, entry, chosenId: choiceId, accepted: true, points: 0, bonus: 0, streak: 0, lostLife, ended: this.ended };
   }
 
   /** Ambil kata berikutnya (setelah animasi tembakan selesai). */
   next(): VocabEntry {
     this.awaitingNext = false;
     this.currentWord = this.picker.next();
-    this.seen.set(this.currentWord.id, this.currentWord);
+    this.prepare();
     return this.currentWord;
   }
 

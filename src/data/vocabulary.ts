@@ -201,3 +201,22 @@ export const VOCABULARY: readonly VocabEntry[] = list;
 export function getEntry(id: string): VocabEntry | undefined {
   return VOCABULARY.find((e) => e.id === id);
 }
+
+/**
+ * Kelompok kata yang artinya terlalu mirip / mudah tertukar.
+ * Kata dalam satu kelompok TIDAK akan dijadikan pengecoh satu sama lain.
+ * (Pakai jawaban bahasa Inggris utama.)
+ */
+export const CONFUSABLE_GROUPS: readonly (readonly string[])[] = [
+  ['ship', 'boat'],
+  ['leg', 'foot'],
+  ['hand', 'arm'],
+  ['cloud', 'rain'],
+  ['boy', 'brother'],
+  ['girl', 'sister'],
+  ['chair', 'sofa'],
+  ['book', 'notebook'],
+  ['eye', 'eyes'],
+  ['car', 'truck'],
+  ['bicycle', 'motorcycle'],
+];

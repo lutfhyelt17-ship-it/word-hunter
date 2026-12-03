@@ -220,6 +220,25 @@ export class Target extends Phaser.GameObjects.Container {
     });
   }
 
+  /** Turun masuk ke tanah tanpa hancur (jawaban salah → lanjut kata berikutnya). */
+  retreat(): Promise<void> {
+    const unit = this.scaleX;
+    this.scene.tweens.killTweensOf(this);
+    this.setAngle(0);
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: this,
+        scaleY: unit * 0.05,
+        duration: 220,
+        ease: 'Back.easeIn',
+        onComplete: () => {
+          this.setVisible(false).setScale(unit);
+          resolve();
+        },
+      });
+    });
+  }
+
   /** Efek "terkunci": bracket bidikan menyempit & menyala saat dibidik. */
   lockOn(): void {
     const s = artScale('target-bracket');

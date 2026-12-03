@@ -31,13 +31,14 @@ export class HitPopup {
     const el = document.createElement('div');
     el.className = 'hit-popup wrong-popup';
     el.setAttribute('role', 'alert');
+    const life = lostLife ? '<i class="wrong-life">−1 ❤</i>' : '';
     const extra = correctAnswer
-      ? `<span class="wrong-answer">Jawaban: <b></b></span>`
-      : lostLife
-        ? `<span class="wrong-answer">−1 ❤</span>`
+      ? `<span class="wrong-answer">Jawaban: <b></b>${life}</span>`
+      : life
+        ? `<span class="wrong-answer">${life}</span>`
         : '';
     el.innerHTML = `<span class="wrong-title">WRONG<br>ANSWER!</span>${extra}`;
-    if (correctAnswer) el.querySelector('.wrong-answer b')!.textContent = correctAnswer;
+    if (correctAnswer) el.querySelector('.wrong-answer b')!.textContent = correctAnswer.toUpperCase();
     this.place(el, x, y, correctAnswer ? 3200 : 2000);
   }
 

@@ -225,78 +225,343 @@
   box-shadow: 0 3px 0 rgba(43, 26, 14, 0.6);
 }
 
-.answer-row {
-  display: flex;
-  gap: 10px;
-  align-items: stretch;
-}
-
-.answer-input {
-  flex: 1;
-  min-width: 0;
-  height: 56px;
-  padding: 0 16px;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 26px;
-  color: var(--ink);
-  background: linear-gradient(180deg, #ffffff, #eef6ff);
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 3px #9cc6ff, inset 0 3px 6px rgba(0, 0, 0, 0.12);
-  outline: none;
-  user-select: text;
-  -webkit-user-select: text;
-}
-.answer-input::placeholder {
-  color: #8a99ad;
-  font-weight: 700;
-  font-size: 20px;
-}
-.answer-input:focus {
-  box-shadow: inset 0 0 0 3px var(--blue), 0 0 0 3px rgba(127, 231, 255, 0.8);
-}
-
-.answer-shoot {
-  height: 56px;
-  font-size: 24px;
-  padding: 0 18px;
-}
-
-.answer-panel.disabled .answer-shoot {
-  filter: grayscale(0.6) brightness(0.85);
-}
-.answer-panel.shake {
-  animation: shake 0.35s ease;
-}
-
 #ui-root.compact .answer-panel {
-  padding: 20px 10px 10px;
+  padding: 22px 10px 10px;
   border-radius: 16px;
 }
 #ui-root.compact .answer-tab {
   font-size: 17px;
-  padding: 4px 16px;
-}
-#ui-root.compact .answer-input,
-#ui-root.compact .answer-shoot {
-  height: 48px;
-}
-#ui-root.compact .answer-input {
-  font-size: 22px;
-}
-#ui-root.compact .answer-shoot {
-  font-size: 20px;
-  padding: 0 12px;
+  padding: 4px 14px;
 }
 #ui-root.compact[data-panel='overlay'] .answer-panel {
-  width: min(480px, 50vw);
+  width: min(640px, 62vw);
   bottom: calc(8px + var(--safe-bottom));
 }
-@media (max-width: 380px) {
-  .answer-shoot .shoot-icon {
+
+/* ============ 4 tombol pilihan jawaban ============ */
+.choice-panel {
+  display: flex;
+  flex-direction: column;
+}
+#ui-root[data-panel='overlay'] .choice-panel {
+  width: min(760px, 60vw);
+}
+#ui-root[data-panel='below'] .choice-panel {
+  top: calc(var(--panel-top) + 16px);
+  bottom: calc(12px + var(--safe-bottom));
+}
+.choice-grid {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 0;
+}
+#ui-root[data-panel='below'] .choice-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.choice-btn {
+  position: relative;
+  container-type: inline-size;
+  min-height: 52px;
+  min-width: 0;
+  padding: 4px 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffffff, #e3f0ff);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 #b8d4f5;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+#ui-root[data-panel='below'] .choice-btn {
+  min-height: 44px;
+}
+.choice-label {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  /* Teks otomatis mengecil untuk kata panjang (mis. WATERMELON). */
+  font-size: min(26px, calc(88cqw / (var(--len) * 0.66)));
+  line-height: 1.1;
+}
+.choice-key {
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 11px;
+  opacity: 0.45;
+}
+@media (hover: none) {
+  .choice-key {
     display: none;
   }
+}
+.choice-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff, #fff4cf);
+}
+.choice-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink), inset 0 -3px 0 #b8d4f5;
+}
+.choice-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.choice-panel .choice-btn.picked {
+  background: linear-gradient(180deg, #fff4cf, #ffd23f);
+}
+.choice-panel .choice-btn.correct {
+  color: #fff;
+  background: linear-gradient(180deg, #8ee04a, #2f8a1f);
+  box-shadow: 0 4px 0 #1f5a14;
+  text-shadow: 0 2px 0 var(--ink);
+  animation: bump 0.35s ease;
+}
+.choice-panel .choice-btn.wrong {
+  color: #fff;
+  background: linear-gradient(180deg, #ff6a5a, #b3200f);
+  box-shadow: 0 4px 0 #6e1309;
+  text-shadow: 0 2px 0 var(--ink);
+  animation: choice-shake 0.35s ease;
+  cursor: not-allowed;
+}
+.choice-panel .choice-btn.reveal {
+  color: #fff;
+  background: linear-gradient(180deg, #8ee04a, #2f8a1f);
+  box-shadow: 0 4px 0 #1f5a14, 0 0 0 4px rgba(142, 224, 74, 0.6);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.choice-btn.hint {
+  box-shadow: 0 4px 0 var(--ink), 0 0 0 4px #8ee04a;
+  animation: hint-glow 0.9s ease-in-out infinite alternate;
+}
+.choice-panel.disabled .choice-btn:not(.correct):not(.wrong):not(.reveal):not(.picked) {
+  filter: saturate(0.4) brightness(0.92);
+}
+.choice-panel.disabled .choice-btn {
+  cursor: default;
+}
+@keyframes choice-shake {
+  25%,
+  75% {
+    translate: -6px 0;
+  }
+  50% {
+    translate: 6px 0;
+  }
+}
+@keyframes hint-glow {
+  to {
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 7px rgba(142, 224, 74, 0.55);
+  }
+}
+.answer-tab[data-tone='good'] {
+  color: #fff;
+  background: linear-gradient(180deg, #8ee04a, #2f8a1f);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.answer-tab[data-tone='bad'] {
+  color: #fff;
+  background: linear-gradient(180deg, #ff6a5a, #b3200f);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+/* Chip kecil di sudut panel: 🔊 kata terakhir & Lewati (Practice). */
+.panel-chip {
+  position: absolute;
+  top: 0;
+  transform: translateY(-55%);
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 10px;
+  min-height: 32px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+  background: #d8f2ff;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(43, 26, 14, 0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.panel-chip[hidden] {
+  display: none;
+}
+.replay-chip {
+  left: 12px;
+  background: #fff4cf;
+}
+.answer-skip {
+  right: 12px;
+}
+#ui-root.compact .panel-chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  min-height: 28px;
+}
+@media (max-width: 440px) {
+  #ui-root .answer-tab {
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+  #ui-root .panel-chip {
+    max-width: 24%;
+  }
+}
+
+/* ============ Kartu kata setelah target hancur ============ */
+.word-reveal {
+  position: absolute;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 8px;
+  transform: translate(-50%, -50%);
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink), 0 10px 24px rgba(0, 0, 0, 0.3);
+  animation: reveal-in 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.word-reveal[hidden] {
+  display: none;
+}
+.word-reveal.out {
+  animation: reveal-out 0.2s ease-in forwards;
+}
+.word-speaker {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  font-size: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, #6fb6ff, var(--blue) 60%, #1b5fc4);
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.word-speaker.speaking {
+  animation: bump 0.5s ease;
+}
+.word-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.word-en {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  color: #1b7a2a;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.word-id {
+  margin-top: 2px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #6b4a2e;
+}
+#ui-root.compact .word-en {
+  font-size: 30px;
+}
+#ui-root.compact .word-speaker {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes reveal-out {
+  to {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.wrong-life {
+  margin-left: 8px;
+  font-style: normal;
+  color: #b3200f;
+}
+
+/* ============ Pengaturan suara (Pause) ============ */
+.pause-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+}
+.pause-panel .panel-title {
+  margin-bottom: 0;
+}
+.sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(43, 26, 14, 0.3);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.sound-toggle,
+.sound-test {
+  min-height: 40px;
+  padding: 4px 12px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.sound-toggle.off {
+  background: #ffc9c2;
+}
+.sound-volume {
+  display: flex;
+  flex-direction: column;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--cream);
+  text-align: left;
+}
+.sound-volume input {
+  width: 150px;
+  accent-color: var(--gold);
+}
+.sound-note {
+  margin: 0;
+  max-width: 280px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--cream);
 }
 
 /* ============ Toast ============ */
@@ -574,41 +839,6 @@
   animation: hit-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both, hit-out 0.4s ease-in 2.6s forwards;
 }
 
-/* ============ Tombol Lewati (Practice) ============ */
-.answer-skip {
-  position: absolute;
-  top: 0;
-  right: 14px;
-  transform: translateY(-55%);
-  padding: 4px 12px;
-  min-height: 32px;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--ink);
-  background: #d8f2ff;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  box-shadow: 0 3px 0 rgba(43, 26, 14, 0.6);
-  cursor: pointer;
-}
-.answer-skip[hidden] {
-  display: none;
-}
-#ui-root[data-panel='below'] .answer-skip,
-#ui-root.compact .answer-skip {
-  right: 8px;
-  font-size: 12px;
-  padding: 2px 8px;
-  min-height: 28px;
-}
-@media (max-width: 420px) {
-  .answer-panel:has(.answer-skip:not([hidden])) .answer-tab {
-    left: 8px;
-    transform: translate(0, -55%);
-  }
-}
-
 /* ============ Panel uji: mode ============ */
 .dev-toggles {
   display: flex;
@@ -787,4 +1017,26 @@
 }
 #ui-root.compact .hud-level[data-kind='mode'] b {
   font-size: 15px;
+}
+.answer-panel.shake {
+  animation: shake 0.35s ease;
+}
+@media (max-width: 400px) {
+  .word-reveal {
+    gap: 6px;
+    padding: 5px 12px 5px 5px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+  #ui-root.compact .word-en {
+    font-size: 23px;
+  }
+  #ui-root.compact .word-speaker {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+  .word-id {
+    font-size: 12px;
+  }
 }

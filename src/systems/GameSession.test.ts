@@ -5,9 +5,10 @@ import { configFor, GameSession } from './GameSession';
 import { LEVELS } from './Levels';
 import { filterWords } from './WordPicker';
 import { streakBonus } from './ScoreSystem';
+import { answerRight, answerWrong } from './testHelpers';
 
-const make = (mode: 'practice' | 'time' | 'level', level = 1) =>
-  new GameSession(configFor(mode, level), VOCABULARY, seededRng(42));
+const make = (mode: 'practice' | 'time' | 'level', level = 1, seed = 42) =>
+  new GameSession(configFor(mode, level), VOCABULARY, seededRng(seed));
 
 describe('skor & streak', () => {
   it('bonus beruntun', () => {
@@ -18,34 +19,81 @@ describe('skor & streak', () => {
     const s = make('time');
     const pts: number[] = [];
     for (let i = 0; i < 4; i++) {
-      pts.push(s.submit(s.current.english).points);
+      pts.push(answerRight(s).points);
       s.next();
     }
     expect(pts).toEqual([10, 10, 15, 20]);
-    s.submit('zzz');
+    answerWrong(s);
     expect(s.state().streak).toBe(0);
     expect(s.state()).toMatchObject({ score: 55, correct: 4, wrong: 1, bestStreak: 4, accuracy: 80 });
   });
 
-  it('jawaban salah: kata tetap sama', () => {
+  it('jawaban salah: target (kata) tidak berganti sebelum next()', () => {
     const s = make('time');
     const w = s.current;
-    expect(s.submit('salah').correct).toBe(false);
+    expect(answerWrong(s).correct).toBe(false);
     expect(s.current.id).toBe(w.id);
   });
 
-  it('tidak bisa menjawab dua kali sebelum next()', () => {
+  it('sentuhan ganda tidak dihitung dua kali', () => {
     const s = make('time');
-    s.submit(s.current.english);
-    expect(s.submit(s.current.english).points).toBe(0);
-    expect(s.state().correct).toBe(1);
+    const id = s.current.id;
+    expect(s.choose(id).accepted).toBe(true);
+    expect(s.choose(id).accepted).toBe(false);
+    expect(s.state()).toMatchObject({ correct: 1, score: 10 });
+  });
+
+  it('jawaban salah di mode bernyawa: soal ditutup (tidak bisa menebak lagi)', () => {
+    const s = make('time');
+    answerWrong(s, 0);
+    expect(answerWrong(s, 1).accepted).toBe(false);
+    expect(answerRight(s).accepted).toBe(false);
+    expect(s.state()).toMatchObject({ wrong: 1, lives: 2 });
+  });
+
+  it('pilihan yang bukan bagian dari soal ditolak', () => {
+    const s = make('time');
+    expect(s.choose('tidak-ada').accepted).toBe(false);
+  });
+});
+
+describe('pilihan jawaban', () => {
+  it('selalu 4 pilihan unik dan hanya 1 yang benar', () => {
+    const s = make('practice');
+    for (let i = 0; i < 200; i++) {
+      const ids = s.choices.map((c) => c.id);
+      expect(ids).toHaveLength(4);
+      expect(new Set(ids).size).toBe(4);
+      expect(ids.filter((id) => id === s.current.id)).toHaveLength(1);
+      const answers = s.choices.map((c) => c.english);
+      expect(new Set(answers).size).toBe(4);
+      answerRight(s);
+      s.next();
+    }
+  });
+
+  it('posisi jawaban benar tersebar ke semua posisi', () => {
+    const s = make('practice');
+    const count = [0, 0, 0, 0];
+    for (let i = 0; i < 400; i++) {
+      count[s.choices.findIndex((c) => c.id === s.current.id)]++;
+      answerRight(s);
+      s.next();
+    }
+    for (const c of count) expect(c).toBeGreaterThan(60);
   });
 });
 
 describe('mode', () => {
-  it('Practice: tanpa timer, nyawa tidak berkurang, boleh skip', () => {
+  it('Practice: tanpa timer, nyawa tetap, boleh mencoba lagi & skip', () => {
     const s = make('practice');
-    for (let i = 0; i < 10; i++) expect(s.submit('x').lostLife).toBe(false);
+    const w = s.current;
+    expect(answerWrong(s, 0).lostLife).toBe(false);
+    expect(answerWrong(s, 0).accepted).toBe(false); // pilihan salah yang sama
+    expect(answerWrong(s, 1).accepted).toBe(true);
+    expect(answerRight(s).correct).toBe(true);
+    expect(s.current.id).toBe(w.id);
+    s.next();
     expect(s.tick(1000)).toBeNull();
     expect(s.state().lives).toBeNull();
     const before = s.current.id;
@@ -64,24 +112,26 @@ describe('mode', () => {
 
   it('3 kali salah = nyawa habis', () => {
     const s = make('time');
-    s.submit('a');
-    s.submit('b');
-    const o = s.submit('c');
+    answerWrong(s);
+    s.next();
+    answerWrong(s);
+    s.next();
+    const o = answerWrong(s);
     expect(o.ended).toBe('lives');
     expect(s.summary().reason).toBe('lives');
-    expect(s.summary().missed).toHaveLength(1);
+    expect(s.summary().missed.length).toBeGreaterThanOrEqual(1);
   });
 
   it('Level: menang setelah target tercapai, bintang = nyawa tersisa', () => {
     const s = make('level', 1);
-    s.submit('salah');
+    answerWrong(s);
+    s.next();
     for (let i = 0; i < 5; i++) {
-      const o = s.submit(s.current.english);
+      const o = answerRight(s);
       expect(o.correct).toBe(true);
       if (!o.ended) s.next();
     }
-    const sum = s.summary();
-    expect(sum).toMatchObject({ reason: 'cleared', won: true, stars: 2, lives: 2 });
+    expect(s.summary()).toMatchObject({ reason: 'cleared', won: true, stars: 2, lives: 2 });
   });
 
   it('Level 1 hanya memakai kata mudah dari kategorinya', () => {
@@ -89,7 +139,7 @@ describe('mode', () => {
     for (let i = 0; i < 30; i++) {
       expect(['animals', 'fruits', 'nature']).toContain(s.current.category);
       expect(s.current.difficulty).toBe(1);
-      s.submit(s.current.english);
+      answerRight(s);
       s.next();
     }
   });

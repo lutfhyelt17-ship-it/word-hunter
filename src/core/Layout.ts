@@ -3,8 +3,8 @@
  *
  * - LANDSCAPE (komputer / HP miring): pemburu kiri, target kanan, panel
  *   jawaban melayang di tengah bawah — seperti gambar referensi.
- * - PORTRAIT (HP tegak): arena di bagian atas, panel jawaban di bawah garis
- *   tanah, sehingga keyboard HP tidak menutupi target.
+ * - PORTRAIT (HP tegak): arena di bagian atas, panel 4 pilihan jawaban
+ *   (2 kolom × 2 baris) di bawah garis tanah, dekat jempol.
  *
  * "unit" = berapa piksel layar untuk 1 satuan gambar karakter. Gambar
  * karakter digambar setinggi ±400 satuan, jadi tinggi karakter = 400 × unit.
@@ -43,6 +43,9 @@ export const ART = {
   targetHalfWidth: 180,
 } as const;
 
+/** Tinggi yang disediakan untuk panel pilihan jawaban di HP tegak. */
+export const PORTRAIT_PANEL = 205;
+
 export function getOrientation(width: number, height: number): Orientation {
   return width >= height ? 'landscape' : 'portrait';
 }
@@ -77,9 +80,9 @@ export function computeLayout(width: number, height: number, safeTop = 0): Arena
     };
   }
 
-  // Panel jawaban menempel di bawah (mudah dijangkau jempol); arena
+  // Panel 4 pilihan menempel di bawah (mudah dijangkau jempol); arena
   // mengisi sisa layar di atasnya.
-  const groundY = Math.round(Math.max(h * 0.5, Math.min(h - 165, h * 0.78)));
+  const groundY = Math.round(Math.max(h * 0.5, Math.min(h - PORTRAIT_PANEL, h * 0.78)));
   const avail = Math.max(40, groundY - hudHeight - 12);
   const charH = Math.min(avail * 0.85, ((w - 28) * ART.hunterHeight) / artWidth, 400);
   const unit = charH / ART.hunterHeight;

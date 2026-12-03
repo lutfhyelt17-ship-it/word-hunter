@@ -52,8 +52,15 @@ export interface GameEvents extends Record<string, unknown> {
   'game:ready': { width: number; height: number };
   'viewport:resized': { viewport: Viewport };
   'layout:changed': ArenaLayout;
-  /** Pemain menekan SHOOT / Enter. */
-  'answer:submit': { text: string };
+  /** Pemain menyentuh salah satu dari 4 pilihan (ID kata). */
+  'answer:choose': { id: string };
+  /** Soal baru siap: kata Indonesia + 4 pilihan (urutan tampil). */
+  'question:shown': { indonesian: string; choices: Array<{ id: string; label: string }> };
+  /** Hasil pilihan, untuk mewarnai tombol. retry = boleh mencoba lagi (Practice). */
+  'answer:result': { chosenId: string; correctId: string; correct: boolean; retry: boolean };
+  /** Target hancur → tampilkan & ucapkan kata bahasa Inggris. */
+  'word:reveal': { english: string; indonesian: string; x: number; y: number };
+  'word:revealEnd': void;
   'game:pause': void;
   'game:resume': void;
   /** Karakter sedang beranimasi menembak → panel jawaban dikunci. */

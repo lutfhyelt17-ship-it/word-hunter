@@ -1,0 +1,103 @@
+import { settings, type Settings } from './Settings';
+
+/**
+ * Pengucapan kata bahasa Inggris (American English, en-US).
+ *
+ * Tahap ini memakai suara bawaan browser (Web Speech API). Jika kelak ada
+ * rekaman audio, cukup tambahkan pemutar file di speak() tanpa mengubah
+ * bagian game lain.
+ *
+ * Aturan:
+ * - suara tidak boleh tumpang tindih (ucapan lama dihentikan dulu),
+ * - jika browser tidak punya suara / audio gagal, game tetap berjalan,
+ * - speak() selalu selesai (ada batas waktu), jadi game tidak pernah macet.
+ */
+const PREFERRED_VOICES = [/google us english/i, /samantha/i, /aria/i, /jenny/i, /zira/i, /alex/i, /en-us/i];
+const MAX_WAIT_MS = 3000;
+
+export class PronunciationManager {
+  private readonly synth: SpeechSynthesis | null;
+  private readonly settings: Settings;
+  private voice: SpeechSynthesisVoice | null = null;
+  private token = 0;
+
+  constructor(s: Settings = settings) {
+    this.settings = s;
+    this.synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+    if (this.synth) {
+      this.pickVoice();
+      // Di Chrome/Android daftar suara dimuat belakangan.
+      this.synth.addEventListener?.('voiceschanged', () => this.pickVoice());
+    }
+  }
+
+  /** Browser mendukung pengucapan? */
+  get supported(): boolean {
+    return this.synth !== null;
+  }
+
+  private pickVoice(): void {
+    try {
+      const voices = this.synth?.getVoices() ?? [];
+      const us = voices.filter((v) => v.lang.replace('_', '-').toLowerCase() === 'en-us');
+      const pool = us.length ? us : voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+      for (const re of PREFERRED_VOICES) {
+        const found = pool.find((v) => re.test(v.name) || re.test(v.lang));
+        if (found) {
+          this.voice = found;
+          return;
+        }
+      }
+      this.voice = pool[0] ?? null;
+    } catch {
+      this.voice = null;
+    }
+  }
+
+  /** Hentikan ucapan yang sedang berjalan. */
+  stop(): void {
+    this.token++;
+    try {
+      this.synth?.cancel();
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  /**
+   * Ucapkan kata. Promise selesai saat ucapan selesai, gagal, dimatikan,
+   * atau setelah batas waktu — mana yang lebih dulu.
+   */
+  speak(text: string): Promise<void> {
+    const s = this.settings.get();
+    if (!this.synth || s.muted || s.voiceVolume <= 0) return Promise.resolve();
+    this.stop();
+    const my = ++this.token;
+    return new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        resolve();
+      };
+      const timer = window.setTimeout(finish, MAX_WAIT_MS);
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        if (this.voice) u.voice = this.voice;
+        u.rate = 0.85; // sedikit pelan agar jelas untuk pelajar
+        u.pitch = 1;
+        u.volume = s.voiceVolume;
+        u.onend = finish;
+        u.onerror = finish;
+        if (my !== this.token) return finish();
+        this.synth!.speak(u);
+      } catch {
+        finish();
+      }
+    });
+  }
+}
+
+export const pronunciation = new PronunciationManager();

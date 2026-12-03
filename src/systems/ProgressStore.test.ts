@@ -4,12 +4,16 @@ import { seededRng } from '../core/random';
 import { VOCABULARY } from '../data/vocabulary';
 import { configFor, GameSession } from './GameSession';
 import { ProgressStore } from './ProgressStore';
+import { answerRight, answerWrong } from './testHelpers';
 
 function clearLevel(levelId: number, wrongs = 0) {
   const s = new GameSession(configFor('level', levelId), VOCABULARY, seededRng(5));
-  for (let i = 0; i < wrongs; i++) s.submit('nope');
+  for (let i = 0; i < wrongs; i++) {
+    answerWrong(s);
+    s.next();
+  }
   while (!s.isOver) {
-    s.submit(s.current.english);
+    answerRight(s);
     if (!s.isOver) s.next();
   }
   return s.summary();
@@ -41,9 +45,10 @@ describe('ProgressStore', () => {
   it('kalah tidak membuka level', () => {
     const p = new ProgressStore(new SaveStorage(new MemoryStore()));
     const s = new GameSession(configFor('level', 1), VOCABULARY, seededRng(1));
-    s.submit('a');
-    s.submit('b');
-    s.submit('c');
+    for (let i = 0; i < 3; i++) {
+      answerWrong(s);
+      s.next();
+    }
     expect(p.recordGame(s.summary()).unlockedLevel).toBeNull();
     expect(p.isUnlocked(2)).toBe(false);
   });
