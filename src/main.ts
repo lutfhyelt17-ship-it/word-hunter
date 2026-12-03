@@ -14,6 +14,7 @@ import { bus } from './core/EventBus';
 import { setViewport } from './core/services';
 import { Viewport } from './core/Viewport';
 import { ArenaScene } from './scenes/ArenaScene';
+import { pronunciation } from './systems/PronunciationManager';
 import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { UIRoot } from './ui/UIRoot';
@@ -34,6 +35,11 @@ async function start(): Promise<void> {
   } catch {
     /* tetap lanjut dengan font cadangan */
   }
+
+  // "Buka kunci" suara (Web Speech API) persis di sentuhan pertama pemain —
+  // lihat catatan di PronunciationManager untuk alasannya.
+  window.addEventListener('pointerdown', () => pronunciation.unlock(), { once: true, capture: true });
+  window.addEventListener('keydown', () => pronunciation.unlock(), { once: true, capture: true });
 
   const viewport = new Viewport();
   setViewport(viewport);

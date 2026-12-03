@@ -122,37 +122,62 @@ describe('mode', () => {
     expect(s.summary().missed.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('Level: menang setelah target tercapai, bintang = nyawa tersisa', () => {
+  it('Level: menang setelah 10 kata tercapai, bintang = nyawa tersisa', () => {
     const s = make('level', 1);
     answerWrong(s);
     s.next();
-    for (let i = 0; i < 5; i++) {
-      const o = answerRight(s);
+    let o;
+    do {
+      o = answerRight(s);
       expect(o.correct).toBe(true);
       if (!o.ended) s.next();
-    }
+    } while (!o.ended);
     expect(s.summary()).toMatchObject({ reason: 'cleared', won: true, stars: 2, lives: 2 });
   });
 
-  it('Level 1 hanya memakai kata mudah dari kategorinya', () => {
+  it('Level 1 hanya memakai 10 kata dari kategori animals', () => {
     const s = make('level', 1);
-    for (let i = 0; i < 30; i++) {
-      expect(['animals', 'fruits', 'nature']).toContain(s.current.category);
-      expect(s.current.difficulty).toBe(1);
+    const seenIds = new Set<string>();
+    for (let i = 0; i < 25; i++) {
+      expect(s.current.category).toBe('animals');
+      seenIds.add(s.current.id);
       answerRight(s);
-      s.next();
+      if (!s.isOver) s.next();
     }
+    expect(seenIds.size).toBeLessThanOrEqual(10);
+  });
+
+  it('setiap level menguasai tepat 10 kata barunya (Vocabulary Hunt)', () => {
+    for (let lv = 1; lv <= 10; lv++) {
+      const s = make('level', lv, lv * 7 + 1);
+      const words = new Set<string>();
+      while (!s.isOver) {
+        words.add(s.current.id);
+        const o = answerRight(s);
+        expect(o.correct).toBe(true);
+        if (!s.isOver) s.next();
+      }
+      expect(words.size, `level ${lv}`).toBe(10);
+      expect(s.summary()).toMatchObject({ reason: 'cleared', won: true });
+    }
+  });
+
+  it('Vocabulary Hunt tidak berbatas waktu (Boss baru punya timer)', () => {
+    const s = make('level', 3);
+    expect(s.state().timeLeft).toBeNull();
+    expect(s.tick(99999)).toBeNull();
   });
 });
 
 describe('10 level', () => {
-  it('ada 10 level dengan target makin tinggi & cukup kata', () => {
+  it('ada 10 level, masing-masing TEPAT 10 kosakata & 1 kategori', () => {
     expect(LEVELS).toHaveLength(10);
     for (let i = 0; i < LEVELS.length; i++) {
       const L = LEVELS[i];
       expect(L.id).toBe(i + 1);
-      if (i > 0) expect(L.goal).toBeGreaterThanOrEqual(LEVELS[i - 1].goal);
-      expect(filterWords(VOCABULARY, L).length, `level ${L.id}`).toBeGreaterThanOrEqual(L.goal);
+      expect(L.goal).toBe(10);
+      expect(L.timeLimit).toBeNull();
+      expect(filterWords(VOCABULARY, { categories: [L.category] }).length, `level ${L.id}`).toBe(10);
     }
   });
 });

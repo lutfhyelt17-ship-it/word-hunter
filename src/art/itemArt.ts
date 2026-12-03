@@ -28,6 +28,11 @@ export function hasItemArt(icon: string): boolean {
   return SOURCES.has(icon);
 }
 
+/** Markup SVG mentah (untuk ditampilkan langsung di HTML, mis. LearnScreen). */
+export function getItemSvgMarkup(icon: string): string | null {
+  return SOURCES.get(icon) ?? null;
+}
+
 const order: string[] = [];
 const pending = new Map<string, Promise<string>>();
 

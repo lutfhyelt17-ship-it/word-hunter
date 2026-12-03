@@ -1,40 +1,45 @@
-import type { Category, Difficulty } from '../data/vocabulary';
+import { CATEGORIES, CATEGORY_LABELS, type Category } from '../data/vocabulary';
 
 /**
- * Daftar 10 level Level Adventure. Makin tinggi level:
- * - kategori makin beragam,
- * - kata makin panjang/sulit,
- * - target (jumlah kata yang harus ditembak) makin banyak,
- * - level 8–10 ditambah batas waktu.
+ * 10 Level Adventure — TEPAT 1 kategori kurikulum per level, 10 kosakata
+ * baru per level (lihat src/data/vocabulary.ts).
+ *
+ * Alur tiap level (Tahap 5):
+ *   1. LearnScreen menampilkan 10 kosakata baru level ini (gambar +
+ *      arti + tombol dengar).
+ *   2. Vocabulary Hunt: tembak ke-10 kata itu (tanpa batas waktu — ini
+ *      sesi BELAJAR, bukan ujian).
+ *   3. (Tahap 6) Boss Battle kumulatif menguji semua kata sejak Level 1.
+ *   4. Level berikutnya terbuka.
+ *
+ * Boss Battle punya sistem waktu & HP sendiri (lihat rencana Tahap 6),
+ * jadi `timeLimit` di sini sengaja selalu null untuk Vocabulary Hunt.
  */
 export interface LevelDef {
   id: number;
   name: string;
-  categories: readonly Category[];
-  minDifficulty: Difficulty;
-  maxDifficulty: Difficulty;
-  /** Jumlah jawaban benar untuk menyelesaikan level. */
+  category: Category;
+  /** Jumlah jawaban benar untuk menyelesaikan Vocabulary Hunt (selalu 10). */
   goal: number;
   lives: number;
-  /** Batas waktu (detik) atau null = tanpa batas. */
+  /** Batas waktu Vocabulary Hunt; selalu null (lihat catatan di atas). */
   timeLimit: number | null;
 }
 
-export const LEVELS: readonly LevelDef[] = [
-  { id: 1, name: 'Hutan Pemula', categories: ['animals', 'fruits', 'nature'], minDifficulty: 1, maxDifficulty: 1, goal: 5, lives: 3, timeLimit: null },
-  { id: 2, name: 'Dapur Hutan', categories: ['food', 'body'], minDifficulty: 1, maxDifficulty: 1, goal: 6, lives: 3, timeLimit: null },
-  { id: 3, name: 'Desa Kecil', categories: ['school', 'household', 'transportation'], minDifficulty: 1, maxDifficulty: 1, goal: 7, lives: 3, timeLimit: null },
-  { id: 4, name: 'Kebun Ajaib', categories: ['animals', 'fruits', 'vegetables'], minDifficulty: 1, maxDifficulty: 2, goal: 8, lives: 3, timeLimit: null },
-  { id: 5, name: 'Pasar Rimba', categories: ['food', 'body', 'activities'], minDifficulty: 1, maxDifficulty: 2, goal: 9, lives: 3, timeLimit: null },
-  { id: 6, name: 'Kota Kayu', categories: ['school', 'household', 'transportation', 'nature'], minDifficulty: 1, maxDifficulty: 2, goal: 10, lives: 3, timeLimit: null },
-  { id: 7, name: 'Sungai Liar', categories: ['animals', 'fruits', 'vegetables', 'food', 'body'], minDifficulty: 1, maxDifficulty: 3, goal: 10, lives: 3, timeLimit: null },
-  { id: 8, name: 'Lembah Kabut', categories: ['school', 'household', 'transportation', 'nature', 'activities'], minDifficulty: 1, maxDifficulty: 3, goal: 12, lives: 3, timeLimit: 120 },
-  { id: 9, name: 'Gunung Berapi', categories: ['animals', 'fruits', 'vegetables', 'food', 'body', 'school', 'household', 'transportation', 'nature', 'activities'], minDifficulty: 2, maxDifficulty: 3, goal: 12, lives: 3, timeLimit: 110 },
-  { id: 10, name: 'Kuil Sang Juara', categories: ['animals', 'fruits', 'vegetables', 'food', 'body', 'school', 'household', 'transportation', 'nature', 'activities'], minDifficulty: 2, maxDifficulty: 3, goal: 15, lives: 3, timeLimit: 120 },
-];
+export const WORDS_PER_LEVEL = 10;
+export const LEVEL_COUNT = CATEGORIES.length;
+
+export const LEVELS: readonly LevelDef[] = CATEGORIES.map((category, i) => ({
+  id: i + 1,
+  name: CATEGORY_LABELS[category].id,
+  category,
+  goal: WORDS_PER_LEVEL,
+  lives: 3,
+  timeLimit: null,
+}));
 
 export function getLevel(id: number): LevelDef {
-  const level = LEVELS.find((l) => l.id === id);
-  if (!level) throw new Error(`Level ${id} tidak ada`);
-  return level;
+  const lv = LEVELS.find((l) => l.id === id);
+  if (!lv) throw new Error(`Level ${id} tidak ada`);
+  return lv;
 }

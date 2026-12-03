@@ -7,7 +7,16 @@ import { settings, type Settings } from './Settings';
  * rekaman audio, cukup tambahkan pemutar file di speak() tanpa mengubah
  * bagian game lain.
  *
- * Aturan:
+ * CATATAN PENTING (bug umum di Android Chrome):
+ * Banyak browser HP MENOLAK memutar suara dari speechSynthesis kalau
+ * speak() dipanggil "belakangan" (setelah beberapa animasi/Promise selesai),
+ * bukan LANGSUNG di dalam event sentuhan pemain. Ini mirip aturan autoplay
+ * video. Perbaikannya: begitu pemain menyentuh layar PERTAMA KALI, kita
+ * langsung memanggil speak() sekali (lewat unlock()) di dalam event
+ * sentuhan itu sendiri. Setelah "kunci" ini terbuka, speak() berikutnya —
+ * walau dipanggil dari dalam animasi async — akan tetap terdengar.
+ *
+ * Aturan lain:
  * - suara tidak boleh tumpang tindih (ucapan lama dihentikan dulu),
  * - jika browser tidak punya suara / audio gagal, game tetap berjalan,
  * - speak() selalu selesai (ada batas waktu), jadi game tidak pernah macet.
@@ -20,6 +29,7 @@ export class PronunciationManager {
   private readonly settings: Settings;
   private voice: SpeechSynthesisVoice | null = null;
   private token = 0;
+  private unlocked = false;
 
   constructor(s: Settings = settings) {
     this.settings = s;
@@ -54,6 +64,30 @@ export class PronunciationManager {
     }
   }
 
+  /**
+   * HARUS dipanggil secara langsung (synchronous) di dalam event sentuhan
+   * / klik pertama pemain — "membuka kunci" suara untuk sisa permainan.
+   * Boleh dipanggil berkali-kali; setelah yang pertama berhasil, sisanya
+   * tidak melakukan apa-apa.
+   */
+  unlock(): void {
+    if (this.unlocked || !this.synth) return;
+    this.unlocked = true;
+    try {
+      // Beberapa browser menjeda speechSynthesis saat tab baru dibuka.
+      this.synth.resume();
+      // Ucapan nyaris tak terdengar ini bukan untuk didengar pemain —
+      // tujuannya hanya "membuka kunci" mesin suara dari dalam gestur
+      // sentuhan asli, dan memaksa daftar suara (voices) ikut dimuat.
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0.01;
+      u.onend = () => this.pickVoice();
+      this.synth.speak(u);
+    } catch {
+      /* abaikan — game tetap berjalan tanpa suara */
+    }
+  }
+
   /** Hentikan ucapan yang sedang berjalan. */
   stop(): void {
     this.token++;
@@ -83,6 +117,7 @@ export class PronunciationManager {
       };
       const timer = window.setTimeout(finish, MAX_WAIT_MS);
       try {
+        if (this.synth!.paused) this.synth!.resume();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
         if (this.voice) u.voice = this.voice;

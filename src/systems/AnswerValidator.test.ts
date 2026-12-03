@@ -4,8 +4,8 @@ import { isCorrectAnswer, normalizeAnswer } from './AnswerValidator';
 
 const cat = getEntry('cat')!;
 const bike = getEntry('bicycle')!;
-const ice = getEntry('icecream')!;
-const bath = getEntry('bathe')!;
+const rice = getEntry('rice')!;
+const foot = getEntry('foot')!;
 
 describe('AnswerValidator', () => {
   it('mengabaikan huruf besar/kecil', () => {
@@ -14,20 +14,20 @@ describe('AnswerValidator', () => {
   });
   it('membuang spasi di awal & akhir', () => {
     expect(isCorrectAnswer(cat, '   cat  ')).toBe(true);
-    expect(isCorrectAnswer(ice, '  Ice   Cream ')).toBe(true);
+    expect(isCorrectAnswer(rice, '  Cooked   Rice ')).toBe(true);
   });
   it('menerima variasi yang terdaftar', () => {
     expect(isCorrectAnswer(bike, 'bike')).toBe(true);
     expect(isCorrectAnswer(bike, 'BICYCLE')).toBe(true);
-    expect(isCorrectAnswer(bath, 'take a shower')).toBe(true);
-    expect(isCorrectAnswer(getEntry('tooth')!, 'teeth')).toBe(true);
+    expect(isCorrectAnswer(foot, 'feet')).toBe(true);
+    expect(isCorrectAnswer(getEntry('eye')!, 'eyes')).toBe(true);
   });
   it('menolak jawaban yang hanya mirip', () => {
     expect(isCorrectAnswer(cat, 'cats')).toBe(false);
     expect(isCorrectAnswer(cat, 'kat')).toBe(false);
     expect(isCorrectAnswer(cat, 'ca t')).toBe(false);
     expect(isCorrectAnswer(bike, 'bicycl')).toBe(false);
-    expect(isCorrectAnswer(ice, 'ice-cream')).toBe(false);
+    expect(isCorrectAnswer(rice, 'rices')).toBe(false);
     expect(isCorrectAnswer(cat, 'kucing')).toBe(false);
   });
   it('jawaban kosong selalu salah', () => {

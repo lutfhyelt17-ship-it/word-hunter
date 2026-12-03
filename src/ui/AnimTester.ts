@@ -59,7 +59,8 @@ export class AnimTester {
       const mode = btn.dataset.mode as 'practice' | 'time' | 'level';
       const levelId = btn.dataset.level ? Number(btn.dataset.level) : undefined;
       this.modeList.hidden = true;
-      bus.emit('game:start', { mode, levelId });
+      if (mode === 'level' && levelId !== undefined) bus.emit('level:preview', { levelId });
+      else bus.emit('game:start', { mode, levelId });
     });
   }
 

@@ -1,4 +1,5 @@
 import { bus } from '../core/EventBus';
+import { pronunciation } from '../systems/PronunciationManager';
 
 /**
  * Panel jawaban PILIHAN GANDA: pertanyaan + 4 tombol jawaban.
@@ -52,6 +53,9 @@ export class ChoicePanel {
 
     // Klik / sentuh / Enter pada tombol pilihan.
     this.grid.addEventListener('click', (e) => {
+      // Lapisan kedua: pastikan suara "terbuka" walau listener global
+      // di main.ts entah kenapa belum sempat jalan.
+      pronunciation.unlock();
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.choice-btn');
       if (!btn || btn.disabled || this.locked) return;
       this.waiting = true;

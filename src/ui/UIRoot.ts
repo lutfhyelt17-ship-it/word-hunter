@@ -5,6 +5,7 @@ import { ChoicePanel } from './ChoicePanel';
 import { WordReveal } from './WordReveal';
 import { pronunciation } from '../systems/PronunciationManager';
 import { HitPopup } from './HitPopup';
+import { LearnScreen } from './LearnScreen';
 import { Hud } from './Hud';
 import { PauseOverlay } from './PauseOverlay';
 import { ResultPanel } from './ResultPanel';
@@ -23,6 +24,7 @@ export class UIRoot {
   readonly pause: PauseOverlay;
   readonly toast: Toast;
   readonly result: ResultPanel;
+  readonly learn: LearnScreen;
 
   constructor(rootId = 'ui-root') {
     const el = document.getElementById(rootId);
@@ -35,8 +37,23 @@ export class UIRoot {
     this.reveal = new WordReveal();
     this.toast = new Toast();
     this.pause = new PauseOverlay(() => this.setPaused(false));
-    this.result = new ResultPanel((mode, levelId) => bus.emit('game:start', { mode, levelId }));
-    this.root.append(this.hud.el, this.toast.el, new AnimTester().el, this.reveal.el, this.answer.el, this.pause.el, this.result.el);
+    this.result = new ResultPanel((mode, levelId) => {
+      // Level Adventure selalu lewat LearnScreen dulu (ulang lihat 10 kata
+      // level ini) sebelum Vocabulary Hunt baru dimulai.
+      if (mode === 'level' && levelId !== undefined) bus.emit('level:preview', { levelId });
+      else bus.emit('game:start', { mode, levelId });
+    });
+    this.learn = new LearnScreen();
+    this.root.append(
+      this.hud.el,
+      this.toast.el,
+      new AnimTester().el,
+      this.reveal.el,
+      this.answer.el,
+      this.pause.el,
+      this.result.el,
+      this.learn.el,
+    );
 
     bus.on('layout:changed', (L) => this.applyLayout(L));
     const popup = new HitPopup(this.root);
@@ -59,6 +76,12 @@ export class UIRoot {
     bus.on('game:start', () => {
       this.result.hide();
       this.pause.hide();
+      this.learn.hide();
+    });
+    bus.on('level:preview', ({ levelId }) => {
+      this.result.hide();
+      this.pause.hide();
+      this.learn.show(levelId, () => bus.emit('game:start', { mode: 'level', levelId }));
     });
     bus.on('session:start', ({ mode, levelId, goal }) => {
       this.result.hide();
@@ -96,11 +119,11 @@ export class UIRoot {
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.result.visible) this.setPaused(!this.pause.visible);
+      if (e.key === 'Escape' && !this.result.visible && !this.learn.visible) this.setPaused(!this.pause.visible);
     });
     // Pindah aplikasi / kunci layar → otomatis pause.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !this.result.visible) this.setPaused(true);
+      if (document.hidden && !this.result.visible && !this.learn.visible) this.setPaused(true);
     });
   }
 

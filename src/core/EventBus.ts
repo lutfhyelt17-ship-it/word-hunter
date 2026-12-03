@@ -74,8 +74,10 @@ export interface GameEvents extends Record<string, unknown> {
   /** Target baru tampil (kata Indonesia ditampilkan juga di UI). */
   'target:shown': { indonesian: string };
 
-  /** UI meminta permainan baru dimulai. */
+  /** UI meminta permainan baru dimulai (langsung, tanpa LearnScreen). */
   'game:start': { mode: GameMode; levelId?: number };
+  /** Mode Level dipilih → tampilkan LearnScreen (10 kata) dulu sebelum Hunt. */
+  'level:preview': { levelId: number };
   /** Permainan baru sudah dimulai di arena. */
   'session:start': { mode: GameMode; levelId: number | null; levelName: string | null; goal: number | null };
   /** Nilai HUD berubah (skor, nyawa, waktu, dll.). */

@@ -1,6 +1,6 @@
 import { RULES } from '../config/GameConfig';
 import { type Rng } from '../core/random';
-import type { Category, Difficulty, VocabEntry } from '../data/vocabulary';
+import type { Category, VocabEntry } from '../data/vocabulary';
 import { ChoiceDealer } from './ChoiceGenerator';
 import { getLevel } from './Levels';
 import { ScoreSystem } from './ScoreSystem';
@@ -19,8 +19,6 @@ export interface SessionConfig {
   goal: number | null;
   levelId: number | null;
   categories?: readonly Category[];
-  minDifficulty?: Difficulty;
-  maxDifficulty?: Difficulty;
 }
 
 /** Pengaturan siap pakai untuk tiap mode. */
@@ -35,9 +33,7 @@ export function configFor(mode: GameMode, levelId = 1): SessionConfig {
     timeLimit: L.timeLimit,
     goal: L.goal,
     levelId: L.id,
-    categories: L.categories,
-    minDifficulty: L.minDifficulty,
-    maxDifficulty: L.maxDifficulty,
+    categories: [L.category],
   };
 }
 
