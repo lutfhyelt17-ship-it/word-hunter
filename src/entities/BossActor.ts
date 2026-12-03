@@ -14,6 +14,12 @@ export class BossActor extends Phaser.GameObjects.Container {
   private readonly shadow: Phaser.GameObjects.Ellipse;
   private idleTween?: Phaser.Tweens.Tween;
   private textureKey: string | null = null;
+  /** Mode marah (HP Boss tinggal sedikit): berkedip merah & menggeram. */
+  private rage = false;
+  private rageTween?: Phaser.Tweens.Tween;
+  private rageTimer?: Phaser.Time.TimerEvent;
+  /** Sedang berkedip putih karena kena tembak (jangan ditimpa warna marah). */
+  private flashing = false;
   /** Tinggi Boss dalam satuan art — disesuaikan agar muat di layar. */
   private artHeight = BOSS_UNITS;
 
@@ -66,7 +72,7 @@ export class BossActor extends Phaser.GameObjects.Container {
     this.idleTween = this.scene.tweens.add({
       targets: this.sprite,
       y: -this.artHeight * 0.035,
-      duration: 1400,
+      duration: this.rage ? 650 : 1400,
       ease: 'Sine.easeInOut',
       yoyo: true,
       repeat: -1,
@@ -83,8 +89,12 @@ export class BossActor extends Phaser.GameObjects.Container {
   hit(crit: boolean): void {
     if (!this.visible) return;
     const push = (crit ? 70 : 38) * (this.artHeight / BOSS_UNITS);
+    this.flashing = true;
     this.sprite.setTintFill(crit ? 0xffe06a : 0xffffff);
-    this.scene.time.delayedCall(crit ? 150 : 90, () => this.sprite.clearTint());
+    this.scene.time.delayedCall(crit ? 150 : 90, () => {
+      this.flashing = false;
+      this.sprite.clearTint();
+    });
     this.scene.tweens.add({
       targets: this.sprite,
       x: push,
@@ -103,23 +113,86 @@ export class BossActor extends Phaser.GameObjects.Container {
   attack(): void {
     if (!this.visible) return;
     this.stopIdle();
-    const lunge = -90 * (this.artHeight / BOSS_UNITS);
-    this.scene.tweens.add({
+    this.scene.tweens.killTweensOf(this.sprite);
+    const k = this.artHeight / BOSS_UNITS;
+    const base = this.sprite.scaleX;
+    this.sprite.setScale(base);
+    // Ancang-ancang (menggeram, badan membesar) → menerjang ke kiri → kembali.
+    this.scene.tweens.chain({
       targets: this.sprite,
-      x: lunge,
-      scaleX: this.sprite.scaleX * 1.06,
-      duration: 170,
-      ease: 'Quad.easeIn',
-      yoyo: true,
+      tweens: [
+        { x: 24 * k, scaleX: base * 1.04, scaleY: base * 1.07, angle: 3, duration: 130, ease: 'Quad.easeOut' },
+        { x: -110 * k, scaleX: base * 1.08, scaleY: base * 0.98, angle: -6, duration: 150, ease: 'Quad.easeIn' },
+        { x: 0, scaleX: base, scaleY: base, angle: 0, duration: 260, ease: 'Back.easeOut' },
+      ],
       onComplete: () => {
-        this.sprite.x = 0;
+        this.sprite.setScale(base);
         this.startIdle();
       },
     });
   }
 
+  /**
+   * Mode marah: dipanggil tiap kali status berubah; hanya bereaksi saat
+   * nilainya berganti. Boss berkedip kemerahan, bernapas lebih cepat, dan
+   * sesekali menggeram (bergetar).
+   */
+  setRage(on: boolean): void {
+    if (on === this.rage || !this.scene) return;
+    this.rage = on;
+    this.rageTween?.remove();
+    this.rageTimer?.remove();
+    this.rageTween = undefined;
+    this.rageTimer = undefined;
+    // Kecepatan napas mengikuti suasana hati.
+    if (this.idleTween) this.startIdle();
+    if (!on) {
+      if (!this.flashing) this.sprite.clearTint();
+      return;
+    }
+    const pulse = { t: 0 };
+    this.rageTween = this.scene.tweens.add({
+      targets: pulse,
+      t: 1,
+      duration: 420,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        if (this.flashing || !this.sprite.visible) return;
+        const c = Phaser.Display.Color.Interpolate.ColorWithColor(
+          Phaser.Display.Color.ValueToColor(0xffffff),
+          Phaser.Display.Color.ValueToColor(0xff6a5a),
+          100,
+          pulse.t * 100,
+        );
+        this.sprite.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b));
+      },
+    });
+    this.rageTimer = this.scene.time.addEvent({
+      delay: 2200,
+      loop: true,
+      callback: () => this.growl(),
+    });
+    this.growl();
+  }
+
+  /** Getaran singkat "menggeram". */
+  private growl(): void {
+    if (!this.visible) return;
+    this.scene.tweens.add({
+      targets: this,
+      angle: { from: -2.5, to: 2.5 },
+      duration: 55,
+      yoyo: true,
+      repeat: 3,
+      onComplete: () => this.setAngle(0),
+    });
+  }
+
   /** Boss kalah: berputar, memudar, lalu jatuh. */
   defeat(): Promise<void> {
+    this.setRage(false);
     this.stopIdle();
     if (!this.visible) return Promise.resolve();
     return new Promise((resolve) => {
@@ -166,6 +239,8 @@ export class BossActor extends Phaser.GameObjects.Container {
 
   destroy(fromScene?: boolean): void {
     this.idleTween?.remove();
+    this.rageTween?.remove();
+    this.rageTimer?.remove();
     if (this.textureKey && this.scene?.textures.exists(this.textureKey)) {
       this.scene.textures.remove(this.textureKey);
     }

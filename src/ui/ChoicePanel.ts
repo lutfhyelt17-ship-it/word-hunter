@@ -1,5 +1,6 @@
 import { bus } from '../core/EventBus';
 import { pronunciation } from '../systems/PronunciationManager';
+import { ICON } from './icons';
 
 /**
  * Panel jawaban PILIHAN GANDA: pertanyaan + 4 tombol jawaban.
@@ -19,6 +20,7 @@ const DEFAULT_TAB = 'Apa bahasa Inggrisnya?';
 export class ChoicePanel {
   readonly el: HTMLElement;
   private readonly tab: HTMLElement;
+  private readonly tabText: HTMLElement;
   private readonly grid: HTMLElement;
   private readonly skipBtn: HTMLButtonElement;
   private readonly replayBtn: HTMLButtonElement;
@@ -35,21 +37,30 @@ export class ChoicePanel {
     this.el.className = 'answer-panel choice-panel';
     this.el.setAttribute('aria-label', 'Pilih jawaban');
     this.el.innerHTML = `
-      <div class="answer-tab" aria-live="polite">${DEFAULT_TAB}</div>
-      <button type="button" class="panel-chip replay-chip" hidden aria-label="Dengarkan lagi">🔊 <span></span></button>
+      <div class="answer-tab">
+        <button type="button" class="tab-speaker" disabled aria-label="Dengarkan pengucapan">${ICON.speaker}</button>
+        <span class="tab-text" aria-live="polite">${DEFAULT_TAB}</span>
+      </div>
       <button type="button" class="panel-chip answer-skip" hidden>Lewati ⏭</button>
       <div class="choice-grid" role="group"></div>
     `;
     this.tab = this.el.querySelector('.answer-tab')!;
+    this.tabText = this.el.querySelector('.tab-text')!;
     this.grid = this.el.querySelector('.choice-grid')!;
     this.skipBtn = this.el.querySelector('.answer-skip')!;
-    this.replayBtn = this.el.querySelector('.replay-chip')!;
+    this.replayBtn = this.el.querySelector('.tab-speaker')!;
 
     this.skipBtn.addEventListener('click', () => {
       if (this.locked) return;
       bus.emit('practice:skip', undefined);
     });
-    this.replayBtn.addEventListener('click', () => this.onReplay?.());
+    this.replayBtn.addEventListener('click', () => {
+      pronunciation.unlock();
+      this.replayBtn.classList.remove('speaking');
+      void this.replayBtn.offsetWidth;
+      this.replayBtn.classList.add('speaking');
+      this.onReplay?.();
+    });
 
     // Klik / sentuh / Enter pada tombol pilihan.
     this.grid.addEventListener('click', (e) => {
@@ -129,11 +140,16 @@ export class ChoicePanel {
     this.skipBtn.hidden = !on;
   }
 
-  /** Tombol 🔊 untuk mendengar ulang kata terakhir yang berhasil ditembak. */
+  /**
+   * Tombol 🔊 di bar pertanyaan: memutar ulang kata terakhir (kata yang
+   * baru ditembak, atau jawaban benar setelah pemain salah).
+   */
   setReplay(word: string | null, onReplay: (() => void) | null): void {
     this.onReplay = onReplay;
-    this.replayBtn.hidden = !word;
-    this.replayBtn.querySelector('span')!.textContent = word ? word.toUpperCase() : '';
+    this.replayBtn.disabled = !word;
+    this.replayBtn.dataset.word = word ? word.toUpperCase() : '';
+    this.replayBtn.setAttribute('aria-label', word ? `Dengarkan lagi: ${word}` : 'Dengarkan pengucapan');
+    this.replayBtn.title = word ? `Dengarkan: ${word.toUpperCase()}` : '';
   }
 
   shake(): void {
@@ -144,7 +160,7 @@ export class ChoicePanel {
 
   private setTab(text: string, tone: '' | 'good' | 'bad' = '', resetMs = 0): void {
     clearTimeout(this.tabTimer);
-    this.tab.textContent = text;
+    this.tabText.textContent = text;
     this.tab.dataset.tone = tone;
     if (resetMs) this.tabTimer = window.setTimeout(() => this.setTab(DEFAULT_TAB), resetMs);
   }

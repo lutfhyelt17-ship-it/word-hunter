@@ -5,6 +5,7 @@ import type { ArenaLayout } from '../core/Layout';
 import { getViewport } from '../core/services';
 import { artScale } from '../art/TextureFactory';
 import { ensureItemTexture, itemTextureKey } from '../art/itemArt';
+import { BOSS_UNITS } from '../art/bossArt';
 import { VOCABULARY, type VocabEntry } from '../data/vocabulary';
 import { getBoss } from '../data/bosses';
 import { ArenaBackground } from '../entities/ArenaBackground';
@@ -130,7 +131,10 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private emitState(): void {
-    bus.emit('session:state', this.session.state());
+    const st = this.session.state();
+    // Boss marah saat HP-nya tinggal sedikit.
+    if (this.boss && st.bossHp !== null && st.bossMaxHp) this.boss.setRage(st.bossHp > 0 && st.bossHp / st.bossMaxHp <= 0.3);
+    bus.emit('session:state', st);
   }
 
   private applyLayout(L: ArenaLayout): void {
@@ -139,16 +143,18 @@ export class ArenaScene extends Phaser.Scene {
     this.cameras.main.setZoom(vp.dpr).centerOn(L.width / 2, L.height / 2);
     this.background.applyLayout(L);
     this.hunter.applyLayout(L.hunter.x, L.hunter.y, L.unit);
-    this.target.applyLayout(L.target.x, L.target.y, L.unit);
+    const battle = !!this.boss && L.orientation === 'landscape';
+    // Boss Battle (landscape): papan kata di TENGAH, Boss besar di KANAN.
+    // Mode biasa: papan kata di kanan-tengah.
+    if (battle) this.target.applyLayout(L.battleBoard.x, L.battleBoard.y, L.battleBoard.unit);
+    else this.target.applyLayout(L.target.x, L.target.y, L.targetUnit);
     if (this.boss) {
-      // HP tegak: Boss menjulang DI ATAS papan kata (kalau berdiri di tanah
-      // ia tertutup papan). Layar mendatar tidak punya ruang di atas papan,
-      // jadi Boss berdiri di tanah tepat di samping kiri papan.
-      const boardTop = L.target.y - 400 * L.unit;
-      const roomAbove = boardTop - L.hudHeight - 6;
-      if (roomAbove >= 150) {
-        const baseY = L.target.y - 360 * L.unit;
-        this.boss.applyLayout(L.target.x, baseY, L.unit, roomAbove);
+      if (battle) {
+        const size = Math.min(L.boss.maxWidth, L.boss.maxHeight);
+        this.boss.applyLayout(L.boss.x, L.boss.y, size / BOSS_UNITS, size);
+      } else if (L.boss.maxHeight >= 150) {
+        // HP tegak: Boss menjulang di atas papan kata.
+        this.boss.applyLayout(L.boss.x, L.boss.y, L.unit, L.boss.maxHeight);
       } else {
         this.boss.applyLayout(L.target.x - 170 * L.unit, L.target.y, L.unit, Math.max(80, L.groundY - L.hudHeight - 6));
       }

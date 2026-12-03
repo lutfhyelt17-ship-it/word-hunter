@@ -1,6 +1,10 @@
 import { bus } from '../core/EventBus';
 import type { ArenaLayout } from '../core/Layout';
 import { getBoss } from '../data/bosses';
+import { CATEGORY_LABELS } from '../data/vocabulary';
+import { getLevel } from '../systems/Levels';
+import { progress } from '../systems/ProgressStore';
+import { RotatePrompt, requestLandscape } from './RotatePrompt';
 import { AnimTester } from './AnimTester';
 import { BossHud } from './BossHud';
 import { BossIntro } from './BossIntro';
@@ -39,12 +43,31 @@ export class UIRoot {
   readonly menu: MainMenu;
   readonly levels: LevelSelectScreen;
   readonly settingsScreen: SettingsScreen;
+  readonly rotate: RotatePrompt;
+  /** Ada permainan yang sedang berlangsung di arena (bukan latar menu). */
+  private playing = false;
+  /** Permainan dijeda otomatis oleh RotatePrompt. */
+  private pausedByRotate = false;
 
   constructor(rootId = 'ui-root') {
     const el = document.getElementById(rootId);
     if (!el) throw new Error(`Elemen #${rootId} tidak ditemukan di index.html`);
     this.root = el;
     this.root.innerHTML = '';
+    this.rotate = new RotatePrompt(
+      () => this.playing && !this.anyScreenOpen,
+      (shown) => {
+        // HP diputar tegak di tengah permainan → jeda; diputar balik → lanjut.
+        if (shown && !this.pause.visible) {
+          this.pausedByRotate = true;
+          pronunciation.stop();
+          bus.emit('game:pause', undefined);
+        } else if (!shown && this.pausedByRotate) {
+          this.pausedByRotate = false;
+          if (!this.pause.visible) bus.emit('game:resume', undefined);
+        }
+      },
+    );
 
     this.hud = new Hud(() => this.setPaused(true));
     this.bossHud = new BossHud();
@@ -83,6 +106,7 @@ export class UIRoot {
       this.levels.el,
       this.settingsScreen.el,
       this.menu.el,
+      this.rotate.el,
     );
 
     let currentBoss: ReturnType<typeof getBoss> | null = null;
@@ -111,16 +135,18 @@ export class UIRoot {
     });
     bus.on('answer:wrong', ({ x, y, lostLife, correctAnswer }) => {
       popup.showWrong(x, y + 10, lostLife, correctAnswer);
+      // Tombol speaker kini memutar jawaban yang BENAR agar pemain belajar.
+      if (correctAnswer) this.answer.setReplay(correctAnswer, () => void pronunciation.speak(correctAnswer));
       audio.play('wrong');
       this.answer.shake();
     });
     bus.on('boss:attack', () => {
       this.bossHud.flashAttack();
       audio.play('bossAttack');
-      if (currentBoss) this.toast.show(`<b>💥 ${currentBoss.name} menyerang balik!</b>`, 1600);
     });
     bus.on('review:open', () => this.review.show());
     bus.on('menu:open', () => {
+      this.playing = false;
       this.result.hide();
       this.learn.hide();
       this.bossIntro.hide();
@@ -135,7 +161,12 @@ export class UIRoot {
     });
     bus.on('settings:open', () => this.settingsScreen.show());
 
+    // HP: masuk layar penuh mendatar saat pemain mulai bermain (sentuhan).
+    const wantLandscape = () => void requestLandscape();
+    bus.on('level:preview', wantLandscape);
+    bus.on('boss:preview', wantLandscape);
     bus.on('game:start', () => {
+      wantLandscape();
       this.result.hide();
       this.pause.hide();
       this.learn.hide();
@@ -164,12 +195,24 @@ export class UIRoot {
       this.answer.setReplay(null, null);
       this.answer.setSkipVisible(mode === 'practice');
       currentBoss = mode === 'boss' && levelId !== null ? getBoss(levelId) : null;
+      // Arena latar di belakang Menu Utama juga memulai sesi; itu bukan
+      // permainan sungguhan selama menu terbuka (lihat anyScreenOpen).
+      this.playing = true;
+      queueMicrotask(() => this.rotate.refresh());
       if (currentBoss) this.bossHud.show(currentBoss.levelId);
       else this.bossHud.hide();
+      // Di Boss Battle pesan pembuka tampil sebagai "ucapan" Boss di kanan.
+      this.toast.el.dataset.place = currentBoss ? 'boss' : 'side';
+      const theme =
+        (mode === 'level' || mode === 'boss') && levelId !== null
+          ? CATEGORY_LABELS[getLevel(levelId).category].en.toUpperCase().replace(' AND ', ' & ')
+          : null;
       this.hud.set({
-        levelLabel: mode === 'level' ? 'LEVEL' : mode === 'boss' ? 'BOSS' : 'MODE',
+        levelLabel: mode === 'level' || mode === 'boss' ? 'LEVEL' : 'MODE',
         levelValue: mode === 'level' || mode === 'boss' ? String(levelId) : mode === 'time' ? 'TIME' : 'PRACTICE',
-        goal: mode === 'boss' || goal === null ? null : `0/${goal}`,
+        theme,
+        coins: progress.get().coins,
+        goal: goal === null ? null : `0/${goal}`,
       });
       const msg =
         mode === 'practice'
@@ -182,26 +225,40 @@ export class UIRoot {
       this.toast.show(msg, 2600);
     });
     bus.on('session:state', (st) => {
+      const boss = st.mode === 'boss';
+      // Boss Battle: timer HUD = sisa waktu soal ini; progres = nomor soal.
+      const timeLeft = boss && st.questionTimeLimit ? st.questionTimeLeft : st.timeLeft;
+      const goal = boss
+        ? st.questionTotal
+          ? `${Math.min(st.questionNo, st.questionTotal)}/${st.questionTotal}`
+          : null
+        : st.goal === null
+          ? null
+          : `${Math.min(st.correct, st.goal)}/${st.goal}`;
       this.hud.set({
         lives: st.lives,
         maxLives: st.maxLives,
-        timeLeft: st.timeLeft,
+        timeLeft,
         score: st.score,
         streak: st.streak,
-        goal: st.mode === 'boss' || st.goal === null ? null : `${Math.min(st.correct, st.goal)}/${st.goal}`,
+        goal,
+        questionTimer: boss && !!st.questionTimeLimit,
       });
-      if (st.mode === 'boss' && st.bossHp !== null && st.bossMaxHp !== null) {
+      if (boss && st.bossHp !== null && st.bossMaxHp !== null) {
         this.bossHud.update(st.bossHp, st.bossMaxHp, st.questionTimeLeft, st.questionTimeLimit);
         this.bossHud.setProgress(st.questionNo, st.questionTotal);
       }
     });
     bus.on('session:end', ({ summary, record }) => {
       this.reveal.hide();
+      this.hud.set({ coins: progress.get().coins });
       audio.play(summary.won || summary.stars >= 2 ? 'win' : 'lose');
       if (record.newBadges.length || record.unlockedLevel) {
         window.setTimeout(() => audio.play('reward'), 700);
       }
       this.result.show(summary, record);
+      this.playing = false;
+      this.rotate.refresh();
     });
     bus.on('hunter:busy', ({ busy }) => this.answer.setEnabled(!busy));
 
@@ -245,7 +302,19 @@ export class UIRoot {
     s.setProperty('--ground-y', `${L.groundY}px`);
     s.setProperty('--panel-top', `${L.panelTop}px`);
     s.setProperty('--hud-h', `${L.hudHeight}px`);
+    s.setProperty('--panel-w', `${L.panel.width}px`);
+    s.setProperty('--panel-h', `${L.panel.height}px`);
+    s.setProperty('--panel-bottom', `${L.panel.bottom}px`);
+    s.setProperty('--btn-h', `${L.panel.buttonHeight}px`);
+    s.setProperty('--tab-h', `${L.panel.tabHeight}px`);
+    s.setProperty('--choice-cols', String(L.panel.cols));
+    // Bar HP Boss melayang tepat di atas Boss (sisi kanan).
+    const barW = Math.min(L.boss.maxWidth, L.compact ? 300 : 460);
+    s.setProperty('--boss-bar-w', `${barW}px`);
+    s.setProperty('--boss-bar-left', `${Math.max(8, Math.min(L.width - barW - 8, L.boss.x - barW / 2))}px`);
     this.root.dataset.orientation = L.orientation;
+    this.root.dataset.cols = String(L.panel.cols);
+    this.rotate.refresh();
     this.root.dataset.panel = L.panelMode;
     this.root.classList.toggle('compact', L.compact);
   }

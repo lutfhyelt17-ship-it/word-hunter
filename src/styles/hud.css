@@ -1797,3 +1797,516 @@ details.res-review > summary {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   REDESAIN LANDSCAPE 16:9 — tampilan game arcade (mengikuti referensi)
+   Aturan di bawah sengaja diletakkan paling akhir agar menimpa gaya lama.
+   ===================================================================== */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- HUD atas ---------- */
+.hud {
+  top: calc(6px + var(--safe-top));
+  left: calc(8px + var(--safe-left));
+  right: calc(8px + var(--safe-right));
+  height: calc(var(--hud-h, 70px) - 12px - var(--safe-top));
+  gap: clamp(5px, 0.8vw, 12px);
+}
+.hud-logo {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 0.82;
+  font-family: var(--font-display);
+  font-size: clamp(15px, min(1.75vw, 3vh), 32px);
+  letter-spacing: 0.5px;
+  transform: rotate(-4deg);
+  -webkit-text-stroke: 0.16em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.12em 0 var(--ink);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+.hud-logo span:first-child {
+  color: var(--gold);
+}
+.hud-logo span:last-child {
+  color: #4fc3ff;
+  margin-left: 0.25em;
+}
+.hud-pill {
+  height: 100%;
+  max-height: 64px;
+  padding: 0 clamp(8px, 1vw, 16px) 0 clamp(4px, 0.5vw, 8px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #5a3a22, #2d1a0e);
+  box-shadow: inset 0 0 0 2px #e0a95a, inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 3px 0 rgba(0, 0, 0, 0.4);
+  font-size: clamp(15px, min(1.6vw, 2.8vh), 30px);
+}
+.hud-pill b {
+  font-size: clamp(16px, min(1.75vw, 3.1vh), 34px);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.hud-icon svg {
+  width: clamp(20px, min(2.1vw, 3.7vh), 40px);
+  height: clamp(20px, min(2.1vw, 3.7vh), 40px);
+}
+.hud-hearts svg {
+  width: clamp(18px, min(2vw, 3.5vh), 38px);
+  height: clamp(17px, min(1.9vw, 3.3vh), 36px);
+}
+.hud-inf {
+  font-style: normal;
+  font-family: var(--font-display);
+  margin-left: 2px;
+}
+.hud-coins.bump b {
+  animation: bump 0.35s ease;
+  display: inline-block;
+}
+.hud-time b {
+  color: #fff;
+}
+.hud-time.danger b {
+  color: #ff4f3f;
+}
+.hud-level {
+  margin: 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  justify-content: center;
+  height: 100%;
+  max-height: 64px;
+  padding: 0 clamp(14px, 2.2vw, 44px);
+  gap: 0.4em;
+  font-size: clamp(14px, min(1.5vw, 2.6vh), 28px);
+  white-space: nowrap;
+  background: linear-gradient(180deg, #8a5a2b, #4a2c11);
+  border-radius: 12px;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.hud-level b {
+  font-size: 1.1em;
+}
+.hud-level-main {
+  flex: none;
+}
+.hud-theme {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--cream);
+}
+.hud-level.has-theme .hud-theme::before {
+  content: '– ';
+}
+.hud-level:not(.has-theme) .hud-theme {
+  display: none;
+}
+.hud-pause {
+  width: clamp(38px, min(3.6vw, 6.2vh), 64px);
+  height: clamp(38px, min(3.6vw, 6.2vh), 64px);
+}
+.hud-pause svg {
+  width: 45%;
+  height: 45%;
+}
+/* Sembunyikan aturan ringkas lama yang tidak dipakai lagi. */
+#ui-root.compact .hud-level::before,
+#ui-root.compact .hud-level[data-kind='mode']::before {
+  content: none;
+}
+#ui-root.compact .hud-pill,
+#ui-root.compact .hud-level,
+#ui-root.compact .hud-pause {
+  height: 100%;
+}
+#ui-root.compact .hud-level span {
+  display: inline;
+}
+#ui-root.compact .hud-goal .hud-icon {
+  display: block;
+}
+/* HP miring: tema level boleh terpotong, logo lebih kecil. */
+#ui-root.compact .hud {
+  gap: 5px;
+}
+#ui-root.compact .hud-pill {
+  padding: 0 8px 0 4px;
+  gap: 3px;
+}
+#ui-root.compact .hud-pill b {
+  font-size: 16px;
+}
+#ui-root.compact .hud-icon svg {
+  width: 20px;
+  height: 20px;
+}
+#ui-root.compact .hud-hearts svg {
+  width: 17px;
+  height: 16px;
+}
+#ui-root.compact .hud-level {
+  font-size: 13px;
+  padding: 0 10px;
+}
+#ui-root.compact .hud-logo {
+  font-size: 13px;
+}
+#ui-root.compact .hud-pause {
+  width: auto;
+  aspect-ratio: 1;
+}
+@media (max-width: 700px) {
+  .hud-logo,
+  .hud-coins {
+    display: none;
+  }
+}
+/* HP tegak (layout alternatif): hanya yang paling penting. */
+#ui-root[data-orientation='portrait'] .hud-logo,
+#ui-root[data-orientation='portrait'] .hud-coins,
+#ui-root[data-orientation='portrait'] .hud-theme {
+  display: none;
+}
+
+/* ---------- Panel jawaban bawah ---------- */
+#ui-root[data-panel='overlay'] .answer-panel,
+#ui-root[data-panel='overlay'] .choice-panel,
+#ui-root.compact[data-panel='overlay'] .answer-panel {
+  width: var(--panel-w);
+  height: var(--panel-h);
+  bottom: calc(var(--panel-bottom) + var(--safe-bottom));
+  padding: calc(var(--tab-h) / 2 + 8px) 14px 10px;
+}
+.answer-panel {
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 120px, rgba(60, 34, 12, 0.18) 120px 123px),
+    repeating-linear-gradient(180deg, transparent 0 28px, rgba(90, 53, 23, 0.22) 28px 31px),
+    linear-gradient(180deg, #b47a3e, #7d4f24 70%, #6a411c);
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 14px 30px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 3px #d9a35f,
+    inset 0 4px 0 rgba(255, 255, 255, 0.22);
+}
+.choice-grid {
+  gap: 10px 14px;
+  grid-template-columns: repeat(var(--choice-cols, 2), 1fr);
+  grid-auto-rows: 1fr;
+}
+#ui-root[data-cols='4'] .choice-grid {
+  gap: 8px;
+}
+/* Bar pertanyaan dengan tombol speaker (menonjol setengah di atas panel). */
+.answer-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--tab-h, 40px);
+  min-width: min(560px, 76%);
+  padding: 0 26px 0 6px;
+  font-size: calc(var(--tab-h, 40px) * 0.52);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, #fff6dc, #f2d39a);
+  box-shadow: 0 4px 0 rgba(43, 26, 14, 0.65), inset 0 -3px 0 rgba(176, 122, 60, 0.35);
+}
+.tab-text {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-speaker {
+  flex: none;
+  width: calc(var(--tab-h, 40px) - 8px);
+  height: calc(var(--tab-h, 40px) - 8px);
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, #ffc25a, var(--orange) 60%, #d0590c);
+  box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tab-speaker svg {
+  width: 66%;
+  height: 66%;
+}
+.tab-speaker:disabled {
+  filter: grayscale(0.85) brightness(0.9);
+  cursor: default;
+}
+.tab-speaker:not(:disabled):active {
+  transform: translateY(2px);
+}
+.tab-speaker.speaking {
+  animation: bump 0.45s ease;
+}
+.answer-tab[data-tone='good'],
+.answer-tab[data-tone='bad'] {
+  color: #fff;
+}
+/* Tombol pilihan: biru arcade, teks putih tebal bergaris gelap. */
+.choice-btn {
+  min-height: var(--btn-h, 52px);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(180deg, #4fb0ff 0%, #1f7ee8 48%, #1360c8 52%, #0f4fa8 100%);
+  box-shadow:
+    0 5px 0 var(--ink),
+    inset 0 0 0 3px #ffcf4a,
+    inset 0 7px 0 rgba(255, 255, 255, 0.22);
+}
+.choice-label {
+  font-size: min(calc(var(--btn-h, 52px) * 0.5), calc(88cqw / (var(--len) * 0.66)));
+  -webkit-text-stroke: 0.09em #0b2a5c;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #0b2a5c;
+  letter-spacing: 1px;
+}
+.choice-key {
+  color: #fff;
+  opacity: 0.6;
+}
+.choice-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #74c2ff 0%, #2f8cff 48%, #1f6fd8 52%, #1559b8 100%);
+}
+.choice-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink), inset 0 0 0 3px #ffcf4a;
+}
+.choice-panel .choice-btn.picked {
+  background: linear-gradient(180deg, #ffe27a, #ffb21a 50%, #f09600);
+}
+.choice-panel .choice-btn.correct,
+.choice-panel .choice-btn.reveal {
+  background: linear-gradient(180deg, #9cf05a 0%, #4cc21f 48%, #34a812 52%, #23860a 100%);
+  box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px #eaff7a, 0 0 18px 4px rgba(142, 240, 74, 0.75);
+}
+.choice-panel .choice-btn.correct .choice-label,
+.choice-panel .choice-btn.reveal .choice-label {
+  -webkit-text-stroke-color: #144d05;
+  text-shadow: 0 3px 0 #144d05;
+}
+.choice-panel .choice-btn.wrong {
+  background: linear-gradient(180deg, #ff7a6a 0%, #e8402a 50%, #a81e0e 100%);
+  box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px #ffb4a0;
+}
+.choice-panel .choice-btn.wrong .choice-label {
+  -webkit-text-stroke-color: #5c0c03;
+  text-shadow: 0 3px 0 #5c0c03;
+}
+.choice-btn.hint {
+  box-shadow: 0 5px 0 var(--ink), inset 0 0 0 3px #ffcf4a, 0 0 0 4px #8ee04a;
+}
+.choice-panel.disabled .choice-btn:not(.correct):not(.wrong):not(.reveal):not(.picked) {
+  filter: saturate(0.55) brightness(0.88);
+}
+/* Panel tegak (alternatif) tetap memakai tinggi tombol lama. */
+#ui-root[data-panel='below'] .choice-btn {
+  min-height: 44px;
+}
+#ui-root[data-panel='below'] .choice-label {
+  font-size: min(24px, calc(88cqw / (var(--len) * 0.66)));
+}
+#ui-root[data-panel='below'] .choice-grid {
+  grid-template-columns: 1fr 1fr;
+}
+#ui-root[data-panel='below'] .answer-tab {
+  --tab-h: 36px;
+}
+.answer-skip {
+  top: auto;
+  bottom: 100%;
+  transform: translateY(40%);
+}
+
+/* ---------- Bar HP Boss di atas Boss (kanan) ---------- */
+#ui-root[data-orientation='landscape'] .boss-hud {
+  top: calc(var(--hud-h, 64px) + 4px);
+  left: var(--boss-bar-left);
+  right: auto;
+  width: var(--boss-bar-w);
+  padding: 5px 10px 6px 6px;
+  gap: 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(58, 36, 20, 0.92), rgba(30, 18, 10, 0.92));
+  box-shadow: inset 0 0 0 2px #e0a95a, 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+.boss-hud-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(14px, 2.1vh, 24px);
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 0 var(--ink);
+}
+.boss-hp-bar {
+  height: clamp(18px, 2.9vh, 32px);
+  border-radius: 10px;
+  border-width: 3px;
+  background: linear-gradient(180deg, #1a0d06, #3a2414);
+}
+.boss-hp-fill {
+  background: linear-gradient(180deg, #ff8a7a 0%, #ff3b2a 45%, #c81e10 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+.boss-hp-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(12px, 1.9vh, 21px);
+  text-shadow: 0 1px 0 var(--ink), 0 0 3px var(--ink);
+}
+/* Nomor soal sudah tampil di HUD atas (🎯 3/30). */
+.boss-progress {
+  display: none;
+}
+#ui-root.compact[data-orientation='landscape'] .boss-hud {
+  top: calc(var(--hud-h, 50px) + 2px);
+  padding: 3px 8px 4px 4px;
+}
+#ui-root.compact .boss-hud-name {
+  font-size: 12px;
+}
+#ui-root.compact .boss-hp-bar {
+  height: 15px;
+  border-width: 2px;
+}
+#ui-root.compact .boss-hp-label {
+  font-size: 10px;
+}
+#ui-root.compact .boss-hud-portrait {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- Layar "Putar HP-mu" ---------- */
+.rotate-overlay {
+  z-index: 200;
+  background: radial-gradient(circle at 50% 40%, #2f7d3c, #12361c 75%);
+  backdrop-filter: none;
+}
+.rotate-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 320px;
+  padding: 0 20px;
+  text-align: center;
+}
+.rotate-phone {
+  width: 64px;
+  height: 108px;
+  border: 5px solid var(--cream);
+  border-radius: 14px;
+  position: relative;
+  animation: rotate-hint 2.2s ease-in-out infinite;
+}
+.rotate-phone span {
+  position: absolute;
+  inset: 8px 6px 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #7cc242, #2f7d3c);
+}
+@keyframes rotate-hint {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  50%,
+  80% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+.rotate-title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  color: var(--gold);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--ink);
+}
+.rotate-text {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cream);
+}
+
+#ui-root[data-orientation='landscape']:not(.compact) .boss-hud-portrait {
+  width: clamp(40px, 6vh, 66px);
+  height: clamp(40px, 6vh, 66px);
+}
+#ui-root[data-orientation='landscape']:not(.compact) .boss-time-bar {
+  height: clamp(6px, 0.9vh, 10px);
+}
+
+/* ---------- Toast landscape: di sisi kanan, tidak menutupi papan kata ---------- */
+#ui-root[data-orientation='landscape'] .toast {
+  left: auto;
+  right: calc(10px + var(--safe-right));
+  top: calc(var(--hud-h, 64px) + 8px);
+  max-width: min(320px, 24vw);
+  transform: translateY(-10px);
+  font-size: 14px;
+}
+#ui-root[data-orientation='landscape'] .toast.show {
+  transform: none;
+}
+/* Boss Battle: balon ucapan Boss tepat di bawah bar HP-nya. */
+#ui-root[data-orientation='landscape'] .toast[data-place='boss'] {
+  right: auto;
+  left: var(--boss-bar-left);
+  max-width: var(--boss-bar-w);
+  top: calc(var(--hud-h, 64px) + clamp(70px, 10vh, 110px));
+  border-radius: 16px 16px 16px 4px;
+}
+#ui-root.compact[data-orientation='landscape'] .toast[data-place='boss'] {
+  top: calc(var(--hud-h, 50px) + 58px);
+}
+#ui-root.compact .toast {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* ---------- HP tegak: kotak level ringkas ("LV 4") ---------- */
+#ui-root[data-orientation='portrait'] .hud-level {
+  clip-path: none;
+  padding: 0 8px;
+  flex: none;
+}
+#ui-root[data-orientation='portrait'] .hud-level [data-hud='levelLabel'] {
+  display: none;
+}
+#ui-root[data-orientation='portrait'] .hud-level[data-kind='level'] .hud-level-main::before {
+  content: 'LV ';
+  font-size: 0.85em;
+}
+#ui-root[data-orientation='portrait'] .hud .hud-level .hud-theme,
+#ui-root[data-orientation='portrait'] .hud .hud-logo,
+#ui-root[data-orientation='portrait'] .hud .hud-coins {
+  display: none;
+}
+#ui-root[data-orientation='portrait'] .toast {
+  top: calc(var(--hud-h, 56px) + 70px);
+}
