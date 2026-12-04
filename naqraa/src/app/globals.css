@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/*
+ * Naqraa design tokens.
+ * Coral = aksi utama & energi kreatif; Ink = ruang kerja/sidebar;
+ * Teal = status positif/aksen sekunder. Netral sedikit kebiruan agar
+ * preview video (yang berwarna) tetap menjadi fokus.
+ */
+:root {
+  --background: #f6f6f9;
+  --foreground: #15161f;
+  --card: #ffffff;
+  --card-foreground: #15161f;
+  --popover: #ffffff;
+  --popover-foreground: #15161f;
+  --primary: #ff5a36;
+  --primary-hover: #f0461f;
+  --primary-foreground: #ffffff;
+  --secondary: #ececf3;
+  --secondary-foreground: #20212d;
+  --muted: #f0f0f5;
+  --muted-foreground: #676a7d;
+  --accent: #fff0eb;
+  --accent-foreground: #c2381a;
+  --teal: #149684;
+  --teal-soft: #e3f5f2;
+  --destructive: #e5484d;
+  --destructive-soft: #fdecec;
+  --warning: #b97a00;
+  --warning-soft: #fff5da;
+  --border: #e3e3eb;
+  --input: #d9dae4;
+  --ring: #ff5a36;
+  --ink: #12131c;
+  --ink-2: #1c1d2a;
+  --ink-foreground: #e9e9f2;
+  --ink-muted: #8d8fa6;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-in: naqraa-in 160ms ease-out;
+  @keyframes naqraa-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
