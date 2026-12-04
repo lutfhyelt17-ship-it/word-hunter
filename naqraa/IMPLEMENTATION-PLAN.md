@@ -24,25 +24,31 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 - Settings / Integrations: status nyata tiap provider (tanpa membocorkan secret).
 - Test: unit (Vitest) + e2e browser (Playwright).
 
-## Tahap 2 — Alur konten AI ⬜
-- Adapter teks: Anthropic (Claude) + OpenAI-compatible; adapter DEMO berlabel.
-- Idea Generator: beberapa ide (judul, hook, konsep, audiens, durasi, alasan platform); pilih/minta lagi/edit/simpan.
-- Script Generator → scene (narasi, teks layar, deskripsi & prompt visual, durasi, transisi, catatan kamera).
-- Scene editor: edit inline, tambah/hapus/duplikasi, drag-and-drop (`@dnd-kit`), regenerate satu scene / seluruh naskah, autosave.
+## Tahap 2 — Alur konten AI ✅
+- Adapter teks: Anthropic (Claude, structured output + fallback server-side) dan OpenAI-compatible (JSON mode); adapter DEMO dari template, selalu berlabel **DEMO** dan bisa dimatikan (`NAQRAA_DEMO_MODE=off`).
+- Idea Generator: beberapa ide (judul, hook, ringkasan, audiens, durasi, alasan platform); pilih, minta lagi.
+- Script Generator → scene (narasi, teks layar, deskripsi & prompt visual, durasi, transisi, catatan kamera). Menimpa naskah lama hanya dengan konfirmasi (409 `script_exists`).
+- Scene editor: edit inline + autosave, tambah/hapus/duplikasi, drag-and-drop (`@dnd-kit`), tulis ulang satu scene / seluruh naskah. Label sumber (DEMO / AI / manual) per scene.
 
-## Tahap 3 — Visual & audio ⬜
-- Storyboard + Asset Studio: upload (validasi tipe/ukuran), library proyek, generate/regenerate gambar, crop, focal point, fit/fill.
-- Brand Kit: logo, warna, font, watermark.
-- Voice-over Studio: daftar suara provider, preview, kecepatan/volume, generate per scene/semua, upload audio.
-- Subtitle Studio: dari naskah/transkrip, edit teks & timing, gaya, highlight, preview, ekspor SRT.
+## Tahap 3 — Visual & audio ✅
+- Storyboard: upload (validasi tipe & ukuran di klien dan server), pustaka aset, generate gambar AI (bila terhubung), crop (terkunci ke rasio video), focal point, fit/fill, hapus.
+- Brand Kit: logo, warna, font, watermark + posisi & opasitas; dipilih per proyek.
+- Voice-over: daftar suara provider, contoh suara, kecepatan/volume, generate per scene/semua, upload rekaman sendiri. Tanpa provider: “Belum terhubung” + pratinjau suara browser yang jelas diberi label *tidak disimpan*.
+- Subtitle: dari naskah (waktu **perkiraan**, ditandai) atau transkrip STT (timestamp per kata), edit teks & waktu, gaya, highlight kata, peringatan bila naskah/suara berubah, ekspor SRT.
 
-## Tahap 4 — Motion engine ⬜
-- Komposisi Remotion berbasis data scene; preset gaya memengaruhi tipografi, warna, animasi.
-- Timeline scene, durasi, layer (visual/teks/gambar/audio), transform, animasi masuk/keluar/penekanan, transisi, pan/zoom, background, musik & SFX, volume per track, rasio/resolusi.
+## Tahap 4 — Motion engine ✅
+- Komposisi Remotion `NaqraaVideo` berbasis data scene; preset gaya memengaruhi font, warna, tekstur, dekorasi, animasi.
+- Timeline bersama (`computeTimeline`) untuk Player, renderer, subtitle; durasi scene otomatis diperpanjang mengikuti voice-over.
+- Layer teks dengan animasi masuk/keluar/penekanan, transisi (fade, slide, wipe, zoom, paper, cut), pan/zoom kamera, musik & SFX dengan volume, logo & watermark brand, rasio & resolusi.
 
-## Tahap 5 — Render & export ⬜
-- `render_jobs`: antrean, progres nyata, hasil di storage, download hanya bila file ada, retry & pesan error.
-- Adapter render lokal (`@remotion/renderer`) + kontrak untuk Remotion Lambda/worker.
+## Tahap 5 — Render & export ✅
+- `render_jobs`: antrean in-process, progres nyata (dibatasi 95% sampai file tersimpan), batal, coba lagi, pesan error yang dapat dipahami.
+- Unduhan hanya muncul bila job sukses **dan** file benar-benar ada di storage.
+- Adapter render lokal (`@remotion/renderer`). Kontrak `VideoRenderProvider` siap untuk worker/Lambda.
 
-## Tahap 6 — Pengujian & deployment ⬜
-- Lint, typecheck, unit test, e2e penuh; dokumentasi deployment.
+## Tahap 6 — Pengujian & deployment 🟡
+- ✅ Lint, typecheck, 48 unit test, e2e 26 langkah sampai MP4 terunduh.
+- 🟡 Supabase belum diuji pada instance nyata (belum ada proyek Supabase).
+- 🟡 Provider AI berbayar belum diuji dengan key nyata (tidak ada key di sesi pengembangan).
+- ⬜ Worker render terpisah / Remotion Lambda untuk skala besar.
+- ⬜ Thumbnail dashboard dari visual scene pertama (sekarang cover dari preset gaya).

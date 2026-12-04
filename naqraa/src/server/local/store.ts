@@ -31,6 +31,11 @@ export interface LocalProjectRow {
 }
 
 export interface LocalProjectSettingsRow {
+  ideas?: unknown[];
+  selected_idea?: unknown | null;
+  brand_kit_id?: string | null;
+  fps?: number;
+  audio?: Record<string, unknown>;
   project_id: string;
   owner_id: string;
   topic: string;
@@ -45,14 +50,25 @@ export interface LocalProjectSettingsRow {
   updated_at: string;
 }
 
-export interface LocalDb {
+/** Tabel generik (lihat server/data/tables.ts). Baris disimpan dengan nama kolom snake_case seperti di Postgres. */
+export const GENERIC_TABLES = ["scenes", "scene_assets", "generated_assets", "voiceovers", "subtitle_tracks", "brand_kits", "render_jobs"] as const;
+export type GenericTableName = (typeof GENERIC_TABLES)[number];
+export type GenericRow = Record<string, unknown> & { id: string; owner_id: string };
+
+export type LocalDb = {
   version: 1;
   users: LocalUserRow[];
   projects: LocalProjectRow[];
   project_settings: LocalProjectSettingsRow[];
-}
+} & Record<GenericTableName, GenericRow[]>;
 
-const emptyDb = (): LocalDb => ({ version: 1, users: [], projects: [], project_settings: [] });
+const emptyDb = (): LocalDb => ({
+  version: 1,
+  users: [],
+  projects: [],
+  project_settings: [],
+  ...(Object.fromEntries(GENERIC_TABLES.map((t) => [t, []])) as unknown as Record<GenericTableName, GenericRow[]>),
+});
 
 type GlobalWithQueue = typeof globalThis & { __naqraaLocalQueue?: Promise<unknown> };
 const g = globalThis as GlobalWithQueue;

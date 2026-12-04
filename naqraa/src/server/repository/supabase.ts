@@ -4,6 +4,7 @@ import type { Project } from "@/lib/types";
 import type { AspectRatio, ProjectStatus } from "@/lib/config/options";
 import type { ProjectSettingsInput } from "@/lib/schemas/project";
 import { ApiError } from "@/server/errors";
+import { normalizeExtras } from "@/lib/defaults";
 import { copyTitle, type ProjectRepository } from "./types";
 
 /**
@@ -21,6 +22,11 @@ interface SettingsRow {
   target_duration_sec: number;
   tone: string;
   visual_style: string;
+  ideas?: unknown;
+  selected_idea?: unknown;
+  brand_kit_id?: string | null;
+  fps?: number;
+  audio?: unknown;
 }
 
 interface ProjectRow {
@@ -35,7 +41,7 @@ interface ProjectRow {
   project_settings: SettingsRow | SettingsRow[] | null;
 }
 
-const SELECT = "id, owner_id, title, status, aspect_ratio, thumbnail_path, created_at, updated_at, project_settings(topic, goal, audience, language, platform, target_duration_sec, tone, visual_style)";
+const SELECT = "id, owner_id, title, status, aspect_ratio, thumbnail_path, created_at, updated_at, project_settings(topic, goal, audience, language, platform, target_duration_sec, tone, visual_style, ideas, selected_idea, brand_kit_id, fps, audio)";
 
 function toProject(row: ProjectRow): Project | null {
   const s = Array.isArray(row.project_settings) ? row.project_settings[0] : row.project_settings;
@@ -57,6 +63,7 @@ function toProject(row: ProjectRow): Project | null {
       tone: s.tone as ProjectSettingsInput["tone"],
       visualStyle: s.visual_style as ProjectSettingsInput["visualStyle"],
     },
+    extras: normalizeExtras({ ideas: s.ideas, selectedIdea: s.selected_idea, brandKitId: s.brand_kit_id, fps: s.fps, audio: s.audio }),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -145,10 +152,17 @@ export class SupabaseProjectRepository implements ProjectRepository {
       .select("id");
     if (error) dbError("update project", error);
     if (!data || data.length === 0) return null;
-    if (patch.settings) {
+    if (patch.settings || patch.extras) {
+      const e = patch.extras ?? {};
+      const extraRow: Record<string, unknown> = {};
+      if (e.ideas !== undefined) extraRow.ideas = e.ideas;
+      if (e.selectedIdea !== undefined) extraRow.selected_idea = e.selectedIdea;
+      if (e.brandKitId !== undefined) extraRow.brand_kit_id = e.brandKitId;
+      if (e.fps !== undefined) extraRow.fps = e.fps;
+      if (e.audio !== undefined) extraRow.audio = e.audio;
       const { error: sErr } = await this.client
         .from("project_settings")
-        .update(settingsToRow(patch.settings))
+        .update({ ...settingsToRow(patch.settings ?? {}), ...extraRow })
         .eq("project_id", id)
         .eq("owner_id", this.ownerId);
       if (sErr) dbError("update project_settings", sErr);
@@ -159,7 +173,8 @@ export class SupabaseProjectRepository implements ProjectRepository {
   duplicate: ProjectRepository["duplicate"] = async (id) => {
     const src = await this.get(id);
     if (!src) return null;
-    return this.create({ title: copyTitle(src.title), aspectRatio: src.aspectRatio, settings: src.settings });
+    const copy = await this.create({ title: copyTitle(src.title), aspectRatio: src.aspectRatio, settings: src.settings });
+    return this.update(copy.id, { extras: src.extras });
   };
 
   remove: ProjectRepository["remove"] = async (id) => {

@@ -1,3 +1,4 @@
+import { normalizeExtras } from "@/lib/defaults";
 import { describe, expect, it } from "vitest";
 import { formatDuration, formatRelativeDate } from "./utils";
 import { copyTitle, filterAndSort } from "@/server/repository/types";
@@ -17,7 +18,7 @@ describe("utils", () => {
     expect(copyTitle("Video")).toBe("Video (salinan)");
   });
   it("filterAndSort mencari di judul dan topik", () => {
-    const base = { ownerId: "u", status: "draft", aspectRatio: "9:16", thumbnailUrl: null, createdAt: "2026-01-01", updatedAt: "2026-01-01" } as const;
+    const base = { ownerId: "u", status: "draft" as const, aspectRatio: "9:16" as const, thumbnailUrl: null, createdAt: "2026-01-01", updatedAt: "2026-01-01", extras: normalizeExtras({}) };
     const settings = { goal: "education", audience: "x", language: "id", platform: "tiktok", targetDurationSec: 30, tone: "casual", visualStyle: "minimal-2d" } as const;
     const list = [
       { ...base, id: "1", title: "Alpha", settings: { ...settings, topic: "gunung berapi" } },

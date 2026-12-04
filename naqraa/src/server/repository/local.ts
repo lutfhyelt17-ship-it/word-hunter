@@ -4,6 +4,7 @@ import type { Project } from "@/lib/types";
 import type { AspectRatio, ProjectStatus } from "@/lib/config/options";
 import type { ProjectSettingsInput } from "@/lib/schemas/project";
 import { mutateLocal, readLocal, type LocalDb, type LocalProjectRow, type LocalProjectSettingsRow } from "@/server/local/store";
+import { normalizeExtras } from "@/lib/defaults";
 import { copyTitle, filterAndSort, type ProjectRepository } from "./types";
 
 function toProject(row: LocalProjectRow, s: LocalProjectSettingsRow): Project {
@@ -24,6 +25,7 @@ function toProject(row: LocalProjectRow, s: LocalProjectSettingsRow): Project {
       tone: s.tone as ProjectSettingsInput["tone"],
       visualStyle: s.visual_style as ProjectSettingsInput["visualStyle"],
     },
+    extras: normalizeExtras({ ideas: s.ideas, selectedIdea: s.selected_idea, brandKitId: s.brand_kit_id, fps: s.fps, audio: s.audio }),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -93,6 +95,15 @@ export class LocalProjectRepository implements ProjectRepository {
       if (patch.settings) {
         const merged = settingsRow(id, this.ownerId, { ...toProject(row, s).settings, ...patch.settings }, now);
         Object.assign(s, { ...merged, created_at: s.created_at });
+      }
+      if (patch.extras) {
+        const e = patch.extras;
+        if (e.ideas !== undefined) s.ideas = e.ideas;
+        if (e.selectedIdea !== undefined) s.selected_idea = e.selectedIdea;
+        if (e.brandKitId !== undefined) s.brand_kit_id = e.brandKitId;
+        if (e.fps !== undefined) s.fps = e.fps;
+        if (e.audio !== undefined) s.audio = e.audio;
+        s.updated_at = now;
       }
       row.updated_at = now;
       return toProject(row, s);

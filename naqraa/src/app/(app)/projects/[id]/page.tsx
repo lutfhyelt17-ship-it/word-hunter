@@ -1,10 +1,5 @@
-import { Suspense } from "react";
-import { ProjectWorkspace } from "./project-workspace";
+import { ProjectOverview } from "./project-overview";
 
 export default function ProjectPage() {
-  return (
-    <Suspense>
-      <ProjectWorkspace />
-    </Suspense>
-  );
+  return <ProjectOverview />;
 }

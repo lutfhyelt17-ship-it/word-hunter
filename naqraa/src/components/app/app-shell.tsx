@@ -25,14 +25,12 @@ interface NavItem {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
-  /** Modul yang belum dibangun ditampilkan non-aktif dengan keterangan tahap. */
-  comingIn?: string;
 }
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects/new", label: "Buat Video Baru", icon: Plus },
-  { href: "/brand-kit", label: "Brand Kit", icon: Palette, comingIn: "Tahap 3" },
+  { href: "/brand-kit", label: "Brand Kit", icon: Palette },
   { href: "/settings", label: "Integrasi & Pengaturan", icon: PlugZap },
 ];
 
@@ -50,21 +48,6 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
         {NAV.map((item) => {
           const active = pathname !== null && isActive(pathname, item.href);
           const Icon = item.icon;
-          if (item.comingIn) {
-            return (
-              <li key={item.href}>
-                <span
-                  aria-disabled
-                  title={`Modul ini dibangun pada ${item.comingIn}`}
-                  className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted/70"
-                >
-                  <Icon className="size-[18px]" />
-                  <span className="flex-1">{item.label}</span>
-                  <span className="rounded bg-ink-2 px-1.5 py-0.5 text-[10px] font-semibold">Segera</span>
-                </span>
-              </li>
-            );
-          }
           return (
             <li key={item.href}>
               <Link

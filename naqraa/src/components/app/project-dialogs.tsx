@@ -10,10 +10,21 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { ConfirmDialog, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export function RenameProjectDialog({ project, onOpenChange }: { project: Project | null; onOpenChange: (open: boolean) => void }) {
+export function RenameProjectDialog({ project, onOpenChange, onRenamed }: { project: Project | null; onOpenChange: (open: boolean) => void; onRenamed?: () => void }) {
   return (
     <Dialog open={project !== null} onOpenChange={onOpenChange}>
-      <DialogContent>{project && <RenameForm key={project.id} project={project} onDone={() => onOpenChange(false)} />}</DialogContent>
+      <DialogContent>
+        {project && (
+          <RenameForm
+            key={project.id}
+            project={project}
+            onDone={() => {
+              onOpenChange(false);
+              onRenamed?.();
+            }}
+          />
+        )}
+      </DialogContent>
     </Dialog>
   );
 }

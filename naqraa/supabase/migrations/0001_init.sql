@@ -47,11 +47,11 @@ create table public.brand_kits (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 80),
-  logo_path text,
+  logo_asset_id uuid,
   primary_color text not null default '#FF5A36',
   secondary_color text not null default '#14213D',
   font_family text not null default 'Plus Jakarta Sans',
-  watermark_path text,
+  watermark_asset_id uuid,
   watermark_position text not null default 'bottom-right'
     check (watermark_position in ('top-left','top-right','bottom-left','bottom-right','center')),
   watermark_opacity numeric(3,2) not null default 0.6 check (watermark_opacity between 0 and 1),
@@ -88,7 +88,9 @@ create table public.project_settings (
   visual_style text not null,
   brand_kit_id uuid references public.brand_kits (id) on delete set null,
   fps integer not null default 30 check (fps in (24, 25, 30, 60)),
+  ideas jsonb not null default '[]'::jsonb,       -- ide yang dihasilkan/disimpan
   selected_idea jsonb,
+  audio jsonb not null default '{}'::jsonb,       -- musik latar, volume suara & musik
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -104,6 +106,7 @@ create table public.generated_assets (
   source text not null check (source in ('upload','ai','render','system')),
   provider text,                -- nama adapter bila source = 'ai'
   prompt text,
+  name text not null default '',  -- nama file asli
   storage_path text not null,   -- path di bucket, BUKAN blob
   mime_type text not null,
   size_bytes bigint not null check (size_bytes >= 0),
@@ -113,6 +116,10 @@ create table public.generated_assets (
   created_at timestamptz not null default now()
 );
 create index generated_assets_project_idx on public.generated_assets (project_id, created_at desc);
+
+alter table public.brand_kits
+  add constraint brand_kits_logo_fk foreign key (logo_asset_id) references public.generated_assets (id) on delete set null,
+  add constraint brand_kits_watermark_fk foreign key (watermark_asset_id) references public.generated_assets (id) on delete set null;
 
 create table public.scenes (
   id uuid primary key default gen_random_uuid(),
@@ -129,6 +136,7 @@ create table public.scenes (
   transition_out text not null default 'fade',
   camera_notes text not null default '',
   motion jsonb not null default '{}'::jsonb,   -- layer, transform, animasi, pan/zoom
+  generated_by text,                            -- 'anthropic' | 'openai' | 'demo' | null (manual)
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -140,6 +148,7 @@ create table public.scene_assets (
   scene_id uuid not null references public.scenes (id) on delete cascade,
   asset_id uuid not null references public.generated_assets (id) on delete cascade,
   role text not null default 'background' check (role in ('background','overlay','logo')),
+  unique (scene_id, role),
   fit text not null default 'cover' check (fit in ('cover','contain')),
   focal_x numeric(4,3) not null default 0.5 check (focal_x between 0 and 1),
   focal_y numeric(4,3) not null default 0.5 check (focal_y between 0 and 1),
@@ -156,6 +165,7 @@ create table public.voiceovers (
   scene_id uuid not null references public.scenes (id) on delete cascade,
   asset_id uuid references public.generated_assets (id) on delete set null,
   source text not null check (source in ('tts','upload')),
+  unique (scene_id),
   provider text,
   voice_id text,
   speed numeric(3,2) not null default 1.0 check (speed between 0.5 and 2.0),
@@ -172,6 +182,7 @@ create table public.subtitle_tracks (
   project_id uuid not null references public.projects (id) on delete cascade,
   language text not null,
   timing_source text not null check (timing_source in ('estimated','transcribed','manual')),
+  unique (project_id),
   cues jsonb not null default '[]'::jsonb,   -- [{id,startMs,endMs,text,highlights[]}]
   style jsonb not null default '{}'::jsonb,  -- font, ukuran, warna, outline, posisi, animasi
   created_at timestamptz not null default now(),

@@ -11,12 +11,20 @@ proxy.ts ── redirect optimistis (cookie ada/tidak) + refresh sesi Supabase
 Route Handlers /api/*  ── handle(): validasi Zod, ApiError → JSON, log tanpa secret
    │  requireAuth()  ← verifikasi sesi yang sebenarnya (Data Access Layer)
    ▼
-ProjectRepository (terikat ke 1 pemilik)
-   ├─ LocalProjectRepository     → .naqraa-data/db.json (Mode Lokal)
-   └─ SupabaseProjectRepository  → PostgreSQL + RLS (client membawa sesi pengguna)
+AuthContext { projects, db (Tables), storage }  ← semua terikat ke 1 pemilik
+   ├─ Mode Lokal : .naqraa-data/db.json + .naqraa-data/storage/ (URL /api/files bertanda tangan HMAC)
+   └─ Supabase   : PostgreSQL + RLS, bucket privat naqraa-assets (signed URL)
+   ▼
+Services (server/services): workspace, media (gambar, suara, aset)
+   ▼
+Provider registry (server only) — dipilih dari env var
+   Text: Anthropic | OpenAI-compatible | DEMO (berlabel)
+   Image: OpenAI · TTS: ElevenLabs | OpenAI · STT: OpenAI Whisper
+   Render: Remotion lokal (antrean in-process → render_jobs → storage)
 
-Provider (server only, Tahap 2+)
-   TextGeneration · ImageGeneration · TextToSpeech · SpeechToText · VideoRender
+Remotion
+   src/remotion/NaqraaVideo.tsx  ← dipakai oleh @remotion/player (preview di browser)
+                                   DAN @remotion/renderer (MP4 di server): satu komposisi, satu timeline
 ```
 
 ## Keputusan utama
@@ -34,26 +42,38 @@ Provider (server only, Tahap 2+)
    Status provider (`/api/system/status`) hanya melaporkan nama env var, tidak pernah nilainya, dan tidak
    menyatakan “terhubung” sebelum adapter benar-benar diimplementasikan.
 5. **Gaya visual = konfigurasi.** `src/lib/config/visual-styles.ts` mendefinisikan palet, tipografi, animasi,
-   transisi, tekstur, dan sufiks prompt gambar. Dipakai cover proyek sekarang; komposisi Remotion nanti.
+   transisi, tekstur, dan sufiks prompt gambar. Dipakai cover proyek, default motion scene, prompt gambar, dan
+   komposisi Remotion.
+6. **Satu timeline.** `src/lib/video/timeline.ts` (`computeTimeline`) dipakai Player, renderer, subtitle, dan editor.
+   Durasi efektif scene = max(durasi naskah, durasi suara + 300 ms); transisi tumpang tindih dengan scene sebelumnya.
+   Props video dibangun oleh `buildVideoProps` dari workspace yang sama, sehingga preview = hasil render.
+7. **Render butuh server Node yang hidup terus.** Renderer di-bundle sekali per proses, job dijalankan berurutan
+   dalam antrean global, progres disimpan ke `render_jobs` (maks. 1×/detik, dibatasi 95% sampai MP4 tersimpan).
+   Job yatim setelah restart ditandai gagal oleh `reconcileJob`. Karena itu aplikasi dideploy sebagai server
+   (`next start`/container), bukan serverless. Untuk skala besar, ganti adapter render dengan worker/Lambda.
+8. **Jujur soal status.** Tombol yang butuh provider disembunyikan/dinonaktifkan dengan alasan bila provider belum
+   terhubung; tidak ada progres atau unduhan palsu; subtitle dari naskah selalu ditandai “perkiraan”.
 
 ## Struktur folder
 
 ```
 naqraa/
 ├─ supabase/migrations/      Skema SQL + RLS + bucket storage
-├─ scripts/e2e.mjs           Uji browser end-to-end
+├─ scripts/e2e.mjs           Uji browser end-to-end (sampai unduh MP4)
 └─ src/
-   ├─ proxy.ts               Redirect auth optimistis
+   ├─ proxy.ts               Redirect auth optimistis (tidak memproses /api)
    ├─ app/
-   │  ├─ page.tsx            Landing
    │  ├─ (auth)/             Login, Register
-   │  ├─ (app)/              Dashboard, Create Project, Workspace, Settings (berbagi AppShell)
-   │  └─ api/                auth/*, projects/*, system/*
+   │  ├─ (app)/              Dashboard, Create Project, Brand Kit, Settings
+   │  │  └─ projects/[id]/   Ringkasan, ideas, script, storyboard, voice, subtitles, motion, export
+   │  └─ api/                auth, projects, scenes, assets, files, voices, brand-kits, renders, system
    ├─ components/ui/         Komponen dasar (pola shadcn/ui)
-   ├─ components/app/        Komponen produk: AppShell, Logo, ProjectCover, dialog proyek
-   ├─ hooks/                 useSession, useProjects (TanStack Query)
-   ├─ lib/                   Config (opsi, gaya visual), schema Zod, tipe, api-client, utils
-   └─ server/                env, errors, http, auth, local store, repository, providers
+   ├─ components/app/        AppShell, Logo, ProjectCover, dialog proyek
+   ├─ components/studio/     Preview video, pemilih aset, badge sumber/provider, indikator simpan
+   ├─ hooks/                 useWorkspace*, useAutosave, useSession, useProjects
+   ├─ lib/                   Config, schema Zod, tipe, timeline, subtitle, props video, label
+   ├─ remotion/              Komposisi NaqraaVideo + font
+   └─ server/                auth, data (tables), storage, services, providers, render, local store
 ```
 
 ## Aliran data: membuat proyek
@@ -64,7 +84,7 @@ naqraa/
    dengan rollback manual bila settings gagal).
 4. Klien memperbarui cache query lalu membuka workspace `/projects/[id]`.
 
-## API (Tahap 1)
+## API
 
 | Method | Path | Keterangan |
 |---|---|---|
@@ -77,6 +97,24 @@ naqraa/
 | POST | `/api/projects/:id/duplicate` | Duplikasi |
 | GET | `/api/system/status` | Status backend & provider (butuh login) |
 | GET | `/api/system/mode` | Mode backend saja (publik) |
+| GET | `/api/projects/:id/workspace` | Semua data editor proyek dalam satu request |
+| POST | `/api/projects/:id/ideas` | Buat ide (AI atau DEMO berlabel) |
+| POST | `/api/projects/:id/script` | Buat naskah (`replace: true` untuk menimpa) |
+| POST/PUT | `/api/projects/:id/scenes` | Tambah scene / ubah urutan |
+| PATCH/DELETE | `/api/scenes/:id` | Ubah / hapus scene |
+| POST | `/api/scenes/:id/duplicate` · `/regenerate` · `/image` | Duplikasi, tulis ulang, generate gambar |
+| PUT/DELETE | `/api/scenes/:id/visual` | Pasang/atur/hapus visual scene |
+| POST/PATCH/DELETE | `/api/scenes/:id/voiceover` | TTS atau upload, atur, hapus suara |
+| POST | `/api/projects/:id/voiceovers` | TTS untuk semua scene |
+| GET · POST | `/api/voices` · `/api/voices/preview` | Daftar suara provider, contoh suara |
+| POST · DELETE | `/api/assets` · `/api/assets/:id` | Upload (multipart) / hapus aset |
+| GET | `/api/files?…&sig=` | File Mode Lokal (URL bertanda tangan, kedaluwarsa) |
+| GET/PUT | `/api/projects/:id/subtitles` | Track subtitle |
+| POST | `/api/projects/:id/subtitles/generate` | Dari naskah (perkiraan) atau transkrip |
+| GET | `/api/projects/:id/subtitles/srt` | Unduh SRT |
+| GET/POST · PATCH/DELETE | `/api/brand-kits` · `/api/brand-kits/:id` | Brand kit |
+| GET/POST | `/api/projects/:id/renders` | Daftar / mulai render (202) |
+| GET · POST | `/api/renders/:id` · `/api/renders/:id/cancel` | Status / batal |
 
 Format error seragam: `{ "error": { "code", "message", "fields?" } }`. Proyek milik orang lain dijawab **404**,
 bukan 403, agar keberadaannya tidak bocor.

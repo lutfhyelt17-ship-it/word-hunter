@@ -12,6 +12,10 @@ import type { ProjectRepository } from "@/server/repository/types";
 import { LocalProjectRepository } from "@/server/repository/local";
 import { SupabaseProjectRepository } from "@/server/repository/supabase";
 import { createSupabaseServerClient } from "./supabase-client";
+import type { Tables } from "@/server/data/tables";
+import { createLocalTables } from "@/server/data/local-table";
+import { createSupabaseTables } from "@/server/data/supabase-table";
+import { createFileStorage, type FileStorage } from "@/server/storage";
 
 /**
  * Data Access Layer autentikasi. Semua Route Handler memanggil `requireAuth()`
@@ -19,8 +23,11 @@ import { createSupabaseServerClient } from "./supabase-client";
  */
 
 export interface AuthContext {
+  mode: "local" | "supabase";
   user: SessionUser;
   projects: ProjectRepository;
+  db: Tables;
+  storage: FileStorage;
 }
 
 function ensureConfigured() {
@@ -44,7 +51,13 @@ export async function getAuthContext(): Promise<AuthContext | null> {
       email: data.user.email ?? "",
       displayName: meta?.display_name ?? data.user.email?.split("@")[0] ?? "",
     };
-    return { user, projects: new SupabaseProjectRepository(supabase, user.id) };
+    return {
+      mode: "supabase",
+      user,
+      projects: new SupabaseProjectRepository(supabase, user.id),
+      db: createSupabaseTables(supabase, user.id),
+      storage: createFileStorage(supabase),
+    };
   }
 
   const token = (await cookies()).get(LOCAL_SESSION_COOKIE)?.value;
@@ -54,7 +67,13 @@ export async function getAuthContext(): Promise<AuthContext | null> {
   const row = await readLocal((db) => db.users.find((u) => u.id === payload.sub));
   if (!row) return null;
   const user: SessionUser = { id: row.id, email: row.email, displayName: row.display_name };
-  return { user, projects: new LocalProjectRepository(user.id) };
+  return {
+    mode: "local",
+    user,
+    projects: new LocalProjectRepository(user.id),
+    db: createLocalTables(user.id),
+    storage: createFileStorage(null),
+  };
 }
 
 export async function requireAuth(): Promise<AuthContext> {

@@ -9,6 +9,7 @@ import {
   valuesOf,
 } from "@/lib/config/options";
 import { VISUAL_STYLE_IDS } from "@/lib/config/visual-styles";
+import { projectExtrasPatchSchema } from "@/lib/schemas/media";
 
 const trimmed = (min: number, max: number, field: string) =>
   z
@@ -46,6 +47,7 @@ export const updateProjectSchema = z
     status: z.enum(valuesOf(PROJECT_STATUSES)).optional(),
     aspectRatio: z.enum(valuesOf(ASPECT_RATIOS)).optional(),
     settings: projectSettingsSchema.partial().optional(),
+    extras: projectExtrasPatchSchema.optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: "Tidak ada perubahan yang dikirim",

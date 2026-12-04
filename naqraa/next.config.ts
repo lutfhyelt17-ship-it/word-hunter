@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  // Renderer Remotion memakai webpack, esbuild & binary native — jangan dibundel oleh Next.
+  serverExternalPackages: ["@remotion/bundler", "@remotion/renderer", "@remotion/compositor-linux-x64-gnu", "@remotion/compositor-linux-x64-musl", "esbuild"],
 };
 
 export default nextConfig;
