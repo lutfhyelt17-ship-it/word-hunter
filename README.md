@@ -91,3 +91,10 @@ Versi online: https://lutfhyelt17-ship-it.github.io/word-hunter/
 ## Kredit
 
 Ilustrasi kosakata: [OpenMoji](https://openmoji.org) (CC BY-SA 4.0). Lihat `CREDITS.md`.
+
+---
+
+## Proyek lain di repo ini: Naqraa
+
+Folder [`naqraa/`](naqraa/) berisi **Naqraa — AI Motion Video Studio**, aplikasi Next.js terpisah dengan
+`package.json` sendiri. Game Word Hunter di atas tidak terpengaruh. Lihat [naqraa/README.md](naqraa/README.md).
