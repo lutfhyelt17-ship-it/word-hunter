@@ -2507,3 +2507,14 @@ details.res-review > summary {
     animation: none !important;
   }
 }
+
+/* Pengaturan kini punya lebih banyak baris: batasi tinggi & bisa digulir di HP pendek. */
+.settings-panel {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+.settings-panel select {
+  max-width: 100%;
+  font: inherit;
+}
