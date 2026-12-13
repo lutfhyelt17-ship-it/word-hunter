@@ -64,6 +64,32 @@ word-hunter/
 
 Angka-angka (jumlah soal, waktu per soal, ambang penguasaan kata, bobot pemilihan soal) ada di `src/config/GameConfig.ts`.
 
+## Upgrade: Mode Suara & tampilan tanpa wajah (cabang `upgrade/faceless-voice`)
+
+**Versi lama tetap aman.** Kode versi sebelumnya ditandai tag Git `classic-v1.0`.
+Kembali ke versi lama kapan saja: `git checkout classic-v1.0` (atau di `main`:
+`git revert` merge upgrade). Di dalam game, *Pengaturan → Gaya gambar → Klasik*
+juga mengembalikan katak & wajah lama tanpa mengubah kode (`?style=classic`
+di alamat web untuk mencoba cepat).
+
+### 🎤 Mode Suara (untuk anak yang belum bisa membaca/mengetik)
+1. Nyalakan di **Menu → 🎤 Mode Suara** (atau Pengaturan).
+2. Gambar muncul dan game **mengucapkan kata Indonesia** ("Kucing").
+3. Anak mengetuk 🎤 dan **mengucapkan bahasa Inggrisnya**; game mendengarkan dan memeriksa.
+4. Benar → karakter menembak. Belum cocok → "Hampir! Dengarkan lalu ulangi" (kata yang benar diucapkan, **kesempatan ulang pertama gratis**); salah kedua dihitung salah. Hening/tidak terdengar tidak pernah dihukum.
+
+Catatan teknis:
+- Memakai Web Speech API (`SpeechRecognition`): terbaik di **Chrome (Android/komputer)**; Firefox tidak mendukung → game otomatis tetap memakai tombol pilihan dan memberi tahu.
+- Perlu HTTPS (GitHub Pages sudah) dan izin mikrofon. Suara dikenali oleh layanan pengenal suara milik browser (mis. Google di Chrome); game ini tidak merekam atau menyimpan suara.
+- Pencocokan sengaja longgar untuk suara anak: semua alternatif hasil dengar diperiksa, kalimat yang mengandung kata itu diterima, bentuk jamak/kata senada/salah dengar 1–2 huruf diterima — kecuali jika yang terdengar adalah kata LAIN di kurikulum (mis. "hair" untuk "chair"). Logikanya ada di `src/systems/SpeechMatcher.ts` (diuji unit).
+- Akurasi pengenalan suara anak kecil tidak sempurna dan tidak bisa diuji otomatis di sini (tes memakai pengenal suara tiruan); uji langsung di HP Android.
+
+### Tampilan tanpa wajah (faceless)
+- Pemain = **anak kecil bersorban** yang memegang senjata, wajah polos (`src/art/hunterKidArt.ts`; rig & animasi sama dengan katak). Perasaan ditunjukkan lewat gerak tubuh, pipi merah (senang), dan tetes keringat (sedih).
+- 10 Boss dan ilustrasi makhluk hidup (orang, ayam, singa) dibuat tanpa wajah. Dihasilkan skrip `node scripts/make-faceless-art.mjs` ke `src/art/bosses-faceless/` dan `src/art/items-faceless/`; file asli tidak diubah.
+- Pengecualian yang disengaja: gambar **mata, telinga, hidung, mulut** sebagai kosakata anggota tubuh tetap utuh, karena gambar itulah yang diajarkan.
+- Pemilihan gaya: `src/art/artStyle.ts`.
+
 ## Progres
 
 - [x] Tahap 1 – Audit proyek

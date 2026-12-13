@@ -98,6 +98,10 @@ export interface GameEvents extends Record<string, unknown> {
   'answer:wrong': { x: number; y: number; lostLife: boolean; correctAnswer: string | null };
   /** Practice: lewati kata. */
   'practice:skip': void;
+  /** MODE SUARA: pemain selesai bicara; berisi alternatif hasil dengar. */
+  'voice:heard': { transcripts: string[] };
+  /** MODE SUARA: ucapan belum cocok → beri kesempatan ulang (tanpa hukuman). */
+  'voice:retry': { english: string; heard: string };
   /** Permainan selesai. */
   'session:end': { summary: SessionSummary; record: RecordResult };
 }

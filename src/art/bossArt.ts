@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { isFaceless } from './artStyle';
 import { pickResolution, rasterizeMarkup } from './TextureFactory';
 
 /**
@@ -6,7 +7,10 @@ import { pickResolution, rasterizeMarkup } from './TextureFactory';
  * - markup SVG langsung di overlay HTML (BossHud, BossIntro),
  * - tekstur Phaser untuk karakter Boss di arena (BossActor).
  */
-const RAW = import.meta.glob('./bosses/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const RAW_CLASSIC = import.meta.glob('./bosses/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const RAW_FACELESS = import.meta.glob('./bosses-faceless/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+// Gaya "faceless" (default): Boss tanpa wajah. Gaya "classic": Boss lama berwajah.
+const RAW = isFaceless ? RAW_FACELESS : RAW_CLASSIC;
 
 const SOURCES = new Map<string, string>();
 for (const [path, svg] of Object.entries(RAW)) {

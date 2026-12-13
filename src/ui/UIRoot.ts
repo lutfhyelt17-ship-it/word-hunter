@@ -21,6 +21,7 @@ import { PauseOverlay } from './PauseOverlay';
 import { ResultPanel } from './ResultPanel';
 import { SettingsScreen } from './SettingsScreen';
 import { Toast } from './Toast';
+import { VoiceController } from './VoiceController';
 import { VocabularyReviewScreen } from './VocabularyReviewScreen';
 
 /**
@@ -44,6 +45,7 @@ export class UIRoot {
   readonly levels: LevelSelectScreen;
   readonly settingsScreen: SettingsScreen;
   readonly rotate: RotatePrompt;
+  readonly voiceMode: VoiceController;
   /** Ada permainan yang sedang berlangsung di arena (bukan latar menu). */
   private playing = false;
   /** Permainan dijeda otomatis oleh RotatePrompt. */
@@ -74,6 +76,7 @@ export class UIRoot {
     this.answer = new ChoicePanel();
     this.reveal = new WordReveal();
     this.toast = new Toast();
+    this.voiceMode = new VoiceController(this.answer, undefined, (html) => this.toast.show(html, 3600));
     this.pause = new PauseOverlay(() => this.setPaused(false));
     this.result = new ResultPanel((mode, levelId) => {
       // Level Adventure selalu lewat LearnScreen dulu (ulang lihat 10 kata

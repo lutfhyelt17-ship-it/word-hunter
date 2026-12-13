@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="cb-fur" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#b98356"/>
+      <stop offset="0.5" stop-color="#8a5a34"/>
+      <stop offset="1" stop-color="#5a3620"/>
+    </linearGradient>
+    <linearGradient id="cb-snout" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb3b0"/>
+      <stop offset="1" stop-color="#e07e7e"/>
+    </linearGradient>
+    <linearGradient id="cb-hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9dde4"/>
+    </linearGradient>
+    <linearGradient id="cb-apron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfdfd"/>
+      <stop offset="1" stop-color="#cdd3da"/>
+    </linearGradient>
+    <linearGradient id="cb-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef2f6"/>
+      <stop offset="1" stop-color="#97a2ad"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 250c0-44 34-72 82-72s82 28 82 72z" fill="url(#cb-fur)"/>
+    <path d="M92 250c-4-34 12-54 36-54s40 20 36 54z" fill="url(#cb-apron)"/>
+    <path d="M78 148c0-34 22-58 50-58s50 24 50 58c0 30-22 48-50 48s-50-18-50-48z" fill="url(#cb-fur)"/>
+    <path d="M74 112 56 78l30 10z" fill="url(#cb-fur)"/>
+    <path d="M182 112 200 78l-30 10z" fill="url(#cb-fur)"/>
+  </g>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round">
+    <path d="M70 86c-6-22 4-38 22-36-6-16 8-28 22-22 6-12 22-14 30-4 14-6 28 4 26 18 16 0 22 18 12 32 8 8 6 22-6 26z" fill="url(#cb-hat)"/>
+    <path d="M66 86h124v20H66z" fill="url(#cb-hat)"/>
+  </g>
+  <g stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M196 236 214 150" fill="none" stroke-width="9" stroke="#8a5a2b"/>
+    <ellipse cx="216" cy="138" rx="22" ry="17" fill="url(#cb-steel)"/>
+  </g>
+  <g fill="#ffffff" opacity="0.22">
+    <ellipse cx="104" cy="112" rx="18" ry="9"/>
+    <ellipse cx="90" cy="60" rx="16" ry="12"/>
+  </g>
+</svg>

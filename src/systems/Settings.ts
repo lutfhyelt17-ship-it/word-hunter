@@ -10,9 +10,13 @@ export interface SettingsData {
   sfxVolume: number;
   /** Volume musik (0–1) — dipakai mulai Tahap 8. */
   musicVolume: number;
+  /** Cara menjawab: 'choice' = pilih tombol (klasik), 'voice' = ucapkan jawabannya. */
+  answerMode: AnswerMode;
 }
 
-export const DEFAULT_SETTINGS: SettingsData = { muted: false, voiceVolume: 1, sfxVolume: 0.8, musicVolume: 0.5 };
+export type AnswerMode = 'choice' | 'voice';
+
+export const DEFAULT_SETTINGS: SettingsData = { muted: false, voiceVolume: 1, sfxVolume: 0.8, musicVolume: 0.5, answerMode: 'choice' };
 
 const clamp01 = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
 
@@ -30,6 +34,7 @@ export class Settings {
       voiceVolume: clamp01(raw.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
       sfxVolume: clamp01(raw.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
       musicVolume: clamp01(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),
+      answerMode: raw.answerMode === 'voice' ? 'voice' : 'choice',
     };
   }
 

@@ -102,7 +102,7 @@ export class PronunciationManager {
    * Ucapkan kata. Promise selesai saat ucapan selesai, gagal, dimatikan,
    * atau setelah batas waktu — mana yang lebih dulu.
    */
-  speak(text: string): Promise<void> {
+  speak(text: string, lang = 'en-US'): Promise<void> {
     const s = this.settings.get();
     if (!this.synth || s.muted || s.voiceVolume <= 0) return Promise.resolve();
     this.stop();
@@ -119,8 +119,9 @@ export class PronunciationManager {
       try {
         if (this.synth!.paused) this.synth!.resume();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        if (this.voice) u.voice = this.voice;
+        u.lang = lang;
+        // Suara pilihan hanya untuk bahasa Inggris; bahasa lain dipilih browser.
+        if (this.voice && lang === 'en-US') u.voice = this.voice;
         u.rate = 0.85; // sedikit pelan agar jelas untuk pelajar
         u.pitch = 1;
         u.volume = s.voiceVolume;

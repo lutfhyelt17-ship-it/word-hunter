@@ -1,6 +1,8 @@
+import { ART_STYLE, saveArtStyle } from '../art/artStyle';
 import { audio } from '../systems/AudioManager';
 import { pronunciation } from '../systems/PronunciationManager';
 import { settings } from '../systems/Settings';
+import { voice } from '../systems/VoiceRecognizer';
 
 /**
  * Layar Pengaturan (Tahap 8): matikan suara, atur volume pengucapan &
@@ -27,6 +29,18 @@ export class SettingsScreen {
           <input type="checkbox" data-set="muted" />
           <span>Matikan semua suara</span>
         </label>
+        <label class="set-row set-toggle">
+          <input type="checkbox" data-set="voiceMode" />
+          <span>🎤 Mode Suara: jawab dengan berbicara (untuk anak yang belum bisa membaca)</span>
+        </label>
+        <p class="set-note set-voice-note"></p>
+        <div class="set-row">
+          <label for="set-style">Gaya gambar</label>
+          <select id="set-style" data-set="artStyle">
+            <option value="faceless">Tanpa wajah (baru)</option>
+            <option value="classic">Klasik (katak & berwajah)</option>
+          </select>
+        </div>
         <div class="set-row">
           <label for="set-voice">Volume pengucapan</label>
           <input id="set-voice" type="range" min="0" max="100" step="5" data-set="voiceVolume" />
@@ -46,6 +60,19 @@ export class SettingsScreen {
     muted.addEventListener('change', () => {
       settings.set({ muted: muted.checked });
       if (!muted.checked) audio.play('click');
+    });
+    const voiceMode = this.el.querySelector<HTMLInputElement>('[data-set="voiceMode"]')!;
+    voiceMode.addEventListener('change', () => {
+      settings.set({ answerMode: voiceMode.checked ? 'voice' : 'choice' });
+      // Jika browser tidak mendukung, pengaturan otomatis dikembalikan.
+      voiceMode.checked = settings.get().answerMode === 'voice';
+    });
+    const style = this.el.querySelector<HTMLSelectElement>('[data-set="artStyle"]')!;
+    style.addEventListener('change', () => {
+      // Gambar dibuat saat game dimuat → ganti gaya = muat ulang halaman
+      // (progres & pengaturan tetap tersimpan).
+      saveArtStyle(style.value === 'classic' ? 'classic' : 'faceless');
+      location.replace(location.pathname);
     });
     for (const key of ['voiceVolume', 'sfxVolume'] as const) {
       const slider = this.el.querySelector<HTMLInputElement>(`[data-set="${key}"]`)!;
@@ -68,7 +95,12 @@ export class SettingsScreen {
     this.el.querySelector<HTMLInputElement>('[data-set="muted"]')!.checked = s.muted;
     this.el.querySelector<HTMLInputElement>('[data-set="voiceVolume"]')!.value = String(Math.round(s.voiceVolume * 100));
     this.el.querySelector<HTMLInputElement>('[data-set="sfxVolume"]')!.value = String(Math.round(s.sfxVolume * 100));
-    this.el.querySelector('.set-note')!.textContent = pronunciation.supported
+    this.el.querySelector<HTMLInputElement>('[data-set="voiceMode"]')!.checked = s.answerMode === 'voice';
+    this.el.querySelector<HTMLSelectElement>('[data-set="artStyle"]')!.value = ART_STYLE;
+    this.el.querySelector('.set-voice-note')!.textContent = voice.supported
+      ? 'Butuh izin mikrofon. Suara dikenali oleh layanan pengenal suara milik browser (mis. Google di Chrome); game ini tidak merekam atau menyimpan suara.'
+      : 'Browser ini belum mendukung pengenalan suara. Buka lewat Chrome (Android / komputer).';
+    this.el.querySelector('.set-note:not(.set-voice-note)')!.textContent = pronunciation.supported
       ? 'Pengucapan memakai suara bawaan browser (en-US).'
       : 'Browser ini tidak mendukung suara ucapan. Coba buka lewat Chrome.';
     this.el.hidden = false;

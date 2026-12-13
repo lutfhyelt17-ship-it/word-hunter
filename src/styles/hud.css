@@ -2389,3 +2389,121 @@ details.res-review > summary {
     font-size: 24px;
   }
 }
+
+/* ======================================================================
+   MODE SUARA (upgrade): mikrofon besar menggantikan 4 tombol pilihan
+   ====================================================================== */
+.choice-grid[hidden],
+.voice-box[hidden],
+.voice-fallback[hidden] {
+  display: none !important;
+}
+.voice-box {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 28px);
+  flex-wrap: nowrap;
+}
+.mic-btn {
+  position: relative;
+  flex: none;
+  height: 100%;
+  max-height: 128px;
+  min-height: 56px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: radial-gradient(circle at 35% 28%, #7be05a, #34a812 62%, #23860a);
+  box-shadow: 0 6px 0 var(--ink), inset 0 0 0 3px #eaff7a, inset 0 8px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.08s;
+}
+.mic-btn svg {
+  width: 56%;
+  height: 56%;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.mic-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink), inset 0 0 0 3px #eaff7a;
+}
+.mic-btn[data-state='idle']:not(:disabled) {
+  animation: micInvite 1.6s ease-in-out infinite;
+}
+.mic-btn[data-state='listening'] {
+  background: radial-gradient(circle at 35% 28%, #ff8a7a, #e8402a 62%, #a81e0e);
+  box-shadow: 0 6px 0 var(--ink), inset 0 0 0 3px #ffb4a0, 0 0 0 0 rgba(255, 90, 70, 0.7);
+  animation: micPulse 1s ease-out infinite;
+}
+.mic-btn[data-state='thinking'] {
+  background: radial-gradient(circle at 35% 28%, #ffe27a, #ffb21a 62%, #f09600);
+  animation: none;
+}
+.mic-btn[data-state='blocked'] {
+  background: linear-gradient(180deg, #9aa0a6, #6b7075);
+  animation: none;
+}
+.mic-wave {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  display: none;
+  gap: 3px;
+  align-items: flex-end;
+  height: 18%;
+}
+.mic-btn[data-state='listening'] .mic-wave {
+  display: flex;
+}
+.mic-wave i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: bottom;
+  animation: micBar 0.7s ease-in-out infinite;
+}
+.mic-wave i:nth-child(2) { animation-delay: 0.1s; }
+.mic-wave i:nth-child(3) { animation-delay: 0.2s; }
+.mic-wave i:nth-child(4) { animation-delay: 0.3s; }
+.mic-wave i:nth-child(5) { animation-delay: 0.4s; }
+.voice-hint {
+  margin: 0;
+  max-width: 46%;
+  color: #fff6dc;
+  font-weight: 800;
+  font-size: clamp(12px, 2.1vw, 20px);
+  line-height: 1.25;
+  text-shadow: 0 2px 0 rgba(43, 26, 14, 0.7);
+}
+.voice-fallback {
+  position: static;
+  flex: none;
+}
+.answer-panel.voice-mode .answer-skip {
+  bottom: calc(100% + 6px);
+}
+@keyframes micInvite {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes micPulse {
+  0% { box-shadow: 0 6px 0 var(--ink), inset 0 0 0 3px #ffb4a0, 0 0 0 0 rgba(255, 90, 70, 0.7); }
+  100% { box-shadow: 0 6px 0 var(--ink), inset 0 0 0 3px #ffb4a0, 0 0 0 26px rgba(255, 90, 70, 0); }
+}
+@keyframes micBar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn,
+  .mic-wave i {
+    animation: none !important;
+  }
+}

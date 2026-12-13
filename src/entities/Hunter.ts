@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { isFaceless } from '../art/artStyle';
 import { HUNTER_ART, HUNTER_POINTS } from '../art/hunterArt';
+import { HUNTER_KID_ART } from '../art/hunterKidArt';
 import { artScale } from '../art/TextureFactory';
 import { addPart, findArt } from './parts';
 
@@ -45,7 +47,8 @@ export class Hunter extends Phaser.GameObjects.Container {
     super(scene, x, y);
     const P = HUNTER_POINTS;
     const feet = P.feet;
-    const A = (k: string) => findArt(HUNTER_ART, k);
+    const set = isFaceless ? HUNTER_KID_ART : HUNTER_ART;
+    const A = (k: string) => findArt(set, k);
 
     this.rig = scene.add.container(0, 0);
     this.add(this.rig);

@@ -17,6 +17,7 @@ import { Target } from '../entities/Target';
 import { configFor, GameSession, type AnswerOutcome, type GameMode } from '../systems/GameSession';
 import { getLevel } from '../systems/Levels';
 import { progress } from '../systems/ProgressStore';
+import { matchSpoken } from '../systems/SpeechMatcher';
 import { pronunciation } from '../systems/PronunciationManager';
 
 export interface ArenaStartData {
@@ -35,6 +36,9 @@ export interface ArenaStartData {
  *           (kecuali Practice; di Practice jawaban benar ditampilkan).
  * Timer berjalan di update() dan berhenti saat pause / animasi tembakan.
  */
+/** Semua kata bahasa Inggris di kurikulum (untuk menolak salah-dengar ke kata lain). */
+const ENGLISH_WORDS: ReadonlySet<string> = new Set(VOCABULARY.map((v) => v.english));
+
 export class ArenaScene extends Phaser.Scene {
   background!: ArenaBackground;
   hunter!: Hunter;
@@ -86,6 +90,7 @@ export class ArenaScene extends Phaser.Scene {
       bus.on('game:resume', () => this.scene.resume()),
       bus.on('answer:choose', ({ id }) => void this.handleChoice(id)),
       bus.on('practice:skip', () => void this.skip()),
+      bus.on('voice:heard', ({ transcripts }) => void this.handleVoice(transcripts)),
       bus.on('debug:anim', ({ name }) => void this.runAnimation(name)),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -173,6 +178,7 @@ export class ArenaScene extends Phaser.Scene {
       const tex = await (key ?? this.loadItem(word));
       if (!this.sys.isActive() && !this.sys.isPaused()) return;
       await this.target.spawn(word.indonesian, tex);
+      this.voiceTries = 0;
       bus.emit('target:shown', { indonesian: word.indonesian });
       bus.emit('question:shown', {
         indonesian: word.indonesian,
@@ -186,6 +192,30 @@ export class ArenaScene extends Phaser.Scene {
   private loadItem(word: VocabEntry): Promise<string> {
     const keep = this.target ? [itemTextureKey(this.session.current.icon)] : [];
     return ensureItemTexture(this.textures, word.icon, getViewport().dpr, keep);
+  }
+
+  /** MODE SUARA: berapa kali kata ini sudah dicoba diucapkan. */
+  private voiceTries = 0;
+
+  /**
+   * MODE SUARA: pemain mengucapkan jawaban. Cocok → sama seperti memilih
+   * jawaban benar. Belum cocok → kesempatan ulang GRATIS satu kali
+   * (suara anak kecil sering salah dikenali); kali kedua dihitung salah.
+   * Di Practice selalu boleh mengulang tanpa batas.
+   */
+  private async handleVoice(transcripts: string[]): Promise<void> {
+    if (this.busy || this.finished || this.session.isOver) return;
+    const current = this.session.current;
+    const result = matchSpoken(current, transcripts, ENGLISH_WORDS);
+    if (result.correct) return void this.handleChoice(current.id);
+    this.voiceTries++;
+    const practice = this.session.config.mode === 'practice';
+    if (practice || this.voiceTries < 2) {
+      bus.emit('voice:retry', { english: current.english, heard: result.heard });
+      return;
+    }
+    const other = this.session.choices.find((c) => c.id !== current.id);
+    if (other) await this.handleChoice(other.id);
   }
 
   /** Pemain menyentuh salah satu pilihan jawaban. */

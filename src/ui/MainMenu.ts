@@ -1,4 +1,5 @@
 import { GAME_SUBTITLE, GAME_TITLE, RULES } from '../config/GameConfig';
+import { settings } from '../systems/Settings';
 import { bus } from '../core/EventBus';
 import { VOCABULARY } from '../data/vocabulary';
 import { progress, wordStatus } from '../systems/ProgressStore';
@@ -50,6 +51,7 @@ export class MainMenu {
           <button type="button" class="btn btn-wood" data-act="review"><span>📖 Vocabulary Review</span></button>
           <button type="button" class="btn btn-wood" data-act="practice"><span>🎯 Latihan Bebas</span></button>
           <button type="button" class="btn btn-wood" data-act="time"><span>⏱️ Time Challenge</span></button>
+          <button type="button" class="btn btn-wood" data-act="voice"><span>🎤 Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
           <button type="button" class="btn btn-wood" data-act="settings"><span>⚙️ Pengaturan</span></button>
         </div>
       </div>
@@ -61,6 +63,12 @@ export class MainMenu {
     on('practice', () => bus.emit('game:start', { mode: 'practice' }));
     on('time', () => bus.emit('game:start', { mode: 'time' }));
     on('settings', () => bus.emit('settings:open', undefined));
+    on('voice', () => {
+      // Mode Suara: anak cukup MENGUCAPKAN jawabannya (tanpa membaca/mengetik).
+      settings.set({ answerMode: settings.get().answerMode === 'voice' ? 'choice' : 'voice' });
+      const label = this.el.querySelector('[data-act="voice"] span')!;
+      label.textContent = `🎤 Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}`;
+    });
     this.el.hidden = false;
     this.el.querySelector<HTMLButtonElement>('[data-act="play"]')?.focus();
   }

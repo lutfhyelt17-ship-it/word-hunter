@@ -75,7 +75,7 @@ const VIEWS = {
   portraitSmall: { viewport: { width: 360, height: 640 }, ...TOUCH },
 };
 
-async function openPage(browser, view, { seed = null, clear = true } = {}) {
+async function openPage(browser, view, { seed = null, clear = true, init = null, query = '' } = {}) {
   const ctx = await browser.newContext({ ...VIEWS[view], deviceScaleFactor: 1 });
   openContexts.add(ctx);
   const page = await ctx.newPage();
@@ -93,7 +93,8 @@ async function openPage(browser, view, { seed = null, clear = true } = {}) {
       { s: seed ? `(${seed.toString()})()` : null, c: clear },
     );
   }
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  if (init) await page.addInitScript(init);
+  await page.goto(BASE + query, { waitUntil: 'networkidle' });
   await page.waitForSelector('.menu-panel', { state: 'visible', timeout: 20000 });
   return { ctx, page, errors };
 }
@@ -380,6 +381,128 @@ async function main() {
     const problems = bad.filter(Boolean);
     expect(problems.length === 0, problems.join('; '));
     expect(errors.length === 0, `console error: ${errors[0]}`);
+  });
+
+  // ───────────── UPGRADE: Mode Suara & gaya faceless ─────────────
+  /** Pengenal suara PALSU: hasilnya diambil dari antrean window.__heard. */
+  const MOCK_RECOGNITION = () => {
+    window.__heard = [];
+    window.__starts = 0;
+    window.SpeechRecognition = class {
+      start() {
+        window.__starts++;
+        setTimeout(() => {
+          const t = window.__heard.shift();
+          if (t === '__silence') { this.onerror?.({ error: 'no-speech' }); this.onend?.(); return; }
+          if (t === '__denied') { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); return; }
+          this.onresult?.({ results: [(t ?? '').split('|').map((x) => ({ transcript: x }))] });
+          this.onend?.();
+        }, 150);
+      }
+      stop() {}
+      abort() {}
+    };
+  };
+  const say = async (page, ...heard) => {
+    await page.evaluate((h) => window.__heard.push(...h), heard);
+    await page.click('.mic-btn', { force: true });
+  };
+  const sessionNow = (page) => arena(page, (sc) => sc.session.state());
+  const waitVoiceReady = (page) =>
+    page.waitForFunction(
+      () => {
+        const p = document.querySelector('.choice-panel.voice-mode');
+        return p && !p.classList.contains('disabled') && p.querySelector('.mic-btn')?.dataset.state === 'idle';
+      },
+      null,
+      { timeout: 20000 },
+    );
+
+  await test('Mode Suara: ucapan benar menembak, salah pertama gratis, salah kedua dihitung salah, hening tanpa hukuman', async () => {
+    const { page, errors } = await openPage(browser, 'laptop', { seed: seedAll, init: MOCK_RECOGNITION });
+    await page.click('[data-act="voice"]');
+    expect((await page.textContent('[data-act="voice"] span')).includes('NYALA'), 'mode suara harus NYALA');
+    await page.click('[data-act="time"]');
+    await waitMode(page, 'time');
+    await waitVoiceReady(page);
+    expect(await page.isHidden('.choice-grid'), 'tombol pilihan harus tersembunyi di mode suara');
+    expect(await page.isVisible('.mic-btn'), 'tombol mikrofon harus terlihat');
+    // hening → tidak ada hukuman
+    await say(page, '__silence');
+    await page.waitForFunction(() => document.querySelector('.mic-btn').dataset.state === 'idle' && window.__starts >= 1);
+    expect((await sessionNow(page)).wrong === 0, 'hening tidak boleh dihitung salah');
+    // salah pertama = gratis (kesempatan ulang)
+    await say(page, 'xylophone');
+    await page.waitForFunction(() => document.querySelector('.tab-text').textContent.includes('Hampir'));
+    expect((await sessionNow(page)).wrong === 0, 'salah pertama harus gratis');
+    // salah kedua = dihitung salah
+    await waitVoiceReady(page);
+    await say(page, 'xylophone');
+    await page.waitForFunction(() => window.__WH__.game.scene.getScene('ArenaScene').session.state().wrong === 1, null, { timeout: 15000 });
+    // benar (lewat salah satu alternatif dengar) = poin
+    await waitReady2(page);
+    const english = await arena(page, (sc) => sc.session.current.english);
+    await say(page, 'blah|' + english);
+    await page.waitForFunction(() => window.__WH__.game.scene.getScene('ArenaScene').session.state().correct === 1, null, { timeout: 15000 });
+    expect(errors.length === 0, `console error: ${errors[0]}`);
+  });
+
+  /** Tunggu soal siap di Mode Suara (tombol mic aktif). */
+  async function waitReady2(page) {
+    await waitVoiceReady(page);
+  }
+
+  await test('Mode Suara: izin mikrofon ditolak → ada tombol kembali ke pilihan tombol', async () => {
+    const { page, errors } = await openPage(browser, 'laptop', { init: MOCK_RECOGNITION });
+    await page.click('[data-act="voice"]');
+    await page.click('[data-act="practice"]');
+    await waitMode(page, 'practice');
+    await waitVoiceReady(page);
+    await say(page, '__denied');
+    await page.waitForSelector('.voice-fallback:not([hidden])');
+    await page.click('.voice-fallback');
+    await waitReady(page);
+    expect(await page.isVisible('.choice-grid'), 'tombol pilihan harus muncul lagi');
+    expect(errors.length === 0, `console error: ${errors[0]}`);
+  });
+
+  await test('Mode Suara: browser tanpa SpeechRecognition → tetap mode pilihan + pemberitahuan', async () => {
+    const { page } = await openPage(browser, 'laptop', {
+      init: () => {
+        delete window.SpeechRecognition;
+        delete window.webkitSpeechRecognition;
+      },
+    });
+    await page.click('[data-act="voice"]');
+    expect((await page.textContent('[data-act="voice"] span')).includes('MATI'), 'harus tetap MATI');
+    await page.waitForSelector('.toast', { state: 'visible', timeout: 5000 });
+    await page.click('[data-act="practice"]');
+    await waitMode(page, 'practice');
+    await waitReady(page);
+  });
+
+  await test('Gaya gambar: default faceless; ?style=classic memuat Boss & katak lama', async () => {
+    const bossMarkup = async (query) => {
+      const { page, errors } = await openPage(browser, 'laptop', { seed: seedAll, query });
+      await startBoss(page, 1, true);
+      const svg = await page.evaluate(() => document.querySelector('.boss-hud svg')?.outerHTML ?? '');
+      const eyeTexture = await arena(page, (sc) => {
+        const c = sc.textures.get('hunter-eyes-open').getSourceImage();
+        const g = c.getContext('2d');
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let ink = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 40) ink++;
+        return ink;
+      });
+      expect(errors.length === 0, `console error: ${errors[0]}`);
+      return { svg, eyeTexture };
+    };
+    const faceless = await bossMarkup('');
+    const classic = await bossMarkup('?style=classic');
+    expect(faceless.svg.length > 100 && !faceless.svg.includes('url(#fg-eye)'), 'Boss faceless tidak boleh punya mata');
+    expect(classic.svg.includes('url(#fg-eye)'), 'Boss classic harus punya mata');
+    expect(faceless.eyeTexture === 0, 'pemburu faceless tidak boleh punya piksel mata');
+    expect(classic.eyeTexture > 1000, 'katak classic harus punya mata');
   });
 
   await browser.close();

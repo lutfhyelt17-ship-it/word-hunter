@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { isFaceless } from './artStyle';
 import { pickResolution, rasterizeMarkup } from './TextureFactory';
 
 /**
@@ -14,6 +15,17 @@ const SOURCES = new Map<string, string>();
 for (const [path, svg] of Object.entries(RAW)) {
   const code = path.slice(path.lastIndexOf('/') + 1, -4);
   SOURCES.set(code, svg);
+}
+
+/**
+ * Gaya "faceless" (default): makhluk hidup (orang, ayam, singa, ...) memakai
+ * versi tanpa wajah dari src/art/items-faceless/. Gambar lain tidak berubah.
+ */
+const RAW_FACELESS = import.meta.glob('./items-faceless/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+if (isFaceless) {
+  for (const [path, svg] of Object.entries(RAW_FACELESS)) {
+    SOURCES.set(path.slice(path.lastIndexOf('/') + 1, -4), svg);
+  }
 }
 
 /** Ukuran gambar di papan target (satuan art), sama dengan TARGET_POINTS.itemSize. */

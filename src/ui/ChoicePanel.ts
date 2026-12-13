@@ -15,7 +15,9 @@ export interface ChoiceItem {
   label: string;
 }
 
-const DEFAULT_TAB = 'Apa bahasa Inggrisnya?';
+const CHOICE_TAB = 'Apa bahasa Inggrisnya?';
+const VOICE_TAB = 'Ucapkan dalam bahasa Inggris!';
+export type MicState = 'idle' | 'listening' | 'thinking' | 'blocked';
 
 export class ChoicePanel {
   readonly el: HTMLElement;
@@ -31,6 +33,12 @@ export class ChoicePanel {
   private waiting = false;
   private tabTimer = 0;
   private onReplay: (() => void) | null = null;
+  private mode: 'choice' | 'voice' = 'choice';
+  private readonly micBtn: HTMLButtonElement;
+  private readonly voiceHint: HTMLElement;
+  private readonly voiceFallback: HTMLButtonElement;
+  private micTap: (() => void) | null = null;
+  private fallbackTap: (() => void) | null = null;
 
   constructor() {
     this.el = document.createElement('section');
@@ -39,16 +47,32 @@ export class ChoicePanel {
     this.el.innerHTML = `
       <div class="answer-tab">
         <button type="button" class="tab-speaker" disabled aria-label="Dengarkan pengucapan">${ICON.speaker}</button>
-        <span class="tab-text" aria-live="polite">${DEFAULT_TAB}</span>
+        <span class="tab-text" aria-live="polite">${CHOICE_TAB}</span>
       </div>
       <button type="button" class="panel-chip answer-skip" hidden>Lewati ⏭</button>
       <div class="choice-grid" role="group"></div>
+      <div class="voice-box" hidden>
+        <button type="button" class="mic-btn" data-state="idle" aria-label="Ketuk lalu ucapkan jawabannya">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5" fill="#fff" stroke="#2b1a0e" stroke-width="2.2"/><path d="M6.5 15 Q6.5 24 16 24 Q25.5 24 25.5 15 M16 24 V29 M11 29 H21" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+        <p class="voice-hint" aria-live="polite"></p>
+        <button type="button" class="voice-fallback panel-chip" hidden>Pakai tombol pilihan</button>
+      </div>
     `;
     this.tab = this.el.querySelector('.answer-tab')!;
     this.tabText = this.el.querySelector('.tab-text')!;
     this.grid = this.el.querySelector('.choice-grid')!;
     this.skipBtn = this.el.querySelector('.answer-skip')!;
     this.replayBtn = this.el.querySelector('.tab-speaker')!;
+    this.micBtn = this.el.querySelector('.mic-btn')!;
+    this.voiceHint = this.el.querySelector('.voice-hint')!;
+    this.voiceFallback = this.el.querySelector('.voice-fallback')!;
+    this.micBtn.addEventListener('click', () => {
+      pronunciation.unlock();
+      if (!this.locked) this.micTap?.();
+    });
+    this.voiceFallback.addEventListener('click', () => this.fallbackTap?.());
 
     this.skipBtn.addEventListener('click', () => {
       if (this.locked) return;
@@ -77,10 +101,52 @@ export class ChoicePanel {
 
     // Keyboard komputer: tombol 1–4 memilih jawaban.
     window.addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || this.mode === 'voice') return;
       const n = Number(e.key);
       if (n >= 1 && n <= 4) this.buttons[n - 1]?.click();
     });
+  }
+
+  private get defaultTab(): string {
+    return this.mode === 'voice' ? VOICE_TAB : CHOICE_TAB;
+  }
+
+  /** Ganti cara menjawab: tombol pilihan (klasik) atau mikrofon (suara). */
+  setMode(mode: 'choice' | 'voice'): void {
+    this.mode = mode;
+    this.el.classList.toggle('voice-mode', mode === 'voice');
+    this.el.querySelector<HTMLElement>('.voice-box')!.hidden = mode !== 'voice';
+    this.grid.hidden = mode === 'voice';
+    this.el.setAttribute('aria-label', mode === 'voice' ? 'Ucapkan jawaban' : 'Pilih jawaban');
+    this.setMicState('idle');
+    this.setTab(this.defaultTab);
+    this.render();
+  }
+
+  get voiceMode(): boolean {
+    return this.mode === 'voice';
+  }
+
+  /** Tombol mikrofon & tombol "Pakai tombol pilihan". */
+  onVoice(tap: () => void, fallback: () => void): void {
+    this.micTap = tap;
+    this.fallbackTap = fallback;
+  }
+
+  /** Status mikrofon + teks petunjuk kecil di bawahnya. */
+  setMicState(state: MicState, hint = ''): void {
+    this.micBtn.dataset.state = state;
+    this.el.dataset.mic = state;
+    this.voiceHint.textContent =
+      hint ||
+      (state === 'listening' ? 'Aku mendengarkan…' : state === 'thinking' ? 'Sebentar ya…' : 'Ketuk 🎤 lalu ucapkan jawabannya');
+    this.voiceFallback.hidden = state !== 'blocked';
+    this.micBtn.setAttribute('aria-pressed', String(state === 'listening'));
+  }
+
+  /** Ganti teks bar pertanyaan sementara (mis. "Hampir! Ulangi ya"). */
+  say(text: string, tone: '' | 'good' | 'bad' = '', resetMs = 0): void {
+    this.setTab(text, tone, resetMs);
   }
 
   private get locked(): boolean {
@@ -102,7 +168,7 @@ export class ChoicePanel {
       this.grid.append(b);
       return b;
     });
-    this.setTab(DEFAULT_TAB);
+    this.setTab(this.defaultTab);
     this.render();
   }
 
@@ -162,7 +228,7 @@ export class ChoicePanel {
     clearTimeout(this.tabTimer);
     this.tabText.textContent = text;
     this.tab.dataset.tone = tone;
-    if (resetMs) this.tabTimer = window.setTimeout(() => this.setTab(DEFAULT_TAB), resetMs);
+    if (resetMs) this.tabTimer = window.setTimeout(() => this.setTab(this.defaultTab), resetMs);
   }
 
   private render(): void {
