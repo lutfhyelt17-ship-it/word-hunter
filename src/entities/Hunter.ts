@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { isFaceless } from '../art/artStyle';
 import { HUNTER_ART, HUNTER_POINTS } from '../art/hunterArt';
-import { HUNTER_KID_ART } from '../art/hunterKidArt';
+import { HUNTER_KID_ART, HUNTER_KID_POINTS } from '../art/hunterKidArt';
 import { artScale } from '../art/TextureFactory';
 import { addPart, findArt } from './parts';
 
@@ -45,7 +45,8 @@ export class Hunter extends Phaser.GameObjects.Container {
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
-    const P = HUNTER_POINTS;
+    // Gaya faceless memakai titik poros milik hero anak berpeci.
+    const P = isFaceless ? HUNTER_KID_POINTS : HUNTER_POINTS;
     const feet = P.feet;
     const set = isFaceless ? HUNTER_KID_ART : HUNTER_ART;
     const A = (k: string) => findArt(set, k);
