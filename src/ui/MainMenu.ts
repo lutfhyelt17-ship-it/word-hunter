@@ -48,9 +48,9 @@ export class MainMenu {
         </div>
         <div class="menu-buttons">
           <button type="button" class="btn btn-green btn-big" data-act="play"><span>▶ MAIN</span></button>
-          <button type="button" class="btn btn-wood" data-act="review"><span>📖 Vocabulary Review</span></button>
+          <button type="button" class="btn btn-wood" data-act="review"><span>📖 Ulang Kosakata</span></button>
           <button type="button" class="btn btn-wood" data-act="practice"><span>🎯 Latihan Bebas</span></button>
-          <button type="button" class="btn btn-wood" data-act="time"><span>⏱️ Time Challenge</span></button>
+          <button type="button" class="btn btn-wood" data-act="time"><span>⏱️ Tantangan Waktu</span></button>
           <button type="button" class="btn btn-wood" data-act="voice"><span>🎤 Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
           <button type="button" class="btn btn-wood" data-act="settings"><span>⚙️ Pengaturan</span></button>
         </div>

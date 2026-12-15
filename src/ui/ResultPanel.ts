@@ -86,7 +86,7 @@ export class ResultPanel {
         <div class="res-stars" aria-label="${s.stars} dari 3 bintang">${stars}</div>
         <div class="res-score">
           <span>SCORE</span><b>${s.score}</b>
-          ${r.newHighScore ? '<em class="res-best">NEW BEST!</em>' : `<small>Terbaik: ${Math.max(r.previousHigh, s.score)}</small>`}
+          ${r.newHighScore ? '<em class="res-best">REKOR BARU!</em>' : `<small>Terbaik: ${Math.max(r.previousHigh, s.score)}</small>`}
         </div>
         <dl class="res-stats">
           <div><dt>Benar</dt><dd>${s.correct}</dd></div>
@@ -123,7 +123,7 @@ export class ResultPanel {
     this.el.querySelector('[data-act="review"]')!.addEventListener('click', () => bus.emit('review:open', undefined));
     this.el.querySelector('[data-act="menu"]')!.addEventListener('click', () => bus.emit('menu:open', undefined));
     this.el.hidden = false;
-    this.el.querySelector<HTMLButtonElement>('[data-act]')?.focus();
+    this.el.querySelector<HTMLButtonElement>('[data-act]')?.focus({ preventScroll: true });
   }
 }
 

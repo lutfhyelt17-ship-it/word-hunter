@@ -18,7 +18,7 @@ export class PauseOverlay {
     this.el.setAttribute('aria-label', 'Permainan dijeda');
     this.el.innerHTML = `
       <div class="wood-panel pause-panel">
-        <h2 class="panel-title">PAUSED</h2>
+        <h2 class="panel-title">ISTIRAHAT</h2>
         <div class="sound-row">
           <button type="button" class="sound-toggle" aria-pressed="false"></button>
           <label class="sound-volume">
@@ -29,7 +29,7 @@ export class PauseOverlay {
         </div>
         <p class="sound-note" hidden>Browser ini tidak mendukung suara ucapan. Game tetap bisa dimainkan.</p>
         <div class="pause-buttons">
-          <button type="button" class="btn btn-green" data-action="resume">${ICON.play}<span>RESUME</span></button>
+          <button type="button" class="btn btn-green" data-action="resume">${ICON.play}<span>LANJUT</span></button>
           <button type="button" class="btn btn-wood" data-action="menu"><span>🏠 MENU</span></button>
         </div>
       </div>

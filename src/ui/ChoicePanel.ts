@@ -179,7 +179,7 @@ export class ChoicePanel {
     chosen?.classList.remove('picked');
     if (correct) {
       chosen?.classList.add('correct');
-      this.setTab('CORRECT! ✓', 'good');
+      this.setTab('BENAR! ✓', 'good');
       return;
     }
     if (chosen) {
@@ -193,7 +193,7 @@ export class ChoicePanel {
     } else {
       right?.classList.add('reveal');
     }
-    this.setTab('WRONG ANSWER ✗', 'bad', retry ? 1600 : 0);
+    this.setTab('HAMPIR! Lihat yang hijau 👉', 'bad', retry ? 1600 : 0);
     this.render();
   }
 

@@ -21,9 +21,9 @@ export class HitPopup {
     const el = document.createElement('div');
     el.className = crit ? 'hit-popup crit-popup' : 'hit-popup';
     el.setAttribute('role', 'status');
-    const combo = streak >= 3 ? `<span class="hit-streak">🔥 ${streak}x STREAK!</span>` : '';
-    const title = crit ? 'CRITICAL<br>HIT!' : 'PERFECT<br>HIT!';
-    el.innerHTML = `${BURST}<span class="hit-title">${title}</span><span class="hit-points">+${points} POINTS</span>${combo}`;
+    const combo = streak >= 3 ? `<span class="hit-streak">🔥 ${streak}x berturut-turut!</span>` : '';
+    const title = crit ? 'LUAR<br>BIASA!' : 'HEBAT!';
+    el.innerHTML = `${BURST}<span class="hit-title">${title}</span><span class="hit-points">+${points} poin</span>${combo}`;
     this.place(el, x, y);
   }
 
@@ -38,7 +38,7 @@ export class HitPopup {
       : life
         ? `<span class="wrong-answer">${life}</span>`
         : '';
-    el.innerHTML = `<span class="wrong-title">WRONG<br>ANSWER!</span>${extra}`;
+    el.innerHTML = `<span class="wrong-title">HAMPIR!</span>${extra}`;
     if (correctAnswer) el.querySelector('.wrong-answer b')!.textContent = correctAnswer.toUpperCase();
     this.place(el, x, y, correctAnswer ? 3200 : 2000);
   }

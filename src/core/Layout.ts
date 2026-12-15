@@ -125,7 +125,7 @@ export function computeLayout(width: number, height: number, safeTop = 0): Arena
 function landscape(w: number, h: number, compact: boolean, hudHeight: number): ArenaLayout {
   // ---- Panel jawaban bawah ----
   const cols: 2 | 4 = h < 560 ? 4 : 2;
-  const buttonHeight = Math.round(cols === 4 ? clamp(h * 0.12, 44, 56) : clamp(h * 0.085, 50, 76));
+  const buttonHeight = Math.round(cols === 4 ? clamp(h * 0.16, 56, 64) : clamp(h * 0.085, 50, 76));
   const tabHeight = Math.round(cols === 4 ? 32 : clamp(h * 0.052, 36, 58));
   const gap = cols === 4 ? 8 : 10;
   const padTop = Math.round(tabHeight / 2 + 8);

@@ -2518,3 +2518,54 @@ details.res-review > summary {
   max-width: 100%;
   font: inherit;
 }
+
+/* ============ Usulan UX anak (prototipe) ============
+   Sumber: NN/g (target sentuh besar untuk anak), Google "Building for kids"
+   (target besar, petunjuk visual ke jawaban benar), Material (min. 48dp). */
+.tab-speaker {
+  min-width: 44px;
+  min-height: 44px;
+}
+.btn-close {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+#ui-root .answer-skip,
+#ui-root.compact .panel-chip {
+  min-height: 44px;
+}
+.level-card-buttons .btn {
+  min-height: 48px;
+}
+/* Jawaban benar setelah salah: berdenyut + panah penunjuk (bukan teks). */
+.choice-panel .choice-btn.reveal,
+.choice-btn.hint {
+  animation: reveal-pulse 0.8s ease-in-out infinite alternate;
+}
+.choice-panel .choice-btn.reveal::after,
+.choice-btn.hint::after {
+  content: '👆';
+  position: absolute;
+  bottom: -18px;
+  right: 10px;
+  font-size: 30px;
+  animation: reveal-point 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes reveal-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+@keyframes reveal-point {
+  from { translate: 0 0; }
+  to { translate: 0 -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice-panel .choice-btn.reveal,
+  .choice-btn.hint,
+  .choice-panel .choice-btn.reveal::after,
+  .choice-btn.hint::after {
+    animation: none;
+  }
+}
