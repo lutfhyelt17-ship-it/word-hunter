@@ -85,10 +85,20 @@ Catatan teknis:
 - Akurasi pengenalan suara anak kecil tidak sempurna dan tidak bisa diuji otomatis di sini (tes memakai pengenal suara tiruan); uji langsung di HP Android.
 
 ### Tampilan tanpa wajah (faceless)
-- Pemain = **anak kecil bersorban** yang memegang senjata, wajah polos (`src/art/hunterKidArt.ts`; rig & animasi sama dengan katak). Perasaan ditunjukkan lewat gerak tubuh, pipi merah (senang), dan tetes keringat (sedih).
+- Pemain = **anak muslim chibi berpeci putih** (baju koko, syal krem, tas petualang, senjata futuristik), wajah polos (`src/art/hunterKidArt.ts`; titik poros sendiri `HUNTER_KID_POINTS`, animasi sama dengan katak). Perasaan ditunjukkan lewat gerak tubuh, pipi merah (senang), dan tetes keringat (sedih).
 - 10 Boss dan ilustrasi makhluk hidup (orang, ayam, singa) dibuat tanpa wajah. Dihasilkan skrip `node scripts/make-faceless-art.mjs` ke `src/art/bosses-faceless/` dan `src/art/items-faceless/`; file asli tidak diubah.
 - Pengecualian yang disengaja: gambar **mata, telinga, hidung, mulut** sebagai kosakata anggota tubuh tetap utuh, karena gambar itulah yang diajarkan.
 - Pemilihan gaya: `src/art/artStyle.ts`.
+
+### Ramah anak (berdasarkan audit UX)
+Rujukan: NN/g *Children's UX* (target sentuh besar), Google *Building for kids* (suara + gambar + teks, petunjuk visual ke jawaban benar, ikon), Android *touch target* 48dp, Google Play *Teacher Approved*, riset umpan balik game edukasi (Harvard Reach Every Reader, UCL).
+- Tombol jawaban di HP lebih tinggi; tombol kecil (speaker, tutup, lewati, level) minimal 44–48 px.
+- Salah → **"HAMPIR!"**, tombol jawaban benar berdenyut & ditunjuk 👆 (bukan stempel teks Inggris). Aturan nyawa tidak berubah.
+- Label antarmuka berbahasa Indonesia; bahasa Inggris hanya untuk kata pelajaran.
+- Menu Utama berupa **ikon besar**; setiap tombol menu & level **membacakan namanya**.
+- **Soal dibacakan** ("Kucing. Apa bahasa Inggrisnya?") di mode tombol — bisa dimatikan di Pengaturan (`src/ui/PromptReader.ts`).
+- Layar hasil terbuka dari atas (bintang & skor terlihat), judul Hunt = "HUNT BERHASIL!", keterangan arti "Kata Dikuasai".
+- Layar Belajar: tombol **MULAI** selalu terlihat, kartu bisa digulir.
 
 ## Progres
 

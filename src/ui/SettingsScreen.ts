@@ -34,6 +34,10 @@ export class SettingsScreen {
           <span>🎤 Mode Suara: jawab dengan berbicara (untuk anak yang belum bisa membaca)</span>
         </label>
         <p class="set-note set-voice-note"></p>
+        <label class="set-row set-toggle">
+          <input type="checkbox" data-set="readPrompt" />
+          <span>🗣️ Bacakan soal (Bahasa Indonesia) saat soal muncul</span>
+        </label>
         <div class="set-row">
           <label for="set-style">Gaya gambar</label>
           <select id="set-style" data-set="artStyle">
@@ -67,6 +71,8 @@ export class SettingsScreen {
       // Jika browser tidak mendukung, pengaturan otomatis dikembalikan.
       voiceMode.checked = settings.get().answerMode === 'voice';
     });
+    const readPrompt = this.el.querySelector<HTMLInputElement>('[data-set="readPrompt"]')!;
+    readPrompt.addEventListener('change', () => settings.set({ readPrompt: readPrompt.checked }));
     const style = this.el.querySelector<HTMLSelectElement>('[data-set="artStyle"]')!;
     style.addEventListener('change', () => {
       // Gambar dibuat saat game dimuat → ganti gaya = muat ulang halaman
@@ -96,6 +102,7 @@ export class SettingsScreen {
     this.el.querySelector<HTMLInputElement>('[data-set="voiceVolume"]')!.value = String(Math.round(s.voiceVolume * 100));
     this.el.querySelector<HTMLInputElement>('[data-set="sfxVolume"]')!.value = String(Math.round(s.sfxVolume * 100));
     this.el.querySelector<HTMLInputElement>('[data-set="voiceMode"]')!.checked = s.answerMode === 'voice';
+    this.el.querySelector<HTMLInputElement>('[data-set="readPrompt"]')!.checked = s.readPrompt;
     this.el.querySelector<HTMLSelectElement>('[data-set="artStyle"]')!.value = ART_STYLE;
     this.el.querySelector('.set-voice-note')!.textContent = voice.supported
       ? 'Butuh izin mikrofon. Suara dikenali oleh layanan pengenal suara milik browser (mis. Google di Chrome); game ini tidak merekam atau menyimpan suara.'

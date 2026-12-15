@@ -34,7 +34,7 @@ export class LearnScreen {
         <p class="learn-hint">Ketuk kartu untuk mendengar pengucapannya 🔊</p>
         <div class="learn-grid"></div>
         <button type="button" class="btn btn-green learn-start">
-          ${ICON.play}<span>MULAI VOCABULARY HUNT</span>
+          ${ICON.play}<span>MULAI BERBURU KATA</span>
         </button>
       </div>
     `;

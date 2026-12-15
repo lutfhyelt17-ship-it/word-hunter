@@ -2569,3 +2569,95 @@ details.res-review > summary {
     animation: none;
   }
 }
+
+/* Layar Belajar: kartu bisa digulir, tombol MULAI selalu terlihat di bawah. */
+.learn-panel {
+  overflow: hidden;
+}
+.learn-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+}
+.learn-start {
+  flex: none;
+  min-height: 52px;
+}
+.res-note {
+  display: block;
+  font-size: 10px;
+  opacity: 0.75;
+  font-weight: 700;
+}
+
+/* Menu Utama berbasis ikon besar (untuk anak yang belum lancar membaca). */
+.menu-buttons.menu-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.menu-tiles .btn-big {
+  grid-column: 1 / -1;
+}
+.menu-tiles .menu-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 82px;
+  padding: 6px 4px;
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: normal;
+  text-align: center;
+}
+.menu-tiles .tile-ic {
+  font-style: normal;
+  font-size: 32px;
+  line-height: 1;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .menu-tiles .menu-tile {
+    min-height: 72px;
+    font-size: 11px;
+    padding: 4px 3px;
+  }
+  .menu-tiles .tile-ic {
+    font-size: 26px;
+  }
+}
+
+/* Peta Level: judul & ikon kategori lebih besar, info kecil disembunyikan di HP. */
+.level-card-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 21px;
+}
+.level-card-info h3 small {
+  font-size: 14px;
+}
+.level-cat-ic {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 2px;
+}
+.level-cat-ic svg {
+  width: 100%;
+  height: 100%;
+}
+.level-stars {
+  font-size: 16px;
+}
+@media (max-height: 560px) {
+  .level-card-extra {
+    display: none;
+  }
+}

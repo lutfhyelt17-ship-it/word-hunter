@@ -1,4 +1,4 @@
-import { RULES } from '../config/GameConfig';
+import { MASTERY, RULES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
 import { getBoss } from '../data/bosses';
 import { getBadge } from '../data/badges';
@@ -52,7 +52,7 @@ export class ResultPanel {
   show(s: SessionSummary, r: RecordResult): void {
     const boss = s.mode === 'boss' && s.levelId !== null ? getBoss(s.levelId) : null;
     let title = TITLES[s.reason] ?? 'SELESAI';
-    if (s.mode === 'level' && s.reason === 'cleared') title = `KATA DIKUASAI!`;
+    if (s.mode === 'level' && s.reason === 'cleared') title = `HUNT BERHASIL!`;
     if (s.mode === 'boss' && s.reason === 'cleared') title = `LEVEL ${s.levelId} CLEAR!`;
     const stars = [0, 1, 2]
       .map((i) => `<span class="res-star ${i < s.stars ? 'on' : ''}" style="--i:${i}">${ICON.star}</span>`)
@@ -95,7 +95,7 @@ export class ResultPanel {
           <div><dt>Streak Terbaik</dt><dd>${s.bestStreak}</dd></div>
           ${avgSec ? `<div><dt>Rata-rata Jawab</dt><dd>${avgSec} dtk</dd></div>` : ''}
           ${s.questionTotal ? `<div><dt>Soal Dikerjakan</dt><dd>${s.correct + s.wrong}/${s.questionTotal}</dd></div>` : ''}
-          <div><dt>Kata Dikuasai</dt><dd>${mastered.length}/${s.seen.length}</dd></div>
+          <div title="Kata dikuasai = dijawab benar minimal ${MASTERY.masteredCorrect}× dengan akurasi tinggi"><dt>Kata Dikuasai</dt><dd>${mastered.length}/${s.seen.length}</dd><small class="res-note">benar ${MASTERY.masteredCorrect}× = dikuasai</small></div>
         </dl>
         ${r.coinsEarned > 0 ? `<p class="res-coins">🪙 +${r.coinsEarned} koin</p>` : ''}
         ${badges ? `<ul class="res-badges">${badges}</ul>` : ''}

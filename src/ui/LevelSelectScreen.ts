@@ -1,3 +1,6 @@
+import { getItemSvgMarkup } from '../art/itemArt';
+import { pronunciation } from '../systems/PronunciationManager';
+import { settings } from '../systems/Settings';
 import { getBossSvgMarkup } from '../art/bossArt';
 import { RULES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
@@ -36,6 +39,8 @@ export class LevelSelectScreen {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-level]');
       if (!btn || btn.disabled) return;
       const levelId = Number(btn.dataset.level);
+      // Bacakan pilihan (Bahasa Indonesia) untuk anak yang belum lancar membaca.
+      if (btn.dataset.say && !settings.get().muted) void pronunciation.speak(btn.dataset.say, 'id-ID');
       if (btn.dataset.kind === 'boss') bus.emit('boss:preview', { levelId });
       else bus.emit('level:preview', { levelId });
     });
@@ -69,16 +74,16 @@ export class LevelSelectScreen {
         return `<article class="level-card ${locked ? 'locked' : ''}">
           <div class="level-card-art">${locked ? '<span class="level-lock">🔒</span>' : (getBossSvgMarkup(boss.icon) ?? '')}</div>
           <div class="level-card-info">
-            <h3>Level ${lv} <small>${esc(label.id)}</small></h3>
+            <h3><span class="level-cat-ic" aria-hidden="true">${getItemSvgMarkup(words[0].icon) ?? ''}</span>Level ${lv} <small>${esc(label.id)}</small></h3>
             <p class="level-card-meta">
               <span class="${p?.huntCleared ? 'done' : ''}">${p?.huntCleared ? '✓' : '○'} Hunt</span>
               <span class="${p?.bossCleared ? 'done' : ''}">${p?.bossCleared ? '✓' : '○'} ${esc(boss.name)}</span>
               <span class="level-stars">${stars}</span>
             </p>
-            <p class="level-card-meta"><small>${mastered}/${words.length} kata dikuasai · Boss: ${bossQuestionCount(lv)} soal</small></p>
+            <p class="level-card-meta level-card-extra"><small>${mastered}/${words.length} kata dikuasai · Boss: ${bossQuestionCount(lv)} soal</small></p>
             <div class="level-card-buttons">
-              <button type="button" class="btn btn-green" data-level="${lv}" data-kind="hunt" ${locked ? 'disabled' : ''}><span>📚 Belajar &amp; Hunt</span></button>
-              <button type="button" class="btn btn-shoot" data-level="${lv}" data-kind="boss" ${locked || !p?.huntCleared ? 'disabled' : ''}><span>👹 Boss</span></button>
+              <button type="button" class="btn btn-green" data-level="${lv}" data-kind="hunt" data-say="Level ${lv}, ${esc(label.id)}" ${locked ? 'disabled' : ''}><span>📚 Belajar &amp; Hunt</span></button>
+              <button type="button" class="btn btn-shoot" data-level="${lv}" data-kind="boss" data-say="Lawan boss ${esc(boss.name)}" ${locked || !p?.huntCleared ? 'disabled' : ''}><span>👹 Boss</span></button>
             </div>
             ${locked ? `<p class="level-hint">Kalahkan Boss Level ${lv - 1} untuk membuka.</p>` : ''}
             ${!locked && !p?.huntCleared ? '<p class="level-hint">Selesaikan Hunt dulu untuk membuka Boss.</p>' : ''}

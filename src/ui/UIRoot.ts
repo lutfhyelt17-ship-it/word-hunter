@@ -21,6 +21,7 @@ import { PauseOverlay } from './PauseOverlay';
 import { ResultPanel } from './ResultPanel';
 import { SettingsScreen } from './SettingsScreen';
 import { Toast } from './Toast';
+import { PromptReader } from './PromptReader';
 import { VoiceController } from './VoiceController';
 import { VocabularyReviewScreen } from './VocabularyReviewScreen';
 
@@ -76,6 +77,7 @@ export class UIRoot {
     this.answer = new ChoicePanel();
     this.reveal = new WordReveal();
     this.toast = new Toast();
+    new PromptReader(() => this.playing && !this.anyScreenOpen);
     this.voiceMode = new VoiceController(this.answer, undefined, (html) => this.toast.show(html, 3600));
     this.pause = new PauseOverlay(() => this.setPaused(false));
     this.result = new ResultPanel((mode, levelId) => {
