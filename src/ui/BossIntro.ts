@@ -53,7 +53,7 @@ export class BossIntro {
     this.el.querySelector('.boss-hp-count')!.textContent = String(questions);
     this.el.querySelector('.boss-brief')!.textContent =
       `${questions} soal diambil dari ${wordsUpTo(levelId).length} kata Level 1–${levelId}. ` +
-      'Kata yang masih sering salah lebih sering muncul.';
+      'Tiga jawaban benar beruntun memberi serangan ganda. Di fase akhir, baca kata dahulu sebelum gambar muncul.';
     this.el.querySelector<HTMLInputElement>('.boss-practice-check')!.checked = false;
     this.el.hidden = false;
   }

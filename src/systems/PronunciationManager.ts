@@ -102,7 +102,7 @@ export class PronunciationManager {
    * Ucapkan kata. Promise selesai saat ucapan selesai, gagal, dimatikan,
    * atau setelah batas waktu — mana yang lebih dulu.
    */
-  speak(text: string, lang = 'en-US'): Promise<void> {
+  speak(text: string, lang = 'en-US', onFail?: () => void): Promise<void> {
     const s = this.settings.get();
     if (!this.synth || s.muted || s.voiceVolume <= 0) return Promise.resolve();
     this.stop();
@@ -115,7 +115,8 @@ export class PronunciationManager {
         window.clearTimeout(timer);
         resolve();
       };
-      const timer = window.setTimeout(finish, MAX_WAIT_MS);
+      const fail = () => { if (!done && my === this.token) onFail?.(); finish(); };
+      const timer = window.setTimeout(fail, MAX_WAIT_MS);
       try {
         if (this.synth!.paused) this.synth!.resume();
         const u = new SpeechSynthesisUtterance(text);
@@ -126,11 +127,11 @@ export class PronunciationManager {
         u.pitch = 1;
         u.volume = s.voiceVolume;
         u.onend = finish;
-        u.onerror = finish;
+        u.onerror = fail;
         if (my !== this.token) return finish();
         this.synth!.speak(u);
       } catch {
-        finish();
+        fail();
       }
     });
   }

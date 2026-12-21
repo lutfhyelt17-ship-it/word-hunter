@@ -118,3 +118,74 @@
  .lexoria-home.menu-panel{max-height:70dvh;overflow:auto}
 }
 @media(orientation:landscape) and (max-height:560px){.hunter-cover{left:1%;width:24%}}
+
+/* Misi Kata */
+.lexoria-home .menu-tile[data-act=voice]{grid-column:auto;flex-direction:column}
+.review-example{flex-basis:100%;color:#204f45;font-weight:800;font-size:14px}
+.menu-overlay:has(.quest){place-items:center;background:linear-gradient(#092d3399,#0a2c2dc9),var(--forest) center/cover}
+.quest{color:#f9f6e8;width:min(780px,100%);min-width:0;max-height:91dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(12px,3vw,30px);background:linear-gradient(145deg,#1e554a,#0c302f);box-shadow:0 14px 46px #00262277;border:1px solid #d2ffde52;border-radius:24px;text-align:center;font:800 16px/1.35 var(--font-body);text-shadow:none}
+.quest header,.qpick{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.quest header{border-bottom:1px solid #d9ffed40;padding-bottom:12px}
+.quest header strong{font:normal clamp(19px,3vw,30px) var(--font-display);color:#ffda87}
+.quest header span{font-size:13px;color:#aeebd6}
+.quest button,.quest select{font:800 16px/1.2 var(--font-body);color:#183f39;background:#fff7e4;border:1px solid #fffc;border-radius:13px;box-shadow:0 3px #b8c4aa;padding:10px 14px;cursor:pointer;min-height:44px;overflow-wrap:anywhere;touch-action:manipulation}
+.quest button:focus-visible{outline:3px solid #ffd255;outline-offset:3px}
+.quest button:not(:disabled):active{transform:translateY(2px)}
+.quest button:disabled{opacity:.57;cursor:default}
+.quest header button,.quest #hint,.quest #undo{background:#24574e;color:white;box-shadow:none;border-color:#ffffff55}
+.qpick{margin:16px 0;flex-wrap:wrap}
+.qpick select{max-width:100%;min-width:0}
+.qmodes,.qopts,.qcards{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.qmodes button{display:flex;text-align:left;gap:12px;align-items:center}
+.qmodes button:last-child{grid-column:1/-1}
+.quest small{display:block;font-weight:700;font-size:14px;margin-top:4px}
+.qmodes small{color:#42665e}
+.quest-art,.quest-art svg{display:block;width:54px;height:54px;flex-shrink:0}
+.qprompt{font-size:clamp(21px,3vw,32px);margin:15px auto;color:#ffe196}
+.qprompt .quest-art,.qprompt .quest-art svg{margin:auto;width:clamp(90px,22vh,180px);height:clamp(90px,22vh,180px)}
+.quest #listen svg{width:26px;height:26px;vertical-align:middle;margin-right:6px}
+.quest #listen,.quest #next,.quest #check,.quest #retry,.quest #again{background:#ffda83;box-shadow:0 3px #b98438;margin:5px}
+.qopts button{font-size:clamp(16px,2.6vw,23px);min-height:56px}
+.qnote{margin-top:19px;color:#c4fce0}
+.qend svg{width:85px;margin-top:24px}
+.qend h2{color:#ffda83}
+.qcards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qcards button{padding:5px;min-height:82px;font-size:clamp(12px,2vw,19px)}
+.qcards button.back{background:linear-gradient(145deg,#3f8390,#1c515d);color:#ffdc80;font-size:28px}
+.qcards .quest-art,.qcards svg{margin:auto;width:min(100%,74px);height:auto}
+.qcards .picked{outline:3px solid #fdce67}
+.qcards button:disabled{background:#81f4bd;opacity:.78}
+.qcards .miss{background:#ffb090}
+.qletters{letter-spacing:.13em;font-size:clamp(18px,4vw,30px);text-transform:uppercase;overflow-wrap:anywhere}
+.qkeys{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:15px auto}
+.qkeys button{text-transform:uppercase;min-width:44px;font-size:20px;padding:7px}
+@media(max-width:540px){
+ .qmodes button{flex-direction:column;text-align:center;gap:4px;padding:8px 4px;font-size:14px}
+ .qmodes small{font-size:12px}
+ .qcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qcards button{font-size:16px}
+ .qprompt{font-size:21px}
+ .quest header button,.quest header span{font-size:12px;padding:6px}
+ .qopts button{padding:9px 5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .quest{padding:10px 16px;max-height:96dvh}
+ .quest p{margin:7px}
+ .qopts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .qopts button{padding:4px;font-size:15px;min-height:45px}
+ .quest header{padding-bottom:5px}
+ .qprompt{margin:5px auto}
+ .qcards button{min-height:60px}
+ .qcards .quest-art{width:54px}
+ .qnote{margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hunter-cover{animation:hero-breathe 3s ease-in-out infinite;transform-origin:center bottom}
+ @keyframes hero-breathe{50%{transform:scaleY(1.014) rotate(-.5deg)}}
+}
+.quick-mode .hunter-cover{animation:none}
+.rank-result{font:800 15px var(--font-body);color:#173c33;background:#ffdb83;border-radius:12px;padding:7px;margin:4px auto;text-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+ .rank-rise{animation:rankRise .62s ease-out}
+ @keyframes rankRise{0%{transform:translateY(12px) scale(.85);opacity:0}70%{transform:scale(1.04)}100%{transform:none}}
+}

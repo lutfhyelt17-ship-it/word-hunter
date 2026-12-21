@@ -1,3 +1,4 @@
+import { EXAMPLES } from '../data/examples';
 import { pronunciation } from '../systems/PronunciationManager';
 import { ICON } from './icons';
 import { getItemSvgMarkup } from '../art/itemArt';
@@ -130,7 +131,8 @@ function card(w: VocabEntry, s: WordStat | undefined): string {
     <span class="review-word">${esc(w.indonesian)} — <b>${esc(w.english)}</b></span>
     <span class="review-status">${isNewWord(s) ? 'Belum dipelajari' : STATUS_LABEL[status]}</span>
     <button type="button" class="word-speak" data-speak="${esc(w.english)}" aria-label="Dengarkan ${esc(w.english)}">${ICON.speaker}</button>
-    <span class="review-detail">${esc(detail)}</span>
+    <span class="review-example" lang="en">${esc(EXAMPLES[w.id].replace("_",w.english))}</span>
+    <span class="review-detail">${esc(detail)} · ${s?.wrong??0} salah</span>
   </div>`;
 }
 

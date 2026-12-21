@@ -91,6 +91,7 @@ export function emptyProgress(): ProgressData {
 }
 
 export interface RecordResult {
+  bossBonusXP: number;
   newHighScore: boolean;
   previousHigh: number;
   unlockedLevel: number | null;
@@ -215,6 +216,7 @@ export class ProgressStore {
     d.totals.wrong += s.wrong;
 
     let unlockedLevel: number | null = null;
+    let bossBonusXP = 0;
     let coinsEarned = s.correct; // 1 koin per kata benar, mode apapun
 
     if (s.mode === 'level' && s.levelId !== null) {
@@ -233,6 +235,7 @@ export class ProgressStore {
       const bossCleared = prev.bossCleared || s.won;
       d.levels[key] = { ...prev, bossCleared, bossStars: Math.max(prev.bossStars, s.stars) };
       if (s.won) {
+        if (!prev.bossCleared) bossBonusXP = 50;
         coinsEarned += 50 + (s.lives ?? 0) * 10;
         if (!prev.bossCleared && s.levelId < RULES.levelCount && d.unlocked === s.levelId) {
           d.unlocked = s.levelId + 1;
@@ -244,7 +247,7 @@ export class ProgressStore {
     d.coins += coinsEarned;
     const newBadges = this.checkBadges(s);
     this.save();
-    return { newHighScore, previousHigh, unlockedLevel, coinsEarned, newBadges };
+    return { bossBonusXP, newHighScore, previousHigh, unlockedLevel, coinsEarned, newBadges };
   }
 
   /** Cek pencapaian baru setelah satu permainan selesai. */

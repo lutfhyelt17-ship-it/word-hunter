@@ -1,3 +1,5 @@
+import { rank } from '../systems/Rank';
+import { settings } from '../systems/Settings';
 import { MASTERY, RULES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
 import { getBoss } from '../data/bosses';
@@ -50,6 +52,9 @@ export class ResultPanel {
   }
 
   show(s: SessionSummary, r: RecordResult): void {
+    const stats=rank(progress.get());
+    const gain=s.correct*10+r.bossBonusXP;
+    const up=Math.floor((stats.xp-gain)/200)<stats.level-1;
     const boss = s.mode === 'boss' && s.levelId !== null ? getBoss(s.levelId) : null;
     let title = TITLES[s.reason] ?? 'SELESAI';
     if (s.mode === 'level' && s.reason === 'cleared') title = `HUNT BERHASIL!`;
@@ -84,6 +89,7 @@ export class ResultPanel {
         <h2 class="panel-title ${s.reason === 'lives' || s.reason === 'escaped' ? 'bad' : ''}">${title}</h2>
         ${champion ? '<p class="res-champion">🏆 Selamat! Semua level & Boss berhasil ditaklukkan!</p>' : ''}
         <div class="res-stars" aria-label="${s.stars} dari 3 bintang">${stars}</div>
+        <div class="rank-result ${up&&!settings.get().quick?'rank-rise':''}">${up?'Naik level! ' : ''}Hunter Lv ${stats.level} · +${gain} XP${r.bossBonusXP ? ' (termasuk 50 XP kristal)' : ''}</div>
         <div class="res-score">
           <span>SCORE</span><b>${s.score}</b>
           ${r.newHighScore ? '<em class="res-best">REKOR BARU!</em>' : `<small>Terbaik: ${Math.max(r.previousHigh, s.score)}</small>`}

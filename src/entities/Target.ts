@@ -78,6 +78,21 @@ export class Target extends Phaser.GameObjects.Container {
     this.label.setOrigin(0.5);
   }
 
+  /** Read the label first. The clue appears without delaying input. */
+  delayClue(): void {
+    const item=this.item;
+    if (!item) return;
+    const mark=this.scene.add.text(item.x,item.y,'?',{
+      fontFamily:'"Lilita One",sans-serif',fontSize:'142px',color:'#226361'
+    }).setOrigin(.5);
+    this.add(mark);
+    item.setVisible(false);
+    this.scene.time.delayedCall(1050,()=>{
+      mark.destroy();
+      if (this.item===item && item.active) item.setVisible(true);
+    });
+  }
+
   /** Titik tengah gambar kosakata di koordinat dunia (titik bidik). */
   getAimPoint(out = new Phaser.Math.Vector2()): Phaser.Math.Vector2 {
     const base = TARGET_POINTS.base;

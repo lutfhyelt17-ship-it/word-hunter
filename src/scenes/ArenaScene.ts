@@ -188,6 +188,9 @@ export class ArenaScene extends Phaser.Scene {
       const tex = await (key ?? this.loadItem(word));
       if (!this.sys.isActive() && !this.sys.isPaused()) return;
       await this.target.spawn(word.indonesian, tex);
+      const st=this.session.state();
+      if (this.boss && st.bossHp && st.bossMaxHp && st.bossHp/st.bossMaxHp<=.3)
+        this.target.delayClue();
       this.voiceTries = 0;
       bus.emit('target:shown', { indonesian: word.indonesian });
       bus.emit('question:shown', {

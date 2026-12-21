@@ -1,3 +1,5 @@
+import { training } from './Training';
+import { rank } from '../systems/Rank';
 import { GAME_TITLE, RULES } from '../config/GameConfig';
 import { settings } from '../systems/Settings';
 import { pronunciation } from '../systems/PronunciationManager';
@@ -34,6 +36,8 @@ export class MainMenu {
 
   show(): void {
     const d = progress.get();
+    this.el.classList.toggle('quick-mode',settings.get().quick);
+    const stats = rank(d);
     const mastered = VOCABULARY.filter((w) => wordStatus(d.words[w.id]) === 'mastered').length;
     const bossesBeaten = Object.values(d.levels).filter((l) => l.bossCleared).length;
 
@@ -42,10 +46,10 @@ export class MainMenu {
       <div class="menu-panel lexoria-home">
         <div class="menu-head">
           <div class="home-brand">
-            <p class="home-kicker">PETUALANGAN KOSAKATA</p>
+            <p class="home-kicker">HUNTER LV ${stats.level} · ${stats.xp} XP · AKURASI ${stats.accuracy}</p>
             <h1 class="menu-title">${GAME_TITLE}</h1>
             <p class="menu-sub">The Lost Crystals of Lexoria</p>
-            <p class="home-story">Jelajahi 10 dunia, kuasai kata baru, dan kumpulkan kristal pengetahuan.</p>
+            <p class="home-story">${stats.remaining} XP menuju level ${stats.level+1} · 10 XP per jawaban benar</p>
           </div>
           <dl class="menu-stats">
             <div><dt>Wilayah</dt><dd>${d.unlocked}/${RULES.levelCount}</dd></div>
@@ -53,15 +57,16 @@ export class MainMenu {
             <div><dt>Kata dikuasai</dt><dd>${mastered}/${VOCABULARY.length}</dd></div>
             <div><dt>Koin</dt><dd>${ICON.coin} ${d.coins}</dd></div>
           </dl>
-          <div class="home-progress" role="progressbar" aria-label="Kata dikuasai" aria-valuenow="${mastered}" aria-valuemin="0" aria-valuemax="${VOCABULARY.length}"><span style="width:${mastered / VOCABULARY.length * 100}%"></span></div>
+          <div class="home-progress" role="progressbar" aria-label="XP level ini" aria-valuenow="${stats.xp%200}" aria-valuemin="0" aria-valuemax="200"><span style="width:${stats.xp%200/2}%"></span></div>
         </div>
         <div class="menu-buttons menu-tiles">
           <button type="button" class="btn btn-green btn-big" data-act="play" data-say="Ayo main!">${ICON.play}<span>${d.unlocked > 1 ? 'LANJUT PETUALANGAN' : 'MULAI PETUALANGAN'}</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="review" data-say="Ulang kosakata"><i class="tile-ic" aria-hidden="true">📖</i><span>Word Book</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="training"><i class="tile-ic">${ICON.star}</i><span>Misi Kata</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="review" data-say="Ulang kosakata"><i class="tile-ic" aria-hidden="true"><svg viewBox="0 0 32 32" fill="#fee6a3" stroke="#152e27" stroke-width="2"><path d="M16 8Q9 3 2 6V26Q9 23 16 28Q23 23 30 26V6Q23 3 16 8V28"/></svg></i><span>Word Book</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="practice" data-say="Latihan bebas"><i class="tile-ic" aria-hidden="true">${ICON.target}</i><span>Latihan Bebas</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="time" data-say="Tantangan waktu"><i class="tile-ic" aria-hidden="true">${ICON.stopwatch}</i><span>Tantangan Waktu</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="voice" data-say="Mode suara"><i class="tile-ic" aria-hidden="true">🎤</i><span>Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="settings" data-say="Pengaturan"><i class="tile-ic" aria-hidden="true">⚙️</i><span>Pengaturan</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="voice" data-say="Mode suara"><i class="tile-ic" aria-hidden="true">${ICON.speaker}</i><span>Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="settings" data-say="Pengaturan"><i class="tile-ic" aria-hidden="true"><svg viewBox="0 0 32 32" stroke="#ffd984" stroke-width="3" fill="#265b50"><path d="M3 9H29M3 23H29"/><circle cx="10" cy="9" r="4"/><circle cx="22" cy="23" r="4"/></svg></i><span>Pengaturan</span></button>
         </div>
       </div>
     `;
@@ -76,6 +81,7 @@ export class MainMenu {
       });
     };
     on('play', () => bus.emit('levels:open', undefined));
+    on('training', () => training(this.el,()=>this.show()));
     on('review', () => bus.emit('review:open', undefined));
     on('practice', () => bus.emit('game:start', { mode: 'practice' }));
     on('time', () => bus.emit('game:start', { mode: 'time' }));
