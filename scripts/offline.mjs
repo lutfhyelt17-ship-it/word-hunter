@@ -1,8 +1,8 @@
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const files=readdirSync('dist',{recursive:true,withFileTypes:true})
- .filter(f=>f.isFile()&&!f.name.endsWith('.md')&&f.name!=='sw.js')
- .map(f=>(f.parentPath+'/'+f.name).replaceAll('\\','/').replace(/^dist\//,'')).sort();
+ .filter(f=>f.isFile()&&!f.name.startsWith('.')&&!f.name.endsWith('.md')&&f.name!=='sw.js')
+ .map(f=>((f.parentPath??f.path)+'/'+f.name).replaceAll('\\','/').replace(/^dist\//,'')).sort();
 const hash=createHash('sha256');
 for(const f of files) hash.update(f).update(readFileSync('dist/'+f));
 const version=hash.digest('hex').slice(0,18);

@@ -132,7 +132,8 @@ const resultVisible = (page) => page.waitForSelector('.result-overlay:not([hidde
 
 async function startBoss(page, level, practice) {
   await page.click('[data-act="play"]');
-  await page.click(`.level-card:nth-child(${level}) [data-kind="boss"]`);
+  await page.click(`[data-world="${level}"]`);
+  await page.click(`[data-level="${level}"][data-kind="boss"]`);
   if (practice) await page.check('.boss-practice-check');
   await page.click('.boss-start');
   await waitMode(page, 'boss');
@@ -188,11 +189,11 @@ async function layoutProblems(page) {
 
 async function main() {
   if (!BASE) {
-    server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(PORT), '--strictPort'], {
+    server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
       cwd: ROOT,
-      stdio: 'ignore',
+      stdio: ['ignore','ignore','inherit'],
     });
-    BASE = `http://localhost:${PORT}/`;
+    BASE = `http://127.0.0.1:${PORT}/`;
     for (let i = 0; i < 60; i++) {
       try {
         if ((await fetch(BASE)).ok) break;
@@ -202,15 +203,15 @@ async function main() {
       await new Promise((r) => setTimeout(r, 500));
     }
   }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.WH_BROWSER ? {executablePath:process.env.WH_BROWSER,args:['--disable-webgl','--disable-dev-shm-usage']} : {});
   console.log(`WORD HUNTER e2e → ${BASE}\n`);
 
   // 1. Pemain baru: Level 1 dari nol sampai Boss Level 1 kalah → Level 2 terbuka.
   await test('Pemain baru: Learn → Hunt Level 1 → Boss Level 1 → Level 2 terbuka → tersimpan setelah reload', async () => {
     const { page, errors } = await openPage(browser, 'laptop');
     await page.click('[data-act="play"]');
-    expect(await page.isDisabled('.level-card:nth-child(1) [data-kind="boss"]'), 'Boss Level 1 harus terkunci sebelum Hunt');
-    await page.click('.level-card:nth-child(1) [data-kind="hunt"]');
+    expect(await page.isDisabled('[data-level="1"][data-kind="boss"]'), 'Boss Level 1 harus terkunci sebelum Hunt');
+    await page.click('[data-level="1"][data-kind="hunt"]');
     await page.waitForSelector('.learn-card');
     expect((await page.$$('.learn-card')).length === 10, 'LearnScreen harus menampilkan 10 kata');
     await page.click('.learn-start');
@@ -245,7 +246,7 @@ async function main() {
     const hist = Object.values(saved.words).filter((w) => w.seen > 0);
     expect(hist.length >= 10 && hist.every((w) => w.totalMs > 0), 'riwayat jawaban + waktu tiap kata harus tersimpan');
     await page.click('[data-act="play"]');
-    expect(!(await page.isDisabled('.level-card:nth-child(2) [data-kind="hunt"]')), 'Hunt Level 2 harus bisa dimainkan');
+    expect(!(await page.isDisabled('[data-level="2"][data-kind="hunt"]')), 'Hunt Level 2 harus bisa dimainkan');
     expect(errors.length === 0, `console error: ${errors[0]}`);
   });
 
@@ -307,7 +308,7 @@ async function main() {
       seed: () => localStorage.setItem('wordhunter:progress', '{"v":1,"data":{"unlocked":"x","words":{"a":{"seen":-5}},"levels":7'),
     });
     await page.click('[data-act="play"]');
-    expect((await page.$$('.level-card')).length === 10, 'peta level harus tampil');
+    expect((await page.$$('.world-node')).length === 10, 'peta level harus tampil');
     expect(errors.filter((e) => !/storage|JSON|simpan/i.test(e)).length === 0, `console error: ${errors[0]}`);
   });
 
@@ -323,7 +324,8 @@ async function main() {
       await page.click('.hud-pause');
       await page.click('.pause-buttons [data-action="menu"]');
       await page.click('[data-act="play"]');
-      await page.click('.level-card:nth-child(2) [data-kind="hunt"]');
+      await page.click('[data-world="2"]');
+    await page.click('[data-level="2"][data-kind="hunt"]');
       await page.click('.learn-start');
       await waitMode(page, 'level');
       await waitReady(page);
@@ -338,7 +340,8 @@ async function main() {
     const { page, errors } = await openPage(browser, view, { seed: seedAll });
     expect(!(await page.isVisible('.rotate-overlay')), 'menu tidak perlu ajakan memutar');
     await page.click('[data-act="play"]');
-    await page.click('.level-card:nth-child(4) [data-kind="boss"]');
+    await page.click('[data-world="4"]');
+    await page.click('[data-level="4"][data-kind="boss"]');
     await page.click('.boss-start');
     await waitMode(page, 'boss');
     await page.waitForSelector('.rotate-overlay:not([hidden])');

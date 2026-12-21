@@ -228,3 +228,8 @@
  .lexoria-home .menu-buttons{gap:6px}
  .lexoria-home.menu-panel{width:min(670px,78vw)}
 }
+
+/* Player guide consumes the same responsive panel space as Training. */
+.hunter-guide ol{display:grid;gap:12px;text-align:left;line-height:1.5;padding-left:25px;margin:0}
+.hunter-guide li strong{color:#ffe0a3}
+.hunter-guide p{line-height:1.45}

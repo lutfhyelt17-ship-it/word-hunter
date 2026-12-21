@@ -1,4 +1,4 @@
-import { bossCategoryLabel, bossQuestionCount, getBoss } from '../data/bosses';
+import { bossCategoryLabel, bossQuestionCount, bossTimeLimit, getBoss } from '../data/bosses';
 import { getBossSvgMarkup } from '../art/bossArt';
 import { wordsUpTo } from '../data/vocabulary';
 import { ICON } from './icons';
@@ -52,7 +52,7 @@ export class BossIntro {
     const questions = Math.min(bossQuestionCount(levelId), wordsUpTo(levelId).length);
     this.el.querySelector('.boss-hp-count')!.textContent = String(questions);
     this.el.querySelector('.boss-brief')!.textContent =
-      `${questions} soal diambil dari ${wordsUpTo(levelId).length} kata Level 1–${levelId}. ` +
+      `${questions} soal diambil dari ${wordsUpTo(levelId).length} kata Level 1–${levelId}. Waktu ${bossTimeLimit(levelId, false)} detik per soal. ` +
       'Tiga jawaban benar beruntun memberi serangan ganda. Di fase akhir, baca kata dahulu sebelum gambar muncul.';
     this.el.querySelector<HTMLInputElement>('.boss-practice-check')!.checked = false;
     this.el.hidden = false;

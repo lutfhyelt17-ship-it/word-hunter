@@ -36,6 +36,26 @@ export class MainMenu {
     this.el.hidden = true;
   }
 
+  private help(): void {
+    pronunciation.stop();
+    this.el.innerHTML = `<section class="quest hunter-guide" aria-label="Cara bermain">
+      <header><button id="guide-back">‹ Menu</button><strong>Cara Bermain</strong></header>
+      <h2>Petualangan pertamamu</h2>
+      <ol>
+        <li><strong>Pelajari 10 kata.</strong> Buka Peta Lexoria, pilih Wild Forest, lalu sentuh gambar atau speaker untuk mendengar kata.</li>
+        <li><strong>Hunt.</strong> Pilih jawaban bahasa Inggris yang sesuai. Jawaban benar mengisi skor dan XP. Setelah salah, dengarkan jawaban yang benar.</li>
+        <li><strong>Boss Battle.</strong> Jawab tepat untuk mengurangi HP boss. Tiga jawaban benar beruntun memicu serangan kritis. Menang untuk membuka wilayah berikutnya.</li>
+        <li><strong>Latihan tanpa tekanan.</strong> Coba Misi Kata, Word Book, atau Practice Boss tanpa batas waktu soal.</li>
+        <li><strong>Kumpulkan hadiah.</strong> Klaim misi Harian dan gunakan koin di Toko. Kemajuan tersimpan di perangkat ini.</li>
+      </ol>
+      <p>Gunakan Pengaturan untuk mengatur suara dan kecepatan animasi. Mode suara membutuhkan dukungan mikrofon browser.</p>
+      <button id="guide-play">Buka peta petualangan</button>
+    </section>`;
+    this.el.querySelector<HTMLButtonElement>('#guide-back')!.onclick = () => this.show();
+    this.el.querySelector<HTMLButtonElement>('#guide-play')!.onclick = () => bus.emit('levels:open', undefined);
+    this.el.querySelector<HTMLButtonElement>('#guide-back')!.focus();
+  }
+
   show(): void {
     const d = progress.get();
     this.el.classList.toggle('quick-mode',settings.get().quick);
@@ -71,6 +91,7 @@ export class MainMenu {
           <button type="button" class="btn btn-wood menu-tile" data-act="daily"><i class="tile-ic">${ICON.crosshair}</i><span>Harian</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="awards"><i class="tile-ic">${ICON.star}</i><span>Lencana</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="voice" data-say="Mode suara"><i class="tile-ic" aria-hidden="true">${ICON.speaker}</i><span>Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="help"><i class="tile-ic">?</i><span>Cara Bermain</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="settings" data-say="Pengaturan"><i class="tile-ic" aria-hidden="true"><svg viewBox="0 0 32 32" stroke="#ffd984" stroke-width="3" fill="#265b50"><path d="M3 9H29M3 23H29"/><circle cx="10" cy="9" r="4"/><circle cx="22" cy="23" r="4"/></svg></i><span>Pengaturan</span></button>
         </div>
       </div>
@@ -87,6 +108,7 @@ export class MainMenu {
       });
     };
     for(const key of ['shop','daily','awards'])on(key,()=>camp(this.el,key,()=>this.show()));
+    on('help', () => this.help());
     on('play', () => bus.emit('levels:open', undefined));
     on('training', () => training(this.el,()=>this.show()));
     on('review', () => bus.emit('review:open', undefined));

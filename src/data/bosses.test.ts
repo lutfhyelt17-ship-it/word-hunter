@@ -22,9 +22,9 @@ describe('BOSSES', () => {
   });
 
   it('batas waktu per soal menurun sesuai tingkat level, null untuk Practice Boss', () => {
-    expect(bossTimeLimit(1, false)).toBe(5);
-    expect(bossTimeLimit(4, false)).toBe(4);
-    expect(bossTimeLimit(8, false)).toBe(3);
+    expect(bossTimeLimit(1, false)).toBe(12);
+    expect(bossTimeLimit(4, false)).toBe(10);
+    expect(bossTimeLimit(8, false)).toBe(8);
     expect(bossTimeLimit(5, true)).toBeNull();
   });
 });

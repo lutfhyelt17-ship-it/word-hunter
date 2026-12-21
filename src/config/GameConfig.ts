@@ -5,7 +5,7 @@
  */
 export const GAME_TITLE = 'WORD HUNTER';
 export const GAME_SUBTITLE = 'English Vocabulary Shooting Game';
-export const GAME_VERSION = '1.0.0';
+export const GAME_VERSION = '2.0.0';
 
 /** Aturan permainan (dipakai mulai Phase 6). */
 export const RULES = {
@@ -32,7 +32,7 @@ export const BOSS = {
   /** Jumlah soal per level (indeks 0 = Level 1). */
   questions: [10, 15, 20, 25, 30, 35, 40, 45, 50, 50],
   /** Batas waktu menjawab per soal, dalam detik (indeks 0 = Level 1). */
-  timeLimits: [5, 5, 5, 4, 4, 4, 4, 3, 3, 3],
+  timeLimits: [12, 12, 11, 10, 10, 9, 9, 8, 8, 7],
 } as const;
 
 /**
