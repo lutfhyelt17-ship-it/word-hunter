@@ -3,7 +3,6 @@ import { pronunciation } from '../systems/PronunciationManager';
 import { settings } from '../systems/Settings';
 import { ICON } from './icons';
 import { getBossSvgMarkup } from '../art/bossArt';
-import { RULES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
 import { bossQuestionCount, getBoss } from '../data/bosses';
 import { CATEGORY_LABELS, wordsForLevel } from '../data/vocabulary';
