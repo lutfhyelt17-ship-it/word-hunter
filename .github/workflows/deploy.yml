@@ -27,22 +27,18 @@ jobs:
       # Tes otomatis harus lulus sebelum game di-deploy.
       - run: npm test
       - run: npm run build
-      # PRATINJAU UPGRADE: cabang upgrade/faceless-voice dibangun terpisah dan
-      # diterbitkan di /upgrade/. Versi utama (di atas) tidak terpengaruh;
-      # jika langkah-langkah ini gagal, situs utama tetap terbit seperti biasa.
-      - name: Ambil cabang upgrade
-        id: upgrade_checkout
-        continue-on-error: true
+      # Build preview separately. If its tests or build fail, keep the last
+      # successful Pages deployment intact (do not publish a partial site).
+      - name: Checkout Lexoria upgrade
         uses: actions/checkout@v4
         with:
-          ref: upgrade/faceless-voice
+          ref: upgrade/lexoria-v2
           path: upgrade-src
-      - name: Bangun versi upgrade
-        if: steps.upgrade_checkout.outcome == 'success'
-        continue-on-error: true
+      - name: Test and build Lexoria upgrade
         working-directory: upgrade-src
         run: |
           npm ci
+          npm test
           npm run build
           mkdir -p ../dist/upgrade
           cp -r dist/. ../dist/upgrade/
