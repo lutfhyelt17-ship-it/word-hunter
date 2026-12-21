@@ -17,6 +17,7 @@ export class MainMenu {
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'overlay menu-overlay';
+    this.el.style.setProperty('--forest', 'url("./paint/forest.webp")');
     this.el.hidden = true;
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-modal', 'true');
@@ -37,6 +38,7 @@ export class MainMenu {
     const bossesBeaten = Object.values(d.levels).filter((l) => l.bossCleared).length;
 
     this.el.innerHTML = `
+      <img class="hunter-cover" src="./paint/hero.webp" alt="">
       <div class="menu-panel lexoria-home">
         <div class="menu-head">
           <div class="home-brand">

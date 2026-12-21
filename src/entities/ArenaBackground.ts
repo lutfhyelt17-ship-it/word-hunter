@@ -24,7 +24,19 @@ export class ArenaBackground {
   private grass: Phaser.GameObjects.Image[];
   private leaves: Phaser.GameObjects.Image[];
 
-  constructor(scene: Phaser.Scene) {
+  private painted?: Phaser.GameObjects.Image;
+
+  constructor(scene: Phaser.Scene, levelId = 1) {
+    const i = levelId - 1;
+    if (i > 0 && i < 10 && scene.textures.exists('paint-worlds')) {
+      const atlas = scene.textures.get('paint-worlds');
+      const name = 'level-' + levelId;
+      if (!atlas.has(name)) atlas.add(name,0,(i%2)*561+4,Math.round(Math.floor(i/2)*280.4)+4,553,272);
+      this.painted = scene.add.image(0,0,'paint-worlds',name);
+    } else if (scene.textures.exists('paint-forest')) {
+      this.painted = scene.add.image(0,0,'paint-forest');
+    }
+    this.painted?.setOrigin(.5,0).setDepth(6);
     const img = (key: string, depth: number, ox = 0.5, oy = 1) =>
       scene.add.image(0, 0, key).setOrigin(ox, oy).setDepth(depth);
 
@@ -42,6 +54,10 @@ export class ArenaBackground {
 
   applyLayout(L: ArenaLayout): void {
     const { width: w, height: h, groundY, unit } = L;
+    if (this.painted) {
+      this.painted.setPosition(w/2,0).setDisplaySize(Math.max(w,h*1.48),Math.max(h,groundY/.81));
+      return;
+    }
     const bgRes = artScale('bg-far');
 
     // Latar jauh: "cover" — cakrawala gambar pas di garis tanah.
@@ -88,6 +104,7 @@ export class ArenaBackground {
   }
 
   destroy(): void {
+    this.painted?.destroy();
     const all: Phaser.GameObjects.GameObject[] = [
       this.far, ...this.trees, ...this.bushes, this.ground, this.soil,
       this.rock, this.rockSmall, this.mushroom, ...this.grass, ...this.leaves,

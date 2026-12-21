@@ -1,3 +1,4 @@
+import { illustration, paintedCanvas } from './paint';
 import type Phaser from 'phaser';
 import { isFaceless } from './artStyle';
 import { pickResolution, rasterizeMarkup } from './TextureFactory';
@@ -19,7 +20,7 @@ for (const [path, svg] of Object.entries(RAW)) {
 }
 
 export function getBossSvgMarkup(icon: string): string | null {
-  return SOURCES.get(icon) ?? null;
+  return isFaceless && SOURCES.has(icon) ? illustration(icon) : SOURCES.get(icon) ?? null;
 }
 
 export function bossTextureKey(icon: string): string {
@@ -53,7 +54,8 @@ export function ensureBossTexture(
   }
   const px = Math.ceil(BOSS_UNITS * pickResolution('char', dpr));
   const markup = svg.replace(/<svg\b/, `<svg width="${px}" height="${px}"`);
-  const job = rasterizeMarkup(markup, px, px)
+  const original = () => rasterizeMarkup(markup, px, px);
+  const job = (isFaceless ? paintedCanvas(icon, px).catch(original) : original())
     .then((canvas) => {
       if (!textures.exists(key)) textures.addCanvas(key, canvas);
       return key;

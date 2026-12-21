@@ -140,7 +140,7 @@ w('milk', 'Susu', 'milk', '1F95B');
 w('water', 'Air', 'water', 'C-WATER', [], 1);
 w('juice', 'Jus', 'juice', 'C-JUICE');
 w('chicken', 'Ayam', 'chicken', '1F414', [], 2);
-w('fish_food', 'Ikan (sebagai makanan)', 'fish', '1F41F', [], 1);
+w('fish_food', 'Ikan (sebagai makanan)', 'fish', 'C-FISH-FOOD', [], 1);
 w('cheese', 'Keju', 'cheese', '1F9C0', [], 2);
 w('soup', 'Sup', 'soup', 'C-SOUP');
 
@@ -166,8 +166,8 @@ w('sister', 'Saudara Perempuan', 'sister', '1F467', [], 2);
 w('baby', 'Bayi', 'baby', '1F476', [], 1);
 w('grandfather', 'Kakek', 'grandfather', '1F474', [], 3);
 w('grandmother', 'Nenek', 'grandmother', '1F475', [], 3);
-w('boy', 'Anak Laki-laki', 'boy', '1F466', [], 1);
-w('girl', 'Anak Perempuan', 'girl', '1F467', [], 1);
+w('boy', 'Anak Laki-laki', 'boy', 'C-BOY', [], 1);
+w('girl', 'Anak Perempuan', 'girl', 'C-GIRL', [], 1);
 w('friend', 'Teman', 'friend', '1F91D', [], 2);
 
 // ───────────── Level 7 — School Objects / Benda di Sekolah ─────────────

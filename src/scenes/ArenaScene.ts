@@ -71,7 +71,7 @@ export class ArenaScene extends Phaser.Scene {
       stats: progress.get().words,
     });
 
-    this.background = new ArenaBackground(this);
+    this.background = new ArenaBackground(this, levelId);
     this.hunter = new Hunter(this, 0, 0).setDepth(10);
     // Boss berdiri di belakang papan kata (depth lebih kecil dari target).
     if (mode === 'boss') {

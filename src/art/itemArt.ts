@@ -1,3 +1,4 @@
+import { illustration, paintedCanvas } from './paint';
 import type Phaser from 'phaser';
 import { isFaceless } from './artStyle';
 import { pickResolution, rasterizeMarkup } from './TextureFactory';
@@ -28,6 +29,10 @@ if (isFaceless) {
   }
 }
 
+for (const [alias,code] of Object.entries({'C-FISH-FOOD':'1F41F','C-BOY':'1F466','C-GIRL':'1F467'})) {
+  SOURCES.set(alias, SOURCES.get(code)!);
+}
+
 /** Ukuran gambar di papan target (satuan art), sama dengan TARGET_POINTS.itemSize. */
 const ITEM_UNITS = 172;
 const MAX_CACHED = 14;
@@ -42,7 +47,7 @@ export function hasItemArt(icon: string): boolean {
 
 /** Markup SVG mentah (untuk ditampilkan langsung di HTML, mis. LearnScreen). */
 export function getItemSvgMarkup(icon: string): string | null {
-  return SOURCES.get(icon) ?? null;
+  return isFaceless && SOURCES.has(icon) ? illustration(icon) : SOURCES.get(icon) ?? null;
 }
 
 const order: string[] = [];
@@ -80,7 +85,8 @@ export function ensureItemTexture(
   const px = Math.ceil(ITEM_UNITS * pickResolution('char', dpr));
   // Pasang ukuran piksel pada tag <svg> pembungkus.
   const markup = svg.replace(/<svg\b/, `<svg width="${px}" height="${px}"`);
-  const job = rasterizeMarkup(markup, px, px)
+  const original = () => rasterizeMarkup(markup, px, px);
+  const job = (isFaceless ? paintedCanvas(icon, px).catch(original) : original())
     .then((canvas) => {
       if (!textures.exists(key)) textures.addCanvas(key, canvas);
       touch(key);

@@ -75,7 +75,7 @@ export class LevelSelectScreen {
         ${WORLDS.map((world, i) => {
           const lv = i + 1, p = d.levels[String(lv)], locked = lv > d.unlocked;
           const word = wordsForLevel(lv)[0];
-          return `<button type="button" class="world-node ${locked ? 'locked' : ''} ${p?.bossCleared ? 'cleared' : ''}" data-world="${lv}" aria-pressed="false" style="--world-color:${WORLD_COLORS[i]}">
+          return `<button type="button" class="world-node ${locked ? 'locked' : ''} ${p?.bossCleared ? 'cleared' : ''}" data-world="${lv}" aria-pressed="false" style="--world-color:${WORLD_COLORS[i]};--scene:url('./paint/worlds.webp');--tile:${i%2*100}% ${Math.floor(i/2)*25}%">
             <span class="world-number">${lv}</span><span class="world-art">${getItemSvgMarkup(word.icon) ?? ''}</span>
             <strong>${world}</strong><small>${locked ? 'Terkunci' : p?.bossCleared ? '◆ Selesai' : 'Tersedia'}</small>
           </button>`;

@@ -14,6 +14,11 @@ export class PreloadScene extends Phaser.Scene {
     super(SCENES.preload);
   }
 
+  preload(): void {
+    this.load.image('paint-forest', './paint/forest.webp');
+    this.load.image('paint-worlds', './paint/worlds.webp');
+  }
+
   create(): void {
     const vp = getViewport();
     const cam = this.cameras.main;
