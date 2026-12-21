@@ -7,6 +7,8 @@ export interface BadgeDef {
 }
 
 export const BADGES: readonly BadgeDef[] = [
+  {id:'three-days',name:'Rajin Belajar',desc:'Latihan tiga hari berturut-turut',icon:'✦'},
+  {id:'five-right',name:'Bidikan Jitu',desc:'Lima jawaban benar beruntun dalam sehari',icon:'★'},
   { id: 'first-hunt', name: 'Pemburu Pemula', desc: 'Menyelesaikan Vocabulary Hunt pertama', icon: '🎯' },
   { id: 'first-boss', name: 'Penakluk Boss', desc: 'Mengalahkan Boss pertama', icon: '⚔️' },
   { id: 'all-hunts', name: 'Penjelajah Kata', desc: 'Menyelesaikan semua 10 Vocabulary Hunt', icon: '🗺️' },

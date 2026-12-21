@@ -1,3 +1,4 @@
+import {items,tasks,count,recover,practice,today,type Rewards} from './Rewards';
 import { MASTERY, RULES } from '../config/GameConfig';
 import { SaveStorage, storage as defaultStorage } from '../core/Storage';
 import { BADGES } from '../data/badges';
@@ -72,6 +73,7 @@ export interface ProgressData {
   totals: { games: number; correct: number; wrong: number };
   coins: number;
   badges: string[];
+  rewards: Rewards;
 }
 
 function emptyLevel(): LevelProgress {
@@ -87,6 +89,7 @@ export function emptyProgress(): ProgressData {
     totals: { games: 0, correct: 0, wrong: 0 },
     coins: 0,
     badges: [],
+    rewards: recover(),
   };
 }
 
@@ -145,6 +148,7 @@ export class ProgressStore {
         wrong: num(raw.totals?.wrong, 0),
       },
       coins: Math.max(0, Math.floor(num(raw.coins, 0))),
+      rewards: recover(raw.rewards),
       badges: Array.isArray(raw.badges) ? raw.badges.filter((b): b is string => typeof b === 'string') : [],
     };
   }
@@ -197,6 +201,10 @@ export class ProgressStore {
    */
   recordAnswer(wordId: string, correct: boolean, elapsedMs = 0, now = Date.now()): void {
     const w = (this.data.words[wordId] ??= emptyWordStat());
+    practice(this.data.rewards,wordId,correct,now);
+    const r=this.data.rewards;
+    if (r.streak>=3 && !this.data.badges.includes('three-days')) this.data.badges.push('three-days');
+    if (r.perfect>=5 && !this.data.badges.includes('five-right')) this.data.badges.push('five-right');
     w.seen += 1;
     if (correct) w.correct += 1;
     else w.wrong += 1;
@@ -272,6 +280,57 @@ export class ProgressStore {
     const mastered = VOCABULARY.filter((w) => wordStatus(d.words[w.id]) === 'mastered').length;
     if (mastered >= VOCABULARY.length) award('master-100');
     return earned.filter((id) => BADGES.some((b) => b.id === id));
+  }
+
+  daily(now=Date.now()){
+    const r=this.data.rewards;
+    if (r.day!==today(now)) this.data.rewards=recover(r,now);
+    return this.data.rewards;
+  }
+
+  private commit(next:ProgressData){
+    if(!this.storage.save(ProgressStore.KEY,next))return false;
+    this.data=next;
+    return true;
+  }
+
+  claim(id:string,now=Date.now()){
+    const r=this.daily(now), t=tasks.find(x=>x.key===id);
+    if(!t||r.claimed.includes(id)||count(r,t.key)<t.goal)return false;
+    return this.commit({...this.data,coins:this.data.coins+t.coins,rewards:{...r,claimed:[...r.claimed,id]}});
+  }
+
+  equip(id:string,buy=false){
+    const i=items.find(x=>x.id===id),r=this.data.rewards;
+    if(!i||buy===r.owned.includes(id)||(buy&&this.data.coins<i.cost))return false;
+    const owned=buy?[...r.owned,id]:r.owned;
+    const worn=r.worn.includes(id)?r.worn.filter(v=>v!==id):[...r.worn,id];
+    return this.commit({...this.data,coins:this.data.coins-(buy?i.cost:0),rewards:{...r,owned,worn}});
+  }
+
+  backup(){
+    return JSON.stringify({game:'Word Hunter',version:1,data:this.data});
+  }
+
+  restore(json:string){
+    try{
+      const v=JSON.parse(json),d=v.data;
+      if(v.game!=='Word Hunter'||v.version!==1||!d||!Number.isInteger(d.coins)||d.coins<0||
+        !Number.isInteger(d.unlocked)||d.unlocked<1||d.unlocked>10||
+        !Array.isArray(d.badges)||[d.levels,d.words,d.highScores,d.totals].some(x=>!x||typeof x!=='object'||Array.isArray(x)))return false;
+      if(Object.keys(d.levels).some(k=>!/^([1-9]|10)$/.test(k))||
+        Object.keys(d.words).some(k=>!VOCABULARY.some(w=>w.id===k)))return false;
+      const next=ProgressStore.sanitize(d);
+      if(!this.storage.save('before-import',this.data))return false;
+      return this.commit(next);
+    }catch{return false}
+  }
+
+  undoImport(){
+    const d=this.storage.load<ProgressData|null>('before-import',null);
+    if(!d||!this.commit(ProgressStore.sanitize(d)))return false;
+    this.storage.remove('before-import');
+    return true;
   }
 
   reset(): void {

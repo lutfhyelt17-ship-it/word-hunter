@@ -91,3 +91,11 @@ async function start(): Promise<void> {
 }
 
 start().catch((err) => console.error('[WordHunter] Gagal memulai:', err));
+
+if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  window.addEventListener('load',()=>{
+    void navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{
+      console.warn('Penyimpanan offline belum tersedia.');
+    });
+  });
+}

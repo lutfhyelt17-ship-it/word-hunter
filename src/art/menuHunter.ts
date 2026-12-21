@@ -1,3 +1,5 @@
+import {costume} from './wardrobe';
+import {progress} from '../systems/ProgressStore';
 import type Phaser from 'phaser';
 
 // Paths in the menu illustration's 600 × 623 coordinate system.
@@ -24,10 +26,15 @@ const shapes:Record<string,[number,number,number,number,string]> = {
   'leg-back':[0,444,247,179,back],'leg-front':[310,403,250,220,front],
   body:[80,180,385,328,body],weapon:[236,118,364,198,gun]
 };
+let outfit = "";
 export function prepareHunter(scene: Phaser.Scene) {
   const textures=scene.textures;
-  if(!textures.exists('menu-hunter') || textures.exists('kid-weapon')) return;
-  const source=textures.get('menu-hunter').getSourceImage() as HTMLImageElement;
+  const worn=progress.get().rewards.worn;
+  const next=worn.join(',');
+  if(!textures.exists('menu-hunter') || (textures.exists('kid-weapon') && outfit===next)) return;
+  outfit=next;
+  const image=textures.get('menu-hunter').getSourceImage() as HTMLImageElement;
+  const source=worn.length?costume(image,worn):image;
   for(const [key,[x,y,w,h,path]] of Object.entries(shapes)){
     const canvas=document.createElement('canvas');
     canvas.width=w*1.5; canvas.height=h*1.5;
@@ -42,6 +49,7 @@ export function prepareHunter(scene: Phaser.Scene) {
       silk.addColorStop(0,'#bd8758');silk.addColorStop(.65,'#ffe6be');silk.addColorStop(1,'#d7a26d');
       ctx.fillStyle=silk;ctx.fillRect(235,208,114,94);
     }
+    if(textures.exists('kid-'+key))textures.remove('kid-'+key);
     textures.addCanvas('kid-'+key,canvas);
   }
 }

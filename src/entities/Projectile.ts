@@ -1,4 +1,5 @@
 import { settings } from '../systems/Settings';
+import {progress} from '../systems/ProgressStore';
 import Phaser from 'phaser';
 import { artScale } from '../art/TextureFactory';
 import type { Vec } from '../core/aimMath';
@@ -73,6 +74,13 @@ export class Projectile extends Phaser.GameObjects.Container {
     const dist = Math.hypot(c.x - from.x, c.y - from.y);
     this.speed = Math.max(120, (dist - c.r) / (settings.get().quick ? .115 : .245));
 
+    if(progress.get().rewards.worn.includes('trail')){
+      this.trail.setParticleTint(0xffcf37);
+      this.trail.setFrequency(8);
+      this.bolt.setTint(0xffd23e);
+      const spark=scene.add.star(0,0,5,4*s,14*s,0xffde4d).setStrokeStyle(1,0xffffff);
+      this.add(spark);
+    }
     this.setDepth(15);
     scene.add.existing(this);
     scene.sys.updateList.add(this);

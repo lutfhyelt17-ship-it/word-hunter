@@ -1,3 +1,5 @@
+import {camp} from './Camp';
+import {model} from '../art/wardrobe';
 import { training } from './Training';
 import { rank } from '../systems/Rank';
 import { GAME_TITLE, RULES } from '../config/GameConfig';
@@ -65,11 +67,15 @@ export class MainMenu {
           <button type="button" class="btn btn-wood menu-tile" data-act="review" data-say="Ulang kosakata"><i class="tile-ic" aria-hidden="true"><svg viewBox="0 0 32 32" fill="#fee6a3" stroke="#152e27" stroke-width="2"><path d="M16 8Q9 3 2 6V26Q9 23 16 28Q23 23 30 26V6Q23 3 16 8V28"/></svg></i><span>Word Book</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="practice" data-say="Latihan bebas"><i class="tile-ic" aria-hidden="true">${ICON.target}</i><span>Latihan Bebas</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="time" data-say="Tantangan waktu"><i class="tile-ic" aria-hidden="true">${ICON.stopwatch}</i><span>Tantangan Waktu</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="shop"><i class="tile-ic">${ICON.coin}</i><span>Toko</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="daily"><i class="tile-ic">${ICON.crosshair}</i><span>Harian</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="awards"><i class="tile-ic">${ICON.star}</i><span>Lencana</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="voice" data-say="Mode suara"><i class="tile-ic" aria-hidden="true">${ICON.speaker}</i><span>Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="settings" data-say="Pengaturan"><i class="tile-ic" aria-hidden="true"><svg viewBox="0 0 32 32" stroke="#ffd984" stroke-width="3" fill="#265b50"><path d="M3 9H29M3 23H29"/><circle cx="10" cy="9" r="4"/><circle cx="22" cy="23" r="4"/></svg></i><span>Pengaturan</span></button>
         </div>
       </div>
     `;
+    model(this.el,d.rewards.worn);
     // Setiap tombol membacakan namanya (Bahasa Indonesia) — untuk anak yang
     // belum bisa membaca (Google "Building for kids": suara + gambar + teks).
     const on = (act: string, fn: () => void) => {
@@ -80,6 +86,7 @@ export class MainMenu {
         fn();
       });
     };
+    for(const key of ['shop','daily','awards'])on(key,()=>camp(this.el,key,()=>this.show()));
     on('play', () => bus.emit('levels:open', undefined));
     on('training', () => training(this.el,()=>this.show()));
     on('review', () => bus.emit('review:open', undefined));

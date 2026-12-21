@@ -113,8 +113,13 @@ export function training(root:HTMLElement,close:()=>void) {
         const answer=used.map(i=>letters[i]).join('');
         work.innerHTML=`<div class="qletters">${answer.padEnd(letters.length,'_')}</div>
         <div class="qkeys">${letters.map((l,i)=>`<button data-letter="${i}" ${used.includes(i)?'disabled':''}>${l}</button>`).join('')}</div>
+        ${progress.get().rewards.worn.includes('hint')?'<button id="letterHint">Petunjuk</button>':''}
         <button id="undo" ${!used.length?'disabled':''}>Hapus</button><button id="check" ${used.length<letters.length?'disabled':''}>Periksa</button>`;
         work.querySelectorAll<HTMLButtonElement>('[data-letter]').forEach((b,i)=>b.onclick=()=>{used.push(i);build()});
+        bind('letterHint',()=>{
+          const clue=root.querySelector<HTMLElement>('.qnote')!;
+          clue.textContent=!w.english.startsWith(answer)?'Coba hapus huruf yang keliru.':answer===w.english?'Sudah lengkap. Tekan Periksa.':'Huruf berikutnya · '+w.english[answer.length].toUpperCase();
+        });
         bind('undo',()=>{used.pop();build()});bind('check',()=>check(answer===w.english));
       };build();
     }

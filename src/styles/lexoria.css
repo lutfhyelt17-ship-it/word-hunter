@@ -189,3 +189,42 @@
  .rank-rise{animation:rankRise .62s ease-out}
  @keyframes rankRise{0%{transform:translateY(12px) scale(.85);opacity:0}70%{transform:scale(1.04)}100%{transform:none}}
 }
+.lexoria-home .menu-tile{min-height:60px;padding:6px}
+.lexoria-home .tile-ic svg{height:24px;width:24px}
+.lexoria-home.menu-panel{overflow:auto}
+.camp{position:relative}
+.camp nav,.camp header span{display:flex;gap:7px;align-items:center}
+.camp nav{margin:14px 0}
+.camp nav button{padding:6px;flex:1;background:#ffffff10;color:#fff;font-size:14px;border:none;box-shadow:none}
+.camp nav button[aria-pressed=true],.camp #buy{background:#ffdb86;color:#173931}
+.camp [role=status]{color:#9afbc5;margin:10px auto}
+.camp article{display:flex;align-items:center;padding:11px;gap:10px;background:#ffffff0e;border:1px solid #ffffff18;border-radius:14px;margin-bottom:8px;text-align:left}
+.camp article div{flex:1;min-width:0}
+.camp article i{display:block;border:2px solid #ffffff70;width:23px;height:23px;transform:rotate(45deg);border-radius:7px}
+.camp small{color:#bde3d9;font-size:13px}
+.camp article button{font-size:14px;min-width:83px;padding:7px}
+.camp .worn{background:#8be9c9}
+.camp svg{width:27px;height:27px}
+.camp progress{display:block;width:100%;accent-color:#7af0c6;margin-top:7px}
+.armory{display:grid;grid-template-columns:36% 1fr;align-items:center;gap:12px}
+.armory aside{background:radial-gradient(#64a8937a,transparent 70%)}
+.outfit{width:100%;max-height:310px;object-fit:contain}
+.cash{position:fixed;inset:0;background:#041d23cf;display:grid;place-items:center;z-index:5}
+.cash>div{background:#153e38;padding:25px;border:1px solid #ffdc8b99;border-radius:22px;max-width:95%;color:white}
+.prizes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prizes .locked svg{filter:grayscale(1)}
+.prizes .earned{background:#f4c45526;border-color:#ffda86}
+@media(max-width:600px){
+ .armory,.prizes{grid-template-columns:1fr}
+ .outfit{width:110px}
+ .armory aside{display:flex;align-items:center;gap:12px}
+ .camp nav{gap:3px}.camp nav button{font-size:12px;padding:5px 2px}
+ .camp article{font-size:14px}.camp article i{width:16px;height:16px}
+ .lexoria-home .menu-tile{min-height:53px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .lexoria-home .menu-tile{min-height:45px;font-size:10px;padding:4px}
+ .lexoria-home .tile-ic svg{height:17px;width:17px}
+ .lexoria-home .menu-buttons{gap:6px}
+ .lexoria-home.menu-panel{width:min(670px,78vw)}
+}
