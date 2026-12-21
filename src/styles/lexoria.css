@@ -1,0 +1,107 @@
+/* Word Hunter • Lexoria UI refresh — original assets and game engine retained. */
+:root{--lex-night:#102d2b;--lex-panel:#173e38;--lex-gold:#f8ce72;--lex-cream:#f4eedb;--lex-teal:#47b7a2}
+.menu-overlay{place-items:center end;padding:clamp(16px,4vw,60px);background:linear-gradient(90deg,rgba(12,42,39,.04) 0%,rgba(12,42,39,.22) 32%,rgba(12,42,39,.88) 59%,#102d2b 100%);backdrop-filter:none}
+#ui-root:has(.menu-overlay:not([hidden]))>.hud,#ui-root:has(.menu-overlay:not([hidden]))>.answer-panel,#ui-root:has(.menu-overlay:not([hidden]))>.toast{visibility:hidden}
+.lexoria-home.menu-panel{display:flex;flex-direction:column;align-items:stretch;gap:20px;width:min(520px,49vw);max-height:94dvh;padding:clamp(16px,2.2vw,32px);border:1px solid #a2d9bd44;border-radius:28px;background:linear-gradient(155deg,#204d44f8,#102d2bf8);box-shadow:0 24px 70px #081c1f88;text-align:left}
+.lexoria-home .menu-title{font-size:clamp(36px,4.6vw,68px);letter-spacing:-.02em;line-height:.98;text-shadow:0 4px 0 #765e32; -webkit-text-stroke:0;color:var(--lex-gold)}
+.home-kicker{margin:0 0 8px;font-size:11px;letter-spacing:.14em;font-weight:800;color:#9cd9c1}
+.lexoria-home .menu-sub{margin:8px 0 0;font-size:clamp(14px,1.6vw,21px);letter-spacing:0;color:#fff;font-weight:800}
+.home-story{font-size:14px;line-height:1.45;color:#c7ded3;margin:10px 0 15px}
+.lexoria-home .menu-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.lexoria-home .menu-stats div{background:#ffffff0b;border:1px solid #ffffff16;padding:9px 4px;border-radius:12px;text-align:center}
+.lexoria-home .menu-stats dt{font-size:11px;line-height:1.25;min-height:2.4em;color:#dedfd4}
+.lexoria-home .menu-stats dd{font-family:var(--font-body);font-size:clamp(14px,1.4vw,20px);font-weight:800;display:flex;justify-content:center;align-items:center;gap:3px;white-space:nowrap;color:var(--lex-gold)}
+.lexoria-home .menu-stats svg{width:19px;height:19px}
+.home-progress,.world-progress{height:7px;border-radius:999px;background:#ffffff18;overflow:hidden}
+.home-progress span,.world-progress span{height:100%;background:linear-gradient(90deg,#5ad4b0,#f6d67c);display:block;border-radius:inherit}
+.lexoria-home .menu-buttons{gap:10px}
+.lexoria-home .btn,.world-detail .btn{font-family:var(--font-body);font-weight:800;letter-spacing:0;text-shadow:none;border:1px solid #ffffff32;box-shadow:0 4px 0 #081e1b80;border-radius:14px}
+.lexoria-home .btn-big{min-height:58px;font-size:clamp(17px,2vw,25px);background:linear-gradient(180deg,#ffe2a0,#edb653);color:#244136;border:1px solid #ffe8b5}
+.lexoria-home .btn-big svg{filter:brightness(.25)}
+.lexoria-home .menu-tile{background:#28564e;min-height:80px;color:#fff;font-size:13px;gap:5px;padding:8px}
+.lexoria-home .menu-tile:hover{background:#36766a}
+.lexoria-home .tile-ic svg{width:30px;height:30px}
+.lexoria-home .menu-tile[data-act="settings"]{grid-column:auto}
+.lexoria-home .menu-tile[data-act="voice"]{grid-column:span 2;flex-direction:row}
+.levels-overlay{background:linear-gradient(145deg,#0d302be9,#173e38ec);backdrop-filter:none;padding:12px}
+.levels-panel{width:min(1000px,96vw);height:auto;max-height:95dvh;background:#173e38;border:1px solid #a2d9bd55;border-radius:24px;box-shadow:0 20px 60px #071d1e77;padding:clamp(12px,2vw,28px);text-align:left}
+.levels-panel .review-head,.review-panel .review-head{padding-right:48px}
+.levels-panel .panel-title,.review-panel .panel-title,.learn-panel .panel-title{font-size:clamp(24px,3.5vw,43px);-webkit-text-stroke:0;text-shadow:none;letter-spacing:0;color:var(--lex-gold);margin:0}
+.map-sub{margin:3px 0 14px;color:#c8e1d7;font-size:14px}
+.lexoria-map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:15px;align-items:start;min-height:0;overscroll-behavior:contain}
+.world-map-path{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 12px;align-content:center;padding:22px 12px;background:radial-gradient(ellipse at 12% 22%,#b8d99344 0 12%,transparent 13%),radial-gradient(ellipse at 70% 15%,#9ed6d655 0 10%,transparent 11%),radial-gradient(ellipse at 80% 90%,#eac97a44 0 12%,transparent 13%),linear-gradient(145deg,#366f5b,#27554c 55%,#346c6a);border:1px solid #ffffff22;border-radius:18px}
+.world-node{color:white;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:115px;padding:8px 3px;border:1px solid #ffffff45;border-radius:14px;background:linear-gradient(155deg,var(--world-color),#183d38);font:800 12px var(--font-body);cursor:pointer;box-shadow:0 3px 0 #123731;transition:transform .12s,outline-color .12s}
+.world-node strong{line-height:1.15;overflow-wrap:anywhere}
+.world-node small{font-size:10px;color:#e8f7ef}
+.world-node .world-art{width:45px;height:45px;border-radius:50%;background:#f4eedb;display:grid;place-items:center}
+.world-art svg{width:82%;height:82%}
+.world-number{position:absolute;top:4px;left:5px;font-size:10px;background:#0b322a9c;padding:3px 5px;border-radius:6px}
+.world-node.locked{filter:saturate(.45);background:#36504b}
+.world-node.locked .world-art{opacity:.65}
+.world-node.cleared{border-color:#f8ce72}
+.world-node[aria-pressed="true"]{outline:3px solid var(--lex-gold);outline-offset:2px;transform:translateY(-2px)}
+.world-node:focus-visible,.word-speak:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.world-node:nth-child(6){grid-column:5;grid-row:2}.world-node:nth-child(7){grid-column:4;grid-row:2}.world-node:nth-child(8){grid-column:3;grid-row:2}.world-node:nth-child(9){grid-column:2;grid-row:2}.world-node:nth-child(10){grid-column:1;grid-row:2}
+.world-node:nth-child(-n+4)::after,.world-node:nth-child(n+6):nth-child(-n+9)::after{content:"";position:absolute;top:50%;right:-12px;width:12px;border-top:3px dashed #edc979;pointer-events:none}
+.world-node:nth-child(n+6):nth-child(-n+9)::after{right:auto;left:-12px}
+.world-node:nth-child(5)::after{content:"";position:absolute;bottom:-20px;left:50%;height:20px;border-left:3px dashed #edc979}
+.world-detail{min-width:0;background:#0e302a;border:1px solid #8dcbb52e;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.world-detail-art{height:clamp(110px,22vh,200px);border-radius:12px;background:radial-gradient(circle,var(--world-color),#153d36);display:grid;place-items:center}
+.world-detail-art svg{width:90%;height:90%;max-width:200px}
+.world-detail h3{margin:0;font:400 clamp(22px,3vw,31px) var(--font-display);color:var(--lex-gold)}
+.world-eyebrow{color:#97d3bf;font-size:11px;letter-spacing:.05em;margin:0 0 4px}
+.world-meta{margin:7px 0;color:#c8e1d7;font-size:12px;line-height:1.4}
+.world-meta .level-stars{display:block}
+.world-detail .btn{font-size:13px;min-height:44px}
+.world-detail .btn-green{background:#357f60}
+.world-detail .btn-shoot{background:#bb7340}
+.world-detail .level-card-buttons{display:grid;grid-template-columns:1fr 1fr}
+.review-panel,.learn-panel,.settings-screen .wood-panel{background:linear-gradient(155deg,#204d44,#102d2b);border:1px solid #9ed9be50;box-shadow:0 18px 50px #07211b88;border-radius:22px}
+.review-panel{width:min(880px,100%);max-height:91dvh;min-height:0}
+.review-panel .panel-title{margin:0 0 10px}
+.word-book-tools{display:grid;grid-template-columns:1.5fr 1fr;gap:9px;margin-bottom:12px;text-align:left}
+.word-book-tools label{font-size:12px;color:#c7ded3}
+.word-book-tools input,.word-book-tools select{width:100%;min-width:0;display:block;font:800 14px var(--font-body);padding:10px 9px;border-radius:9px;border:1px solid #8ac5ab55;color:#193f35;background:#f5f0e4;margin-top:4px}
+.review-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.review-card,.review-card.untouched{border:1px solid #d3d5c7;background:#f8f5e9;opacity:1;padding:9px;gap:7px;border-radius:12px}
+.review-card.mastered{background:#d9f3dc;border-color:#90cf98}
+.review-card.struggling:not(.untouched){background:#ffebe4;border-color:#e7ad96}
+.review-img{width:37px;height:37px}
+.review-word{font-size:14px;flex:1 1 100px}
+.review-status{font-size:10px}
+.review-detail{font-size:11px}
+.word-speak{margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:white;background:#33765e;border:0;cursor:pointer}
+.word-speak svg{width:24px;height:24px}
+.word-empty{padding:24px;text-align:center;color:#f8e6bd}
+.learn-card{border-width:1px;border-radius:14px;box-shadow:0 3px 0 #123c32;background:#f8f5e9}
+.learn-panel .learn-start{background:#377e61;border:1px solid #c0e5cc;border-radius:14px;box-shadow:0 3px 0 #143b30}
+.hud-pill,.hud-level{background:#133a33ee;border:1px solid #f8e6b66b;box-shadow:0 3px 8px #143e3677;border-radius:12px}
+.hud-pill b{font-family:var(--font-body);font-weight:800;text-shadow:none}
+.answer-panel{border:1px solid #e6dfa0a0;background:#153e36f5;box-shadow:0 8px 24px #09282188}
+.choice-btn{border:1px solid #bccbecaa;border-radius:12px;background:linear-gradient(180deg,#347eae,#23628b);box-shadow:0 4px 0 #0b3248}
+.choice-btn:hover:not(:disabled){background:#408cba}
+.choice-label{font-family:var(--font-body);font-weight:800;letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:none}
+.choice-panel .choice-btn.correct,.choice-panel .choice-btn.reveal{background:#329764;box-shadow:0 4px 0 #165235;transform:none}
+.choice-panel .choice-btn.correct .choice-label,.choice-panel .choice-btn.reveal .choice-label,.choice-panel .choice-btn.wrong .choice-label{-webkit-text-stroke:0;text-shadow:none}
+.choice-panel .choice-btn.wrong{background:#bd5352;box-shadow:0 4px 0 #723438}
+.answer-tab{background:#f6edd4;box-shadow:0 3px 0 #20473c;border:1px solid #d1be83;color:#20453c}
+.answer-tab[data-tone="good"]{background:#329764}.answer-tab[data-tone="bad"]{background:#bd5352}
+@media(max-width:720px) and (orientation:portrait){
+ .menu-overlay{place-items:end center;padding:12px;background:linear-gradient(180deg,#0f322b00 0%,#113e36a0 24%,#102d2b 53%)}
+ .lexoria-home.menu-panel{width:min(100%,480px);max-height:94dvh;margin-bottom:var(--safe-bottom);gap:12px;padding:16px}
+ .lexoria-home .menu-title{font-size:42px}.lexoria-home .menu-sub{font-size:16px}.home-story{margin:8px 0;font-size:12px}
+ .lexoria-home .menu-tile{min-height:68px;font-size:12px}.lexoria-home .btn-big{min-height:48px}
+ .lexoria-map{display:flex;flex-direction:column;gap:11px;overflow:auto}
+ .world-map-path{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px;padding:12px 6px}
+ .world-node{min-height:96px;font-size:9px;padding:8px 2px}.world-node strong{font-size:10px}.world-node small{font-size:8px}.world-node .world-art{width:34px;height:34px}.world-node:nth-child(-n+4)::after{right:-6px;width:6px}.world-node:nth-child(n+6):nth-child(-n+9)::after{left:-6px;width:6px}.world-node:nth-child(5)::after{height:14px;bottom:-14px}
+ .world-detail{width:100%;flex-direction:row;align-items:center}.world-detail-art{width:25%;height:90px;flex:none}.world-detail-info{flex:1;min-width:0}.world-detail .level-card-buttons{grid-template-columns:1fr}.world-detail .btn{width:100%}
+ .word-book-tools{grid-template-columns:1fr}.review-grid{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .menu-overlay{padding:8px;place-items:center end}.lexoria-home.menu-panel{width:min(590px,73vw);display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:14px;padding:14px}
+ .lexoria-home .menu-title{font-size:36px}.lexoria-home .menu-sub{font-size:14px}.home-story{font-size:11px;margin:6px 0}
+ .lexoria-home .menu-stats{grid-template-columns:repeat(2,1fr)}.lexoria-home .menu-stats dt{min-height:0}.lexoria-home .menu-stats div{padding:4px}.lexoria-home .menu-tile{min-height:54px;font-size:11px;padding:4px}.lexoria-home .tile-ic{font-size:22px}.lexoria-home .tile-ic svg{width:24px;height:24px}.lexoria-home .menu-buttons{gap:5px}.lexoria-home .btn-big{min-height:40px;font-size:15px}
+ .world-map-path{padding:10px 7px;gap:12px 8px}.world-node{min-height:87px}.world-node .world-art{width:30px;height:30px}.world-node strong{font-size:10px}.world-node small{font-size:9px}.world-node:nth-child(5)::after{height:12px;bottom:-12px}.world-detail-art{height:80px}
+ .lexoria-map{grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.world-node,.lexoria-home .btn{transition:none}.overlay{animation:none}}

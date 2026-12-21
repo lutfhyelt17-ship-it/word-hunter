@@ -1,6 +1,7 @@
-import { GAME_SUBTITLE, GAME_TITLE, RULES } from '../config/GameConfig';
+import { GAME_TITLE, RULES } from '../config/GameConfig';
 import { settings } from '../systems/Settings';
 import { pronunciation } from '../systems/PronunciationManager';
+import { ICON } from './icons';
 import { bus } from '../core/EventBus';
 import { VOCABULARY } from '../data/vocabulary';
 import { progress, wordStatus } from '../systems/ProgressStore';
@@ -36,22 +37,27 @@ export class MainMenu {
     const bossesBeaten = Object.values(d.levels).filter((l) => l.bossCleared).length;
 
     this.el.innerHTML = `
-      <div class="wood-panel menu-panel">
+      <div class="menu-panel lexoria-home">
         <div class="menu-head">
-        <h1 class="menu-title">${GAME_TITLE}</h1>
-        <p class="menu-sub">${GAME_SUBTITLE}</p>
-        <dl class="menu-stats">
-          <div><dt>Level Terbuka</dt><dd>${d.unlocked}/${RULES.levelCount}</dd></div>
-          <div><dt>Boss Dikalahkan</dt><dd>${bossesBeaten}/${RULES.levelCount}</dd></div>
-          <div><dt>Kata Dikuasai</dt><dd>${mastered}/${VOCABULARY.length}</dd></div>
-          <div><dt>Koin</dt><dd>🪙 ${d.coins}</dd></div>
-        </dl>
+          <div class="home-brand">
+            <p class="home-kicker">PETUALANGAN KOSAKATA</p>
+            <h1 class="menu-title">${GAME_TITLE}</h1>
+            <p class="menu-sub">The Lost Crystals of Lexoria</p>
+            <p class="home-story">Jelajahi 10 dunia, kuasai kata baru, dan kumpulkan kristal pengetahuan.</p>
+          </div>
+          <dl class="menu-stats">
+            <div><dt>Wilayah</dt><dd>${d.unlocked}/${RULES.levelCount}</dd></div>
+            <div><dt>Kristal</dt><dd>◆ ${bossesBeaten}/${RULES.levelCount}</dd></div>
+            <div><dt>Kata dikuasai</dt><dd>${mastered}/${VOCABULARY.length}</dd></div>
+            <div><dt>Koin</dt><dd>${ICON.coin} ${d.coins}</dd></div>
+          </dl>
+          <div class="home-progress" role="progressbar" aria-label="Kata dikuasai" aria-valuenow="${mastered}" aria-valuemin="0" aria-valuemax="${VOCABULARY.length}"><span style="width:${mastered / VOCABULARY.length * 100}%"></span></div>
         </div>
         <div class="menu-buttons menu-tiles">
-          <button type="button" class="btn btn-green btn-big" data-act="play" data-say="Ayo main!"><span>▶ MAIN</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="review" data-say="Ulang kosakata"><i class="tile-ic" aria-hidden="true">📖</i><span>Ulang Kosakata</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="practice" data-say="Latihan bebas"><i class="tile-ic" aria-hidden="true">🎯</i><span>Latihan Bebas</span></button>
-          <button type="button" class="btn btn-wood menu-tile" data-act="time" data-say="Tantangan waktu"><i class="tile-ic" aria-hidden="true">⏱️</i><span>Tantangan Waktu</span></button>
+          <button type="button" class="btn btn-green btn-big" data-act="play" data-say="Ayo main!">${ICON.play}<span>${d.unlocked > 1 ? 'LANJUT PETUALANGAN' : 'MULAI PETUALANGAN'}</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="review" data-say="Ulang kosakata"><i class="tile-ic" aria-hidden="true">📖</i><span>Word Book</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="practice" data-say="Latihan bebas"><i class="tile-ic" aria-hidden="true">${ICON.target}</i><span>Latihan Bebas</span></button>
+          <button type="button" class="btn btn-wood menu-tile" data-act="time" data-say="Tantangan waktu"><i class="tile-ic" aria-hidden="true">${ICON.stopwatch}</i><span>Tantangan Waktu</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="voice" data-say="Mode suara"><i class="tile-ic" aria-hidden="true">🎤</i><span>Mode Suara: ${settings.get().answerMode === 'voice' ? 'NYALA' : 'MATI'}</span></button>
           <button type="button" class="btn btn-wood menu-tile" data-act="settings" data-say="Pengaturan"><i class="tile-ic" aria-hidden="true">⚙️</i><span>Pengaturan</span></button>
         </div>

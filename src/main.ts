@@ -7,6 +7,7 @@ import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/main.css';
 import './styles/hud.css';
+import './styles/lexoria.css';
 
 import Phaser from 'phaser';
 import { COLORS, SCENES } from './config/GameConfig';
