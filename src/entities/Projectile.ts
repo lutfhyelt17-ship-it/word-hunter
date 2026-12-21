@@ -1,3 +1,4 @@
+import { settings } from '../systems/Settings';
 import Phaser from 'phaser';
 import { artScale } from '../art/TextureFactory';
 import type { Vec } from '../core/aimMath';
@@ -70,7 +71,7 @@ export class Projectile extends Phaser.GameObjects.Container {
     // terlihat jelas terbang (±0,3 detik melintasi arena).
     const c = target.getHitCircle();
     const dist = Math.hypot(c.x - from.x, c.y - from.y);
-    this.speed = Math.max(900, dist / 0.3);
+    this.speed = Math.max(120, (dist - c.r) / (settings.get().quick ? .115 : .245));
 
     this.setDepth(15);
     scene.add.existing(this);

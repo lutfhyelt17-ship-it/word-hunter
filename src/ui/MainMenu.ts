@@ -17,7 +17,7 @@ export class MainMenu {
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'overlay menu-overlay';
-    this.el.style.setProperty('--forest', 'url("./paint/forest.webp")');
+    this.el.style.setProperty('--forest', 'url("' + new URL('./paint/forest.webp',document.baseURI).href + '")');
     this.el.hidden = true;
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-modal', 'true');

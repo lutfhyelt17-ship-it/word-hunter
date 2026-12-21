@@ -57,7 +57,8 @@ export class BossHud {
     const pct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
     this.hpFill.style.width = `${pct}%`;
     this.hpLabel.textContent = `${hp} / ${maxHp} HP`;
-    this.el.classList.toggle('low', pct <= 25);
+    this.el.classList.toggle('low', pct <= 30);
+    this.hpLabel.textContent += pct > 0 && pct <= 30 ? ' · FASE AKHIR' : '';
     this.timeRow.hidden = timeLimit === null;
     if (timeLimit !== null && timeLeft !== null) {
       const tpct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));

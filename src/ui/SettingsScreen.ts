@@ -34,6 +34,7 @@ export class SettingsScreen {
           <span>🎤 Mode Suara: jawab dengan berbicara (untuk anak yang belum bisa membaca)</span>
         </label>
         <p class="set-note set-voice-note"></p>
+        <label class="set-row set-toggle"><input type="checkbox" data-set="quick"><span>Animasi ringkas · kurangi gerakan dan percepat soal</span></label>
         <label class="set-row set-toggle">
           <input type="checkbox" data-set="readPrompt" />
           <span>🗣️ Bacakan soal (Bahasa Indonesia) saat soal muncul</span>
@@ -71,6 +72,8 @@ export class SettingsScreen {
       // Jika browser tidak mendukung, pengaturan otomatis dikembalikan.
       voiceMode.checked = settings.get().answerMode === 'voice';
     });
+    const quick = this.el.querySelector<HTMLInputElement>('[data-set="quick"]')!;
+    quick.onchange = () => settings.set({quick:quick.checked});
     const readPrompt = this.el.querySelector<HTMLInputElement>('[data-set="readPrompt"]')!;
     readPrompt.addEventListener('change', () => settings.set({ readPrompt: readPrompt.checked }));
     const style = this.el.querySelector<HTMLSelectElement>('[data-set="artStyle"]')!;
@@ -98,6 +101,7 @@ export class SettingsScreen {
 
   show(): void {
     const s = settings.get();
+    this.el.querySelector<HTMLInputElement>('[data-set="quick"]')!.checked=s.quick;
     this.el.querySelector<HTMLInputElement>('[data-set="muted"]')!.checked = s.muted;
     this.el.querySelector<HTMLInputElement>('[data-set="voiceVolume"]')!.value = String(Math.round(s.voiceVolume * 100));
     this.el.querySelector<HTMLInputElement>('[data-set="sfxVolume"]')!.value = String(Math.round(s.sfxVolume * 100));

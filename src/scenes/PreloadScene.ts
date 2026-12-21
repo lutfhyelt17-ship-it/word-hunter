@@ -15,6 +15,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.image('menu-hunter', './paint/hero.webp');
     this.load.image('paint-forest', './paint/forest.webp');
     this.load.image('paint-worlds', './paint/worlds.webp');
   }

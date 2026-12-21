@@ -1,3 +1,4 @@
+import {settings} from '../systems/Settings';
 import Phaser from 'phaser';
 import { BG_FAR } from '../art/environmentArt';
 import { artScale } from '../art/TextureFactory';
@@ -24,6 +25,7 @@ export class ArenaBackground {
   private grass: Phaser.GameObjects.Image[];
   private leaves: Phaser.GameObjects.Image[];
 
+  private drift?: Phaser.Tweens.Tween;
   private painted?: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene, levelId = 1) {
@@ -55,7 +57,11 @@ export class ArenaBackground {
   applyLayout(L: ArenaLayout): void {
     const { width: w, height: h, groundY, unit } = L;
     if (this.painted) {
-      this.painted.setPosition(w/2,0).setDisplaySize(Math.max(w,h*1.48),Math.max(h,groundY/.81));
+      this.drift?.remove();
+      this.painted.setPosition(w/2,0).setDisplaySize(Math.max(w+32,h*1.48),Math.max(h,groundY/.81));
+      if (!settings.get().quick) {
+        this.drift = this.painted.scene.tweens.add({targets:this.painted,x:w/2-12,duration:7400,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
+      }
       return;
     }
     const bgRes = artScale('bg-far');
@@ -104,6 +110,7 @@ export class ArenaBackground {
   }
 
   destroy(): void {
+    this.drift?.remove();
     this.painted?.destroy();
     const all: Phaser.GameObjects.GameObject[] = [
       this.far, ...this.trees, ...this.bushes, this.ground, this.soil,

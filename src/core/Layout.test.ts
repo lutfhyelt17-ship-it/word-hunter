@@ -91,3 +91,12 @@ describe('Layout', () => {
     expect(h - L.panelTop).toBeGreaterThanOrEqual(170);
   });
 });
+
+it.each([[320,568],[360,640],[390,844],[768,1024],[568,320],[844,390],[1024,768],[1280,720],[1440,900]])('menyediakan jalur tembak %i × %i', (w,h)=>{
+  const l=computeLayout(w,h);
+  const tip=l.hunter.x+ART.hunterRight*l.unit;
+  expect(l.target.x-180*l.targetUnit-tip).toBeGreaterThanOrEqual(w*.17);
+  expect(l.battleBoard.x-180*l.battleBoard.unit-tip).toBeGreaterThanOrEqual(w*.082);
+  expect(l.hunter.y-ART.hunterHeight*l.unit).toBeGreaterThan(l.hudHeight-2);
+  expect(l.hunter.y).toBeLessThan(l.panel.top);
+});

@@ -228,7 +228,8 @@ export class UIRoot {
             : mode === 'boss'
               ? `<b>${currentBoss?.name}</b><br><small>"${currentBoss?.quote}"</small>`
               : `<b>Level ${levelId}</b><br><small>Tembak ${goal} kata dengan benar untuk menang.</small>`;
-      this.toast.show(msg, 2600);
+      this.toast.show(msg, 1500);
+      
     });
     bus.on('session:state', (st) => {
       const boss = st.mode === 'boss';

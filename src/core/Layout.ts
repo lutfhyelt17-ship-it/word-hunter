@@ -149,11 +149,14 @@ function landscape(w: number, h: number, compact: boolean, hudHeight: number): A
   const unit = Math.min(
     (arena * 0.82) / ART.hunterHeight,
     // Moncong senjata harus berhenti sebelum papan kata.
-    (boardLeft - 24) / hunterW,
+    (boardLeft - 10 - w * .086) / hunterW,
     1.25,
   );
   const hunterX = Math.max(w * 0.12, ART.hunterLeft * unit + 10);
-  const hunter = { x: Math.min(hunterX, boardLeft - 14 - ART.hunterRight * unit), y: groundY + 6 * unit };
+  const x = Math.min(hunterX, boardLeft - .086 * w - ART.hunterRight * unit);
+  // Reserve the raised prompt tab only where boots can reach it.
+  const nearPanel = x + 185 * unit >= (w - panelWidth) / 2 - 6;
+  const hunter = { x, y: nearPanel ? groundY - tabHeight / 2 - 6 : groundY - 1 };
 
   // ---- Boss (kanan) ----
   const bossLeft = battleBoard.x + ART.targetHalfWidth * boardUnit + 6;
@@ -167,7 +170,7 @@ function landscape(w: number, h: number, compact: boolean, hudHeight: number): A
 
   // ---- Papan kata mode biasa (tanpa Boss): kanan-tengah ----
   const targetUnit = Math.min(boardUnit * 1.05, (arena - 6) / ART.targetHeight);
-  const target = { x: Math.min(w * 0.64, w - ART.targetHalfWidth * targetUnit - 16), y: groundY + 4 };
+  const target = { x: Math.min(w * 0.745, w - ART.targetHalfWidth * targetUnit - 16), y: groundY + 4 };
 
   return {
     orientation: 'landscape',
@@ -191,12 +194,13 @@ function landscape(w: number, h: number, compact: boolean, hudHeight: number): A
 function portrait(w: number, h: number, compact: boolean, hudHeight: number): ArenaLayout {
   // Panel 4 pilihan menempel di bawah (mudah dijangkau jempol); arena
   // mengisi sisa layar di atasnya.
-  const artWidth = ART.hunterLeft + ART.hunterRight + ART.targetHalfWidth * 2;
+  const lane = Math.min(w * .185, 186);
   const groundY = Math.round(Math.max(h * 0.5, Math.min(h - PORTRAIT_PANEL, h * 0.78)));
   const avail = Math.max(40, groundY - hudHeight - 12);
-  const charH = Math.min(avail * 0.85, ((w - 28) * ART.hunterHeight) / artWidth, 400);
+  const targetUnit = Math.min(w * .405 / 360, avail * .74 / ART.targetHeight, 1.1);
+  const charH = Math.min(avail * .78, (w - 20 - lane - 360 * targetUnit) * ART.hunterHeight / 390, 400);
   const unit = charH / ART.hunterHeight;
-  const target = { x: w - 10 - ART.targetHalfWidth * unit, y: groundY + 6 * unit };
+  const target = { x: w - 10 - ART.targetHalfWidth * targetUnit, y: groundY };
   const panelTop = groundY + 22;
   const bottom = 12;
   const panel: PanelBox = {
@@ -209,7 +213,8 @@ function portrait(w: number, h: number, compact: boolean, hudHeight: number): Ar
     tabHeight: 34,
   };
   // Boss menjulang di atas papan kata (lihat ArenaScene).
-  const boardTop = target.y - ART.targetHeight * unit;
+  const boardTop = target.y - ART.targetHeight * targetUnit;
+  const size = Math.min(w * .43, Math.max(40, boardTop - hudHeight - bossBarReserve(compact,h) - 14));
   return {
     orientation: 'portrait',
     compact,
@@ -220,13 +225,13 @@ function portrait(w: number, h: number, compact: boolean, hudHeight: number): Ar
     unit,
     hunter: { x: 10 + ART.hunterLeft * unit, y: groundY + 6 * unit },
     target,
-    targetUnit: unit,
-    battleBoard: { ...target, unit },
+    targetUnit,
+    battleBoard: { ...target, unit: targetUnit },
     boss: {
-      x: target.x,
-      y: target.y - 360 * unit,
-      maxWidth: w * 0.6,
-      maxHeight: Math.max(80, boardTop - hudHeight - 6),
+      x: Math.min(w-size*.56, target.x),
+      y: boardTop - 1,
+      maxWidth: size,
+      maxHeight: size,
     },
     panelMode: 'below',
     panelTop,

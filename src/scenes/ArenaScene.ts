@@ -1,3 +1,4 @@
+import { settings } from '../systems/Settings';
 import Phaser from 'phaser';
 import { SCENES } from '../config/GameConfig';
 import { bus } from '../core/EventBus';
@@ -83,6 +84,22 @@ export class ArenaScene extends Phaser.Scene {
     this.target.setVisible(false);
     this.applyLayout(vp.layout);
     this.anim = new HunterAnimator(this, this.hunter);
+    if (!settings.get().quick) {
+      const run = mode === 'boss' || mode === 'time';
+      const stride = { t: 0 };
+      this.tweens.add({
+        targets: stride, t: 1, duration: 370,
+        onUpdate: () => {
+          const phase = stride.t * Math.PI * (run ? 4 : 2);
+          const step = Math.sin(phase);
+          this.hunter.rig.setPosition(-(run ? 116 : 66)*(1-stride.t),-Math.abs(step)*7);
+          this.hunter.legs.forEach((leg,i) => {
+            const swing = step*(i ? 1 : -1);
+            if (leg.texture.key.startsWith('kid-')) leg.setPosition(swing * 12,-Math.max(swing,0)*9);
+          });
+        },
+      });
+    }
 
     this.unsubscribe.push(
       bus.on('layout:changed', (L) => this.applyLayout(L)),
@@ -154,15 +171,8 @@ export class ArenaScene extends Phaser.Scene {
     if (battle) this.target.applyLayout(L.battleBoard.x, L.battleBoard.y, L.battleBoard.unit);
     else this.target.applyLayout(L.target.x, L.target.y, L.targetUnit);
     if (this.boss) {
-      if (battle) {
-        const size = Math.min(L.boss.maxWidth, L.boss.maxHeight);
-        this.boss.applyLayout(L.boss.x, L.boss.y, size / BOSS_UNITS, size);
-      } else if (L.boss.maxHeight >= 150) {
-        // HP tegak: Boss menjulang di atas papan kata.
-        this.boss.applyLayout(L.boss.x, L.boss.y, L.unit, L.boss.maxHeight);
-      } else {
-        this.boss.applyLayout(L.target.x - 170 * L.unit, L.target.y, L.unit, Math.max(80, L.groundY - L.hudHeight - 6));
-      }
+      const size = Math.min(L.boss.maxWidth, L.boss.maxHeight);
+      this.boss.applyLayout(L.boss.x, L.boss.y, size / BOSS_UNITS, size);
     }
   }
 
@@ -285,9 +295,10 @@ export class ArenaScene extends Phaser.Scene {
     if (this.session.config.mode === 'boss') {
       bus.emit('boss:attack', undefined);
       this.boss?.attack();
+      if (!settings.get().quick) this.tweens.add({targets:this.hunter.rig,x:-15,delay:140,duration:95,yoyo:true});
     }
     this.target.wobble();
-    if (lostLife) this.cameras.main.shake(140, 0.005);
+    if (lostLife && !settings.get().quick) this.cameras.main.shake(140, 0.005);
     await this.anim.sad(260);
     void this.anim.idle();
   }
@@ -332,8 +343,8 @@ export class ArenaScene extends Phaser.Scene {
   private async reveal(word: VocabEntry, at: { x: number; y: number }): Promise<void> {
     bus.emit('word:reveal', { english: word.english, indonesian: word.indonesian, x: at.x, y: at.y });
     await this.wait(120); // jeda kecil setelah suara ledakan
-    await Promise.all([pronunciation.speak(word.english), this.wait(1100)]);
-    await this.wait(250);
+    await Promise.all([pronunciation.speak(word.english), this.wait(settings.get().quick ? 650 : 1100)]);
+    await this.wait(settings.get().quick ? 40 : 250);
     bus.emit('word:revealEnd', undefined);
   }
 
@@ -360,7 +371,7 @@ export class ArenaScene extends Phaser.Scene {
       return false;
     }
 
-    this.impact(result.point);
+    if (!settings.get().quick) this.impact(result.point);
     // Boss benar-benar terkena: terpental & berkedip bersamaan dengan papan.
     this.boss?.hit(crit);
     await this.target.hit(result.point, result.angle);

@@ -1,3 +1,4 @@
+import { menuPoints, menuPart, prepareHunter } from '../art/menuHunter';
 import Phaser from 'phaser';
 import { isFaceless } from '../art/artStyle';
 import { HUNTER_ART, HUNTER_POINTS } from '../art/hunterArt';
@@ -24,6 +25,7 @@ export type Expression = 'normal' | 'happy' | 'sad' | 'shout';
  * sama, semuanya selalu bergerak bersama dan tetap tersambung.
  */
 export class Hunter extends Phaser.GameObjects.Container {
+  readonly legs: Phaser.GameObjects.Image[];
   readonly rig: Phaser.GameObjects.Container;
   readonly scarfPivot: Phaser.GameObjects.Container;
   readonly torso: Phaser.GameObjects.Container;
@@ -46,51 +48,55 @@ export class Hunter extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
     // Gaya faceless memakai titik poros milik hero anak berpeci.
-    const P = isFaceless ? HUNTER_KID_POINTS : HUNTER_POINTS;
+    if (isFaceless) prepareHunter(scene);
+    const painted = isFaceless && scene.textures.exists('kid-weapon');
+    const P = painted ? menuPoints : isFaceless ? HUNTER_KID_POINTS : HUNTER_POINTS;
     const feet = P.feet;
     const set = isFaceless ? HUNTER_KID_ART : HUNTER_ART;
     const A = (k: string) => findArt(set, k);
+    const part: typeof addPart = painted ? (s, parent, asset, anchor) => menuPart(s,parent,asset.key,anchor) : addPart;
 
     this.rig = scene.add.container(0, 0);
     this.add(this.rig);
 
     this.scarfPivot = scene.add.container(P.scarfKnot.x - feet.x, P.scarfKnot.y - feet.y);
-    addPart(scene, this.scarfPivot, A('hunter-scarf'), P.scarfKnot);
+    part(scene, this.scarfPivot, A('hunter-scarf'), P.scarfKnot);
     this.rig.add(this.scarfPivot);
 
-    addPart(scene, this.rig, A('hunter-leg-back'), feet);
-    addPart(scene, this.rig, A('hunter-leg-front'), feet);
+    const rear = part(scene, this.rig, A('hunter-leg-back'), feet);
+    const front = part(scene, this.rig, A('hunter-leg-front'), feet);
+    this.legs = [rear,front];
 
     this.torso = scene.add.container(0, 0);
-    addPart(scene, this.torso, A('hunter-body'), feet);
+    part(scene, this.torso, A('hunter-body'), feet);
     this.rig.add(this.torso);
 
     const neck = P.neck;
     this.headRoot = scene.add.container(neck.x - feet.x, neck.y - feet.y);
     this.headGroup = scene.add.container(0, 0);
     this.headRoot.add(this.headGroup);
-    addPart(scene, this.headGroup, A('hunter-head'), neck);
+    part(scene, this.headGroup, A('hunter-head'), neck);
     this.eyes = {
-      open: addPart(scene, this.headGroup, A('hunter-eyes-open'), neck),
-      happy: addPart(scene, this.headGroup, A('hunter-eyes-happy'), neck),
-      sad: addPart(scene, this.headGroup, A('hunter-eyes-sad'), neck),
-      blink: addPart(scene, this.headGroup, A('hunter-eyes-blink'), neck),
+      open: part(scene, this.headGroup, A('hunter-eyes-open'), neck),
+      happy: part(scene, this.headGroup, A('hunter-eyes-happy'), neck),
+      sad: part(scene, this.headGroup, A('hunter-eyes-sad'), neck),
+      blink: part(scene, this.headGroup, A('hunter-eyes-blink'), neck),
     };
     this.mouths = {
-      smile: addPart(scene, this.headGroup, A('hunter-mouth-smile'), neck),
-      open: addPart(scene, this.headGroup, A('hunter-mouth-open'), neck),
-      sad: addPart(scene, this.headGroup, A('hunter-mouth-sad'), neck),
+      smile: part(scene, this.headGroup, A('hunter-mouth-smile'), neck),
+      open: part(scene, this.headGroup, A('hunter-mouth-open'), neck),
+      sad: part(scene, this.headGroup, A('hunter-mouth-sad'), neck),
     };
-    addPart(scene, this.headGroup, A('hunter-hat'), neck);
+    part(scene, this.headGroup, A('hunter-hat'), neck);
     this.rig.add(this.headRoot);
 
     const pivot = P.aimPivot;
     this.aimRoot = scene.add.container(pivot.x - feet.x, pivot.y - feet.y);
     this.aimGroup = scene.add.container(0, 0);
     this.aimRoot.add(this.aimGroup);
-    addPart(scene, this.aimGroup, A('hunter-arm-back'), pivot);
-    this.weapon = addPart(scene, this.aimGroup, A('hunter-weapon'), pivot);
-    addPart(scene, this.aimGroup, A('hunter-arm-front'), pivot);
+    part(scene, this.aimGroup, A('hunter-arm-back'), pivot);
+    this.weapon = part(scene, this.aimGroup, A('hunter-weapon'), pivot);
+    part(scene, this.aimGroup, A('hunter-arm-front'), pivot);
 
     this.muzzleLocal = { x: P.muzzle.x - pivot.x, y: P.muzzle.y - pivot.y };
     this.muzzleGlow = scene.add

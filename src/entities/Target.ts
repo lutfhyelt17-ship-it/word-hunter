@@ -1,3 +1,4 @@
+import { settings } from '../systems/Settings';
 import Phaser from 'phaser';
 import { TARGET_ART, TARGET_POINTS } from '../art/targetArt';
 import { artScale } from '../art/TextureFactory';
@@ -18,7 +19,7 @@ export class Target extends Phaser.GameObjects.Container {
 
   constructor(scene: Phaser.Scene, x: number, y: number, resolution: number) {
     super(scene, x, y);
-    this.resolution = resolution;
+    this.resolution = scene.game.renderer.type === Phaser.CANVAS ? 1 : resolution;
     const base = TARGET_POINTS.base;
     this.board = addPart(scene, this, findArt(TARGET_ART, 'target-board'), base);
 
@@ -69,11 +70,12 @@ export class Target extends Phaser.GameObjects.Container {
     this.itemKey = itemTextureKey;
     this.addAt(img, 1);
 
-    this.label.setText(indonesian);
+    this.label.setFontSize(52).setText(indonesian);
     // Kata panjang dikecilkan agar tetap muat di papan nama.
     this.label.setScale(1);
     const maxW = TARGET_POINTS.labelMaxWidth;
-    if (this.label.width > maxW) this.label.setScale(maxW / this.label.width);
+    if (this.label.width > maxW) this.label.setFontSize(Math.floor(52 * (maxW - 5) / this.label.width));
+    this.label.setOrigin(0.5);
   }
 
   /** Titik tengah gambar kosakata di koordinat dunia (titik bidik). */
@@ -205,15 +207,15 @@ export class Target extends Phaser.GameObjects.Container {
     this.cracks.setVisible(false);
     this.setAngle(0).setVisible(true).setAlpha(1);
     const unit = this.scaleX;
-    this.setScale(unit, 0.05);
+    this.setScale(unit, settings.get().quick ? .95 : .05);
     const s = artScale('target-bracket');
     this.brackets.forEach((b) => b.setAlpha(0).setScale(s * 1.6));
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: this,
         scaleY: unit,
-        duration: 420,
-        ease: 'Back.easeOut',
+        duration: settings.get().quick ? 130 : 390,
+        ease: settings.get().quick ? 'Linear' : 'Back.easeOut',
         onComplete: () => resolve(),
       });
       this.scene.tweens.add({ targets: this.brackets, alpha: 1, scale: s, delay: 260, duration: 240, ease: 'Back.easeOut' });
